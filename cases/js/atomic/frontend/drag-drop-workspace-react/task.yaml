@@ -1,0 +1,30 @@
+id: frontend-drag-drop-workspace-react
+title: "Drag-and-Drop Workspace"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+  - react
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="drag-drop-workspace"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="workspace-list"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="workspace-tree"'

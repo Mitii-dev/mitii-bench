@@ -1,0 +1,40 @@
+id: "frontend-virtualized-content-react"
+title: "Virtualized Content"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+  - contains:
+      file: "src/App.jsx"
+      text: "createItems"
+  - contains:
+      file: "src/App.jsx"
+      text: "ArrowDown"
+  - contains:
+      file: "src/App.jsx"
+      text: "ArrowUp"
+  - contains:
+      file: "src/App.jsx"
+      text: "masonry"
+  - contains:
+      file: "src/App.jsx"
+      text: "grid"
+  - contains:
+      file: "src/App.jsx"
+      text: "loading"

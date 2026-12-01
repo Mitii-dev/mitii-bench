@@ -1,0 +1,41 @@
+id: "frontend-data-import-react"
+title: "Data Import"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="data-import"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="column-mapping"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="import-preview"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="dry-run"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="commit-import"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="rollback-import"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="import-report"'

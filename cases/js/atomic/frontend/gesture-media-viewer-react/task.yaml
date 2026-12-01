@@ -1,0 +1,32 @@
+id: "frontend-gesture-media-viewer-react"
+title: "Gesture Media Viewer"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="gesture-media-viewer"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="media-stage"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="zoom-in"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="reset-view"'

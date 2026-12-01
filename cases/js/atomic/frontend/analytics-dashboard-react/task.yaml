@@ -1,0 +1,109 @@
+id: frontend-analytics-dashboard-react
+title: "Analytics Dashboard"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="analytics-dashboard"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="dashboard-grid"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="widget-library"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="date-filter"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="category-filter"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="region-filter"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="drilldown-panel"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="export-layout"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="import-layout"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="missing-data"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: "window.history.replaceState"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "URLSearchParams"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "localStorage"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "setInterval"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "clearInterval"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "JSON.stringify"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "JSON.parse"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "download"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "FileReader"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "setWidgets"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "setFilters"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "setSelectedDrilldown"

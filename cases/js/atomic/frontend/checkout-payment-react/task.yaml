@@ -1,0 +1,33 @@
+id: frontend-checkout-payment-react
+title: "Checkout and Payment"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="checkout-page"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="cart-review"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="inventory-status"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="payment-status"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="order-receipt"'

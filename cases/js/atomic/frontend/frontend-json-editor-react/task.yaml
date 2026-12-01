@@ -1,0 +1,24 @@
+id: frontend-json-editor-react
+title: "JSON Editor"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="json-editor"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="tree-view"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="schema-editor"'
