@@ -1,0 +1,72 @@
+id: frontend-claims-adjudication-workflow-react
+title: "Claims Adjudication Workbench"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+
+  - exists:
+      file: src/App.jsx
+  - fileMatch:
+      file: src/App.jsx
+      patterns:
+        - "export function App"
+        - "INITIAL_CLAIMS"
+        - "INITIAL_EVIDENCE"
+        - "INITIAL_AUDIT_LOG"
+        - "validateClaim"
+        - "reviewEvidence"
+        - "adjudicateClaim"
+        - "submitAppeal"
+        - "resolveAppeal"
+        - "setClaims"
+        - "setEvidence"
+        - "setAuditLog"
+      mode: all
+  - contains:
+      file: src/App.jsx
+      text: "Approved"
+  - contains:
+      file: src/App.jsx
+      text: "Denied"
+  - contains:
+      file: src/App.jsx
+      text: "More Information Required"
+  - contains:
+      file: src/App.jsx
+      text: "Pending Review"
+  - contains:
+      file: src/App.jsx
+      text: "Evidence Review"
+  - contains:
+      file: src/App.jsx
+      text: "Adjudication Decision"
+  - contains:
+      file: src/App.jsx
+      text: "Appeals"
+  - contains:
+      file: src/App.jsx
+      text: "decisionRationale"
+  - contains:
+      file: src/App.jsx
+      text: "reviewStatus"
+  - contains:
+      file: src/App.jsx
+      text: "claimId"
+  - contains:
+      file: src/App.jsx
+      text: "audit"

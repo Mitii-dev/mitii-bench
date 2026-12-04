@@ -1,0 +1,31 @@
+id: frontend-workflow-compensation-react
+title: "Compensating Workflow Actions"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, async, workflow, compensation, saga, error-handling]
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="workflow-engine"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="workflow-status"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="run-workflow"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="execution-log"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="compensation-status"'

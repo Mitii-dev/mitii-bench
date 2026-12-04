@@ -1,0 +1,26 @@
+id: frontend-incident-management-react
+title: "Incident Management"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla, state-management, forms]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="incident-management-console"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="incident-timeline"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="resolution-review"'

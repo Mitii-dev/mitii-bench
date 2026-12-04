@@ -1,0 +1,29 @@
+id: frontend-purchase-order-three-way-match-react
+title: "Purchase Order Three-Way Matching"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="three-way-match-console"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="match-results"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="variance-summary"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="unmatched-lines"'

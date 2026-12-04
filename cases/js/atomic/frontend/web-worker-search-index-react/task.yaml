@@ -1,0 +1,32 @@
+id: "frontend-web-worker-search-index-react"
+title: "Worker Search Index Builder"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="build-index"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="cancel-build"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="search-input"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="update-document"'

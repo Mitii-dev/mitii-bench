@@ -1,0 +1,21 @@
+id: frontend-collaborative-session-replay-react
+title: "Collaborative Session Replay"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, state-management, event-replay, timeline]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="timeline-scrubber"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="event-inspector"'

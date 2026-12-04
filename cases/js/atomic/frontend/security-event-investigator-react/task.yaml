@@ -1,0 +1,26 @@
+id: "frontend-security-event-investigator-react"
+title: "Security Event Investigation Console"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="security-investigation-console"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="incident-timeline"'

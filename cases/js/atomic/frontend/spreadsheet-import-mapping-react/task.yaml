@@ -1,0 +1,34 @@
+id: frontend-spreadsheet-import-mapping-react
+title: "Spreadsheet Import Mapper"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, spreadsheet, csv, xlsx, data-mapping, validation]
+timeoutSec: 300
+promptFile: prompt.md
+
+packages:
+  - "xlsx"
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="spreadsheet-import-mapper"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="file-input"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="mapping-panel"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="preview-table"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="invalid-rows"'

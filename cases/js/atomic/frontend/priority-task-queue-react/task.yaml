@@ -1,0 +1,31 @@
+id: frontend-priority-task-queue-react
+title: "Priority Task Queue UI"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, async, task-queue, priority, concurrency, cancellation]
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="task-queue"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="queue-status"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="concurrency-limit"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="pause-queue"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="resume-queue"'

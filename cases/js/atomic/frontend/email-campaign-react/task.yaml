@@ -1,0 +1,37 @@
+id: frontend-email-campaign-react
+title: "Email Campaign Manager"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="email-campaign-manager"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="recipient-estimate"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="template-editor"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="email-preview"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="campaign-schedule"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="campaign-status"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="campaign-report"'

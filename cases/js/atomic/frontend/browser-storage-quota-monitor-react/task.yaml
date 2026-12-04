@@ -1,0 +1,58 @@
+id: frontend-browser-storage-quota-monitor-react
+title: "Browser Storage Quota Monitor"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: medium
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+  - exists:
+      file: "tests/ui.test.jsx"
+  - exists:
+      file: "README.md"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="storage-monitor"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="storage-usage"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="storage-quota"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="storage-percentage"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="storage-pressure"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="storage-refresh"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="owned-data-list"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="cleanup-selected"'
+  - contains:
+      file: "src/App.jsx"
+      text: "navigator.storage.estimate"
+  - contains:
+      file: "src/App.jsx"
+      text: "app-data:"

@@ -1,0 +1,40 @@
+id: frontend-spreadsheet-csv-exporter-react
+title: "Spreadsheet Export Pipeline"
+ecosystem: js
+starter: react-js
+family: frontend
+packages:
+  - "xlsx"
+difficulty: medium
+category: frontend
+language: javascript
+tags:
+  - "ecosystem-lib"
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - package_deps: [xlsx]
+
+  - exists:
+      file: "src/App.jsx"
+
+  - exists:
+      file: "tests/ui.test.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "XLSX"
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "XLSX.utils"
+      mode: all
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000

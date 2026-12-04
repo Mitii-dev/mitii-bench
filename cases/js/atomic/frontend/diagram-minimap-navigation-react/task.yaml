@@ -1,0 +1,40 @@
+id: frontend-diagram-minimap-navigation-react
+title: "Diagram Minimap Navigation"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+language: javascript
+tags:
+  - graph
+  - visualization
+  - navigation
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - exists:
+      file: src/App.jsx
+  - contains:
+      file: src/App.jsx
+      text: "Diagram minimap"
+  - contains:
+      file: src/App.jsx
+      text: "Zoom in"
+  - contains:
+      file: src/App.jsx
+      text: "Zoom out"
+  - fileMatch:
+      file: src/App.jsx
+      patterns:
+        - "clampViewport"
+        - "getMinimapPoint"
+        - "handleMinimapPointerDown"
+        - "handleMinimapPointerMove"
+      mode: all
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000

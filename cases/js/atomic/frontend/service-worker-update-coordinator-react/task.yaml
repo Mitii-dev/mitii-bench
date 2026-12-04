@@ -1,0 +1,27 @@
+id: "service-worker-update-coordinator-react"
+title: "Service Worker Update Coordinator"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+difficulty: "hard"
+category: "frontend"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="update-status"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="activate-update"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="work-content"'

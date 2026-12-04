@@ -1,0 +1,40 @@
+id: frontend-diagram-graph-diff-react
+title: "Graph Structural Diff"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+packages: []
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: src/App.jsx
+
+  - contains:
+      file: src/App.jsx
+      text: "compareGraphs"
+
+  - contains:
+      file: src/App.jsx
+      text: "nodeChanges"
+
+  - contains:
+      file: src/App.jsx
+      text: "edgeChanges"
+
+  - contains:
+      file: src/App.jsx
+      text: "Modified"

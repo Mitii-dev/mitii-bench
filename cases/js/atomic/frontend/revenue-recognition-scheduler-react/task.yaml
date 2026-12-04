@@ -1,0 +1,50 @@
+id: frontend-revenue-recognition-scheduler-react
+title: "Revenue Recognition Schedule Builder"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - exists:
+      file: src/App.jsx
+
+  - contains:
+      file: src/App.jsx
+      text: "Contract Portfolio"
+  - contains:
+      file: src/App.jsx
+      text: "Recognition Schedule"
+  - contains:
+      file: src/App.jsx
+      text: "Contract Modifications"
+  - contains:
+      file: src/App.jsx
+      text: "Cancellation"
+  - contains:
+      file: src/App.jsx
+      text: "Recognized Revenue"
+  - contains:
+      file: src/App.jsx
+      text: "Unrecognized Revenue"
+  - contains:
+      file: src/App.jsx
+      text: "Cumulative Catch-up"
+  - contains:
+      file: src/App.jsx
+      text: "Prospective"
+  - contains:
+      file: src/App.jsx
+      text: "Milestone"

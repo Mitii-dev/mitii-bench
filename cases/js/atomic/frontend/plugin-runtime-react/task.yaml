@@ -1,0 +1,31 @@
+id: frontend-plugin-runtime-react
+title: "Dynamic Plugin Registry"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+packages: []
+category: frontend
+tags: [react, plugin-registry, lifecycle, capabilities, runtime]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+  - contains:
+      file: "src/App.jsx"
+      text: "PluginRegistry"
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "onActivate"
+        - "onDeactivate"
+        - "requiredCapabilities"
+        - "Missing capabilities"
+        - "plugin-error"
+      mode: all

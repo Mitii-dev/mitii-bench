@@ -1,0 +1,40 @@
+id: frontend-browser-drag-drop-file-router-react
+title: "File Drop Routing Workspace"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+  - exists:
+      file: "tests/ui.test.jsx"
+  - exists:
+      file: "README.md"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="file-drop-zone"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="file-input"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="rejected-files"'
+  - contains:
+      file: "src/App.jsx"
+      text: "MAX_FILE_SIZE"
+  - contains:
+      file: "src/App.jsx"
+      text: "lastModified"

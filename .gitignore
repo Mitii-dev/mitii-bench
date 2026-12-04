@@ -17,6 +17,8 @@ catalog/cases.html
 catalog/catalog.json.bak
 references/*
 
+Asample
+
 # Mitii local runtime data
 .mitii/
 .mitii-session-export.json

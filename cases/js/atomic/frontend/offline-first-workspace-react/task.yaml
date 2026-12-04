@@ -1,0 +1,40 @@
+id: frontend-offline-first-workspace-react
+title: "Offline-First Workspace"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="offline-first-workspace"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="workspace-navigation"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="draft-editor"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="sync-status"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="conflict-resolution"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="storage-status"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="service-worker-update"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="retry-sync-button"'

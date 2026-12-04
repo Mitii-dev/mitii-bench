@@ -1,0 +1,51 @@
+id: frontend-vendor-risk-assessment-react
+title: "Vendor Risk Assessment Workspace"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: src/App.jsx
+
+  - contains:
+      file: src/App.jsx
+      text: "export function App"
+
+  - contains:
+      file: src/App.jsx
+      text: "function scoreVendor"
+
+  - contains:
+      file: src/App.jsx
+      text: "function riskLevel"
+
+  - contains:
+      file: src/App.jsx
+      text: "function saveAssessment"
+
+  - contains:
+      file: src/App.jsx
+      text: "function addEvidence"
+
+  - contains:
+      file: src/App.jsx
+      text: "function addMitigation"
+
+  - contains:
+      file: src/App.jsx
+      text: "function addReview"

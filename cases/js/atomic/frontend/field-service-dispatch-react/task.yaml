@@ -1,0 +1,24 @@
+id: frontend-field-service-dispatch-react
+title: "Field Service Dispatch Planner"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists:
+      file: src/App.jsx
+  - exists:
+      file: tests/ui.test.jsx

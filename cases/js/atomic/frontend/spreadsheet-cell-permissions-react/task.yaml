@@ -1,0 +1,31 @@
+id: frontend-spreadsheet-cell-permissions-react
+title: "Spreadsheet Cell-Level Permissions"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, spreadsheet, permissions, role-based-access, authorization]
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="permission-workbook"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="role-selector"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="permission-rules"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="permission-status"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="permission-explanation"'

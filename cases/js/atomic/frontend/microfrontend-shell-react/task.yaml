@@ -1,0 +1,37 @@
+id: frontend-microfrontend-shell-react
+title: "Microfrontend Shell"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="microfrontend-shell"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="module-registry"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="shared-navigation"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="module-slot"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="event-console"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="lifecycle-log"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="module-error"'

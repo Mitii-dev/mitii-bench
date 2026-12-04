@@ -1,0 +1,29 @@
+id: frontend-async-resource-cache-react
+title: "Async Resource Cache"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags:
+  [react, async, cache, request-deduplication, retry, stale-while-revalidate]
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="resource-cache"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="resource-status"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="invalidate-resource"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="refresh-resource"'

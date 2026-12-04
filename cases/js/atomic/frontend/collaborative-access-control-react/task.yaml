@@ -1,0 +1,45 @@
+id: frontend-collaborative-access-control-react
+title: "Per-Document Collaboration Roles"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [react, collaboration, access-control, permissions]
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="document-selector"'
+
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="active-document-title"'
+
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="collaborator-list"'
+
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="permission-summary"'
+
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="document-content"'
+
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="comment-list"'
+
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="add-comment"'

@@ -1,0 +1,40 @@
+id: "frontend-permission-matrix-react"
+title: "Permission Matrix Editor"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="permission-matrix"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="role-selector"'
+  - exists:
+      file: "src/App.jsx"
+  - contains:
+      file: "src/App.jsx"
+      text: "Permission Matrix"
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "resolvePermission"
+        - "parentRoleIds"
+        - "permission-override-"
+        - "conflict"
+        - "inherit"
+      mode: all

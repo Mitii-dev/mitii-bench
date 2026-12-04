@@ -1,0 +1,43 @@
+id: frontend-content-management-react
+title: "Content Management Workspace"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="content-management-workspace"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="page-editor"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="template-library"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="seo-preview"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="internal-link-audit"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="redirect-manager"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="revision-history"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="publishing-status"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="content-validation"'

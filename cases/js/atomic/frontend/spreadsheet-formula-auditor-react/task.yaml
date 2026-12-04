@@ -1,0 +1,31 @@
+id: frontend-spreadsheet-formula-auditor-react
+title: "Spreadsheet Formula Auditor"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, spreadsheet, formulas, dependency-graph, error-handling]
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="spreadsheet-grid"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="formula-auditor"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="audit-summary"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="dependency-list"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="cell-error"'

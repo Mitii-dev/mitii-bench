@@ -1,0 +1,43 @@
+id: frontend-diagram-version-diff-react
+title: "Diagram Version Comparison"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - graph
+  - visualization
+  - comparison
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - exists:
+      file: src/App.jsx
+  - contains:
+      file: src/App.jsx
+      text: "Added"
+  - contains:
+      file: src/App.jsx
+      text: "Removed"
+  - contains:
+      file: src/App.jsx
+      text: "Moved"
+  - contains:
+      file: src/App.jsx
+      text: "Modified"
+  - fileMatch:
+      file: src/App.jsx
+      patterns:
+        - "compareDiagrams"
+        - "getNodeChanges"
+        - "getEdgeChanges"
+        - "getChangeTypes"
+      mode: all
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000

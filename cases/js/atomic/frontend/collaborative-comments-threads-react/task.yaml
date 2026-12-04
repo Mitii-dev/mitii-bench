@@ -1,0 +1,35 @@
+id: frontend-collaborative-comments-threads-react
+title: "Threaded Review Comments"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+packages: []
+language: javascript
+tags:
+  - vanilla
+  - collaboration
+  - comments
+  - document-editing
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: src/App.jsx
+
+  - contains:
+      file: src/App.jsx
+      text: "transformAnchors"
+
+  - contains:
+      file: src/App.jsx
+      text: "anchorStart"

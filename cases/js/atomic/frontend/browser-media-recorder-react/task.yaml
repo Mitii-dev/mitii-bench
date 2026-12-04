@@ -1,0 +1,65 @@
+id: "frontend-browser-media-recorder-react"
+title: "Browser Media Recording Studio"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "medium"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+
+  - notExists:
+      file: "src/App.css"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "navigator.mediaDevices"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "getUserMedia"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "MediaRecorder"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "createObjectURL"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "revokeObjectURL"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "audio"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "download"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "pause"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "resume"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "stop"

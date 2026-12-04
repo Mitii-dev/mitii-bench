@@ -1,0 +1,26 @@
+id: frontend-accounts-receivable-aging-react
+title: "Accounts Receivable Aging Dashboard"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="accounts-receivable-dashboard"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="aging-buckets"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="invoice-table"'

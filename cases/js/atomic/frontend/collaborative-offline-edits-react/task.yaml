@@ -1,0 +1,39 @@
+id: frontend-collaborative-offline-edits-react
+title: "Offline Collaborative Editing"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+packages: []
+language: javascript
+tags:
+  - vanilla
+  - collaboration
+  - offline
+  - conflict-resolution
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: src/App.jsx
+
+  - contains:
+      file: src/App.jsx
+      text: "mergeDocuments"
+
+  - contains:
+      file: src/App.jsx
+      text: "pendingEdits"
+
+  - contains:
+      file: src/App.jsx
+      text: "unresolvedConflicts"

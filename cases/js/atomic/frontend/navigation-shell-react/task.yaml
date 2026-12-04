@@ -1,0 +1,40 @@
+id: frontend-navigation-shell-react
+title: "Application Navigation Shell"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="navigation-shell"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="desktop-navigation"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="mobile-navigation"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="breadcrumb-navigation"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="route-content"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="overflow-menu"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="navigation-search"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="view-transition-status"'

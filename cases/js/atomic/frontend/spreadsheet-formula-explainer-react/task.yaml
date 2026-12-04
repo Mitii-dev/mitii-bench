@@ -1,0 +1,47 @@
+id: frontend-spreadsheet-formula-explainer-react
+title: "Formula Dependency Explainer"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - exists:
+      file: "src/App.jsx"
+
+  - exists:
+      file: "tests/ui.test.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'aria-label="Formula dependency graph"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Show upstream"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Show downstream"
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "getCellReferences"
+        - "buildDependencyGraph"
+        - "upstream"
+        - "downstream"
+      mode: all
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000

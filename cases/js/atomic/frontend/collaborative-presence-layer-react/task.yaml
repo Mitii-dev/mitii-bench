@@ -1,0 +1,42 @@
+id: frontend-collaborative-presence-layer-react
+title: "Collaborative Presence Layer"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+packages: []
+language: javascript
+tags:
+  - vanilla
+  - collaboration
+  - presence
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: src/App.jsx
+
+  - contains:
+      file: src/App.jsx
+      text: "PRESENCE_TTL_MS"
+
+  - contains:
+      file: src/App.jsx
+      text: "cleanupStalePresence"
+
+  - contains:
+      file: src/App.jsx
+      text: "activeSelection"
+
+  - contains:
+      file: src/App.jsx
+      text: "connectionStatus"

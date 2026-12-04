@@ -1,0 +1,26 @@
+id: frontend-spreadsheet-range-selection-react
+title: "Spreadsheet Range Selection Engine"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="spreadsheet-grid"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="spreadsheet-cell"'

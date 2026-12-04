@@ -1,0 +1,29 @@
+id: frontend-cash-flow-scenario-planner-react
+title: "Cash Flow Scenario Planner"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="cash-flow-scenario-planner"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="scenario-comparison"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="cash-flow-projection"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="assumptions-panel"'

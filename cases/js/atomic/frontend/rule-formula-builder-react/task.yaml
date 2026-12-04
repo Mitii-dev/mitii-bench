@@ -1,0 +1,27 @@
+id: frontend-rule-formula-builder-react
+title: "Rule and Formula Builder"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="rule-formula-builder"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="condition-tree"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="preview-result"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="export-config"'

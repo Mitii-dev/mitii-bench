@@ -1,0 +1,40 @@
+id: frontend-observability-console-react
+title: "Observability Console"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="observability-console"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="log-search"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="trace-waterfall"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="performance-metrics"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="web-vitals-monitor"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="slo-error-budget"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="alerts-panel"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="incident-timeline"'
