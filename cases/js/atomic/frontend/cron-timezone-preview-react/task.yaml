@@ -1,0 +1,25 @@
+id: frontend-cron-timezone-preview-react
+title: "Cron Schedule Timezone Preview"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="cron-preview"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="execution-list"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="skipped-list"'
