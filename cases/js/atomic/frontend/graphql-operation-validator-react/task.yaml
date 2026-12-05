@@ -1,0 +1,33 @@
+id: "frontend-graphql-operation-validator-react"
+title: "GraphQL Operation Validator"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages:
+  - "graphql"
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "ecosystem-lib"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="graphql-validator"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="schema-editor"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="operation-editor"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="validation-results"'
