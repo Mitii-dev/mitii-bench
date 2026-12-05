@@ -1,0 +1,25 @@
+id: frontend-image-annotation-react
+title: "Image Annotation Review Tool"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="annotation-stage"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="annotation-list"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="export-json"'
