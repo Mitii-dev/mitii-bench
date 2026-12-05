@@ -1,0 +1,28 @@
+id: frontend-grpc-protobuf-react
+title: "Protocol Buffer Message Inspector"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="protobuf-message-inspector"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="field-wire-types"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="encoded-output"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="decoded-output"'
