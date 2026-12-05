@@ -1,0 +1,25 @@
+id: frontend-test-flake-react
+title: "Flaky Test Investigation Dashboard"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla, testing, reliability, test-analysis]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="test-flake-dashboard"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="flaky-tests"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="failure-groups"'
