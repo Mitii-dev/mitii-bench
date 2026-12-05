@@ -1,0 +1,25 @@
+id: frontend-migration-plan-react
+title: "Database Migration Planner"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla, database, migration, dependency-graph]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="migration-planner"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="execution-plan"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="risk-indicator"'
