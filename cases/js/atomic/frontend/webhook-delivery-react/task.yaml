@@ -1,0 +1,29 @@
+id: "frontend-webhook-delivery-react"
+title: "Webhook Delivery Inspector"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="webhook-delivery-inspector"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="delivery-attempts"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="signature-status"'
