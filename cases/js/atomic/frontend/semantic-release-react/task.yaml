@@ -1,0 +1,25 @@
+id: frontend-semantic-release-react
+title: "Semantic Release Planner"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="semantic-release-planner"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="recommended-version"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="release-notes"'
