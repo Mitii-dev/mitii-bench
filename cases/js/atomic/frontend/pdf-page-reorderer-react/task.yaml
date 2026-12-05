@@ -1,0 +1,47 @@
+id: frontend-pdf-page-reorderer-react
+title: "PDF Page Reordering Workspace"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+packages:
+  - "pdf-lib"
+tags:
+  - ecosystem-lib
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - package_deps:
+      - pdf-lib
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "PDFDocument.load"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "PDFDocument.create"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "copyPages"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "setRotation"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "degrees"
