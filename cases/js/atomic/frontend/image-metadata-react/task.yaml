@@ -1,0 +1,32 @@
+id: frontend-image-metadata-react
+title: "Image Metadata Inspector"
+ecosystem: js
+starter: react-js
+family: frontend
+packages:
+  - "exifr"
+difficulty: medium
+category: frontend
+language: javascript
+tags:
+  - ecosystem-lib
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - package_deps:
+      - exifr
+
+  - test:
+      command: "npm run test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "exifr"
