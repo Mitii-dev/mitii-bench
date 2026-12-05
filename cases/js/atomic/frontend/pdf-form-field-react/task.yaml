@@ -1,0 +1,43 @@
+id: frontend-pdf-form-field-react
+title: "PDF Form Field Designer"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+
+packages:
+  - "pdf-lib"
+  - "pdfjs-dist"
+
+tags:
+  - ecosystem-lib
+  - smoke
+  - react-tasks
+
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - package_deps:
+      - pdf-lib
+      - pdfjs-dist
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+  - contains:
+      file: "src/App.jsx"
+      text: "PDFDocument.load"
+  - contains:
+      file: "src/App.jsx"
+      text: "createTextField"
+  - contains:
+      file: "src/App.jsx"
+      text: "createCheckBox"
+  - contains:
+      file: "src/App.jsx"
+      text: "addToPage"
