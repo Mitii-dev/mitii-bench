@@ -1,0 +1,29 @@
+id: frontend-dependency-license-react
+title: "Dependency License Audit UI"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="dependency-license-audit"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="license-classification"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="policy-conflicts"'
