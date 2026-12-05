@@ -1,0 +1,25 @@
+id: frontend-mock-data-scenario-react
+title: "Deterministic Mock Scenario Builder"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [vanilla, mock-data, testing, deterministic]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="mock-scenario-builder"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="generated-dataset"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="scenario-previews"'
