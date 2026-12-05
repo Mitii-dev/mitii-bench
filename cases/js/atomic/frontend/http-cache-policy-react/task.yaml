@@ -1,0 +1,29 @@
+id: "frontend-http-cache-policy-react"
+title: "HTTP Cache Policy Simulator"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="http-cache-policy-simulator"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="freshness-status"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="revalidation-result"'
