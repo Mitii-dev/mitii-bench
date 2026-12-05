@@ -1,0 +1,26 @@
+id: frontend-webhook-signature-react
+title: "Webhook Signature Verification Lab"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="webhook-signature-lab"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="verification-result"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="generated-signature"'
