@@ -1,0 +1,28 @@
+id: frontend-regex-performance-analyzer-react
+title: "Regex Performance Analyzer"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla, regex, performance, security]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="regex-analyzer"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="risk-level"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="analysis-results"'
+  - contains:
+      file: "src/App.jsx"
+      text: "new Worker("
