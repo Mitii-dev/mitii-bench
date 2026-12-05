@@ -1,0 +1,26 @@
+id: frontend-bundle-size-budget-react
+title: "Bundle Size Budget Dashboard"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="bundle-size-dashboard"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="artifact-results"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="largest-modules"'
