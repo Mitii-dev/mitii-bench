@@ -1,0 +1,41 @@
+id: frontend-image-batch-transformer-react
+title: "Batch Image Transformation Queue"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: medium
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm run test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="batch-transformer"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="image-file-input"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="start-processing"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="queue-progress"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="transformed-download"'
