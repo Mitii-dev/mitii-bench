@@ -1,0 +1,37 @@
+id: "frontend-api-contract-test-builder-react"
+title: "API Contract Test Builder"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="contract-editor"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="generate-checks"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="run-tests"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="test-results"'
