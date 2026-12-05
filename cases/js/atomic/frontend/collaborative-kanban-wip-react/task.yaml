@@ -1,0 +1,35 @@
+id: frontend-collaborative-kanban-wip-react
+title: "Collaborative Kanban WIP Limits"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, collaboration, kanban, wip-limits, concurrency]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="kanban-board"'
+  - contains:
+      file: src/App.jsx
+      text: "data-testid={`kanban-column-${column.id}`}"
+  - contains:
+      file: src/App.jsx
+      text: "data-testid={`wip-count-${column.id}`}"
+  - contains:
+      file: src/App.jsx
+      text: "data-testid={`wip-limit-${column.id}`}"
+  - contains:
+      file: src/App.jsx
+      text: "data-testid={`move-card-${card.id}-to-${target.id}`}"
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="move-feedback"'

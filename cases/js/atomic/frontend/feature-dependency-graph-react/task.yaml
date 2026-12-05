@@ -1,0 +1,25 @@
+id: frontend-feature-dependency-graph-react
+title: "Feature Dependency Resolver"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla, react, dependency-graph, feature-flags, cycle-detection]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="feature-list"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="dependency-graph"'

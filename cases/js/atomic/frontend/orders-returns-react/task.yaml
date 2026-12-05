@@ -1,0 +1,24 @@
+id: frontend-orders-returns-react
+title: "Orders and Returns"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla, state-management, forms]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="orders-dashboard"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="order-timeline"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="return-refund-preview"'

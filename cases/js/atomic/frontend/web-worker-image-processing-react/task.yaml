@@ -1,0 +1,46 @@
+id: frontend-web-worker-image-processing-react
+title: "Worker-Based Image Processing"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, web-worker, image-processing, async]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'new Worker(new URL("./image.worker.js", import.meta.url)'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="image-canvas"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="processing-status"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="resize-width"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="crop-x"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="filter-select"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="process-image"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="reset-image"'
+  - contains:
+      file: src/image.worker.js
+      text: "self.onmessage"
+  - contains:
+      file: src/imageProcessing.js
+      text: "processImage"

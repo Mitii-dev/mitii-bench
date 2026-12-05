@@ -1,0 +1,27 @@
+id: frontend-expense-management-react
+title: "Expense Management"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="expense-dashboard"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="approval-queue"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="audit-history"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="reimbursement-list"'

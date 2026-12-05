@@ -1,0 +1,22 @@
+id: frontend-rich-text-editor-react
+title: "Rich Text Editor"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="rich-text-editor"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="markdown-preview"'

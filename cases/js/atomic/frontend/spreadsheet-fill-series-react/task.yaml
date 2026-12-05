@@ -1,0 +1,34 @@
+id: frontend-spreadsheet-fill-series-react
+title: "Spreadsheet Fill Series Engine"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [react, spreadsheet, fill-series, pattern-detection, date-sequence]
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="spreadsheet-grid"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="spreadsheet-cell"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="series-type"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="custom-sequence"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="fill-series"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="selection-range"'

@@ -1,0 +1,31 @@
+id: frontend-deployment-console-react
+title: "Deployment Console"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="deployment-console"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="rollout-progress"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="health-checks"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="rollback-panel"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="deployment-history"'

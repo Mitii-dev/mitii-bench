@@ -1,0 +1,22 @@
+id: frontend-render-budget-monitor-react
+title: "Render Budget Monitor"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, performance, render-monitoring, hooks, state-management]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="render-budget-monitor"'

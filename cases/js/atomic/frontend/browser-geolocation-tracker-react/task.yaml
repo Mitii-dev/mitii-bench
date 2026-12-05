@@ -1,0 +1,44 @@
+id: "frontend-browser-geolocation-tracker-react"
+title: "Browser Geolocation Session Tracker"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "medium"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - contains:
+      file: "src/App.jsx"
+      text: "navigator.geolocation.watchPosition"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "navigator.geolocation.clearWatch"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "enableHighAccuracy: true"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Permission denied"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "createObjectURL"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "JSON.stringify"

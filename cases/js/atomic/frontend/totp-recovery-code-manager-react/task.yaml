@@ -1,0 +1,19 @@
+id: frontend-totp-recovery-code-manager-react
+title: "TOTP Recovery Code Manager"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, frontend, authentication, security, state-management]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="recovery-code-manager"'

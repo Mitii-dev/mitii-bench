@@ -1,0 +1,109 @@
+id: frontend-map-planner-react
+title: "Map Planner"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="map-planner"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="map-surface"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="marker-cluster"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="waypoint-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="route-distance"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="geofence-status"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="add-coordinate-waypoint"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: "function isValidCoordinate"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "function distanceKm"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "function polygonArea"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "function getClusters"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "function addWaypoint"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "function moveWaypoint"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "function removeWaypoint"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "function finishGeofence"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "setDraggingVertex"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "6371 * 2 * Math.atan2"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Math.sin(dLat / 2) ** 2"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "BOUNDS.minLat"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "BOUNDS.maxLng"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "setWaypoints"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "setGeofences"

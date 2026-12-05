@@ -1,0 +1,36 @@
+id: frontend-collaborative-annotation-canvas-react
+title: "Shared Annotation Canvas"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, collaboration, canvas, annotations]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="annotation-canvas"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="annotation-layer"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="collaborator-select"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="selected-annotation"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="comment-input"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="comment-list"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="collaborator-presence"'

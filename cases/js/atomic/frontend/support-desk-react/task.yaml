@@ -1,0 +1,151 @@
+id: "frontend-support-desk-react"
+title: "Support Desk"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 120000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="support-desk"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="role-selector"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-item"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-search"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="status-filter"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="priority-filter"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="clear-filters"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="new-ticket-toggle"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-form"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-title"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-description"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-priority"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-attachment-input"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-attachment-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="create-ticket"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="active-ticket"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-assignee"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-priority-control"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-status"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="comment-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="comment-input"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="comment-attachment-input"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="comment-attachment-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="send-comment"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="attachment-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="activity-timeline"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="notification-center"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="notification-count"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="notification-item"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="mark-notifications-read"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: "localStorage"

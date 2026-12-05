@@ -1,0 +1,116 @@
+id: "frontend-data-sync-platform-react"
+title: "Data Sync Platform"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="data-sync-platform"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="tenant-selector"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="connector-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="connector-card"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="connector-endpoint"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="save-connector"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="field-mapping"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="save-mapping"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="schema-drift"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="resolve-drift"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="source-of-truth"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="save-source-rule"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="schedule-enabled"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="run-sync"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="job-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="retry-job"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="dead-letter-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="retry-dead-letter"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="dismiss-dead-letter"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="start-backfill"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="checkpoint"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="rollback-run"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="run-history"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="run-comparison"'

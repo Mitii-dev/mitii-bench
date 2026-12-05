@@ -1,0 +1,46 @@
+id: frontend-search-explorer-react
+title: "Search Explorer"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="search-explorer"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="search-input"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="search-suggestions"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="search-history"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="faceted-filters"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="query-builder"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="saved-presets"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="search-results"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="source-failures"'

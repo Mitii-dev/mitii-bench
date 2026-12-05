@@ -1,0 +1,29 @@
+id: "frontend-browser-notification-center-react"
+title: "Browser Notification Scheduler"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "medium"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="notification-center"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="schedule-notification"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="notification-list"'

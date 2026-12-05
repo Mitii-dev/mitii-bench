@@ -1,0 +1,27 @@
+id: frontend-file-management-react
+title: "File Management"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="file-manager"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="upload-queue"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="file-preview"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="storage-status"'

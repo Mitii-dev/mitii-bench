@@ -1,0 +1,40 @@
+id: frontend-print-export-react
+title: "Print and Export"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="print-export-manager"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="report-content"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="print-button"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="page-break-toggle"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="export-format"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="export-progress"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="cancel-export"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="export-error"'

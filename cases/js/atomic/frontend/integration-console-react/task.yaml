@@ -1,0 +1,34 @@
+id: frontend-integration-console-react
+title: "Integration Console"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="integration-console"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="request-tester"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="webhook-subscriptions"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="event-replay"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="field-mapping"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="sync-status"'

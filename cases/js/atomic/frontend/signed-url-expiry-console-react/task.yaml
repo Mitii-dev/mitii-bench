@@ -1,0 +1,26 @@
+id: frontend-signed-url-expiry-console-react
+title: "Signed URL Lifecycle Console"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="signed-url-lifecycle-console"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="signed-url-list"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="access-validation-result"'

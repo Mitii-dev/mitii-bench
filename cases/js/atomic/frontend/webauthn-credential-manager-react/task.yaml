@@ -1,0 +1,31 @@
+id: frontend-webauthn-credential-manager-react
+title: "WebAuthn Credential Manager"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [webauthn, passkeys, authentication, browser-api, async]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: "navigator.credentials.create"
+  - contains:
+      file: src/App.jsx
+      text: "PublicKeyCredential"
+  - contains:
+      file: src/App.jsx
+      text: "attestationObject"
+  - contains:
+      file: src/App.jsx
+      text: "AbortController"
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="credential-list"'

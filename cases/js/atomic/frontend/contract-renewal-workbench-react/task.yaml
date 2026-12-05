@@ -1,0 +1,29 @@
+id: frontend-contract-renewal-workbench-react
+title: "Contract Renewal Management"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="contract-renewal-workbench"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="renewal-summary"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="contract-table"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="approval-queue"'

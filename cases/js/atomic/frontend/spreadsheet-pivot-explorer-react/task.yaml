@@ -1,0 +1,25 @@
+id: frontend-spreadsheet-pivot-explorer-react
+title: "Pivot Table Explorer"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, pivot-table, data-aggregation, filtering, data-analysis]
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="pivot-table"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="pivot-explorer"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="source-row-count"'

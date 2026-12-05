@@ -1,0 +1,99 @@
+id: frontend-state-machine-react
+title: "State Machine Driven UI"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npx vitest run tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Deployment configuration"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Current state"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Transition history"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Validate configuration"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Queue deployment"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Start deployment"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Mark deployment successful"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Mark deployment failed"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Retry deployment"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Cancel deployment"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Reset workflow"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "aria-live"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "invalid-transition"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "guard-rejected"
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "useReducer"
+        - "TRANSITIONS"
+        - "VALIDATE"
+        - "QUEUE"
+        - "START_DEPLOY"
+        - "COMPLETE"
+        - "FAIL"
+        - "RETRY"
+        - "CANCEL"
+        - "RESET"
+        - "guard"
+        - "history"
+        - "from"
+        - "target"
+        - "outcome"
+      mode: all

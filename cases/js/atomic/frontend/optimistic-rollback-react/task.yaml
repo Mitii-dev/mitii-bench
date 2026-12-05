@@ -1,0 +1,35 @@
+id: frontend-optimistic-rollback-react
+title: "Optimistic Mutation Recovery"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+  - react
+  - optimistic-updates
+  - rollback
+  - concurrency
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="ticket-list"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="mutation-outcome"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="mutation-status"'

@@ -1,0 +1,31 @@
+id: frontend-spreadsheet-conditional-formatting-react
+title: "Spreadsheet Conditional Formatting"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, spreadsheet, conditional-formatting, formulas, rule-precedence]
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="spreadsheet-grid"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="rule-list"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="formula-input"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="add-rule"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="live-preview"'

@@ -1,0 +1,31 @@
+id: frontend-schema-driven-layout-react
+title: "Schema-Driven Page Renderer"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, schema, validation, renderer, reusable-components]
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="schema-editor"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="validation-errors"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="page-renderer"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="unknown-widget"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="reusable-block"'

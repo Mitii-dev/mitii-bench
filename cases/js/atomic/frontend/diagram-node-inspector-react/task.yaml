@@ -1,0 +1,36 @@
+id: frontend-diagram-node-inspector-react
+title: "Node Property Inspector"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+packages: []
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: src/App.jsx
+
+  - contains:
+      file: src/App.jsx
+      text: "propertySchemas"
+
+  - contains:
+      file: src/App.jsx
+      text: "updateNodeProperty"
+
+  - contains:
+      file: src/App.jsx
+      text: "validateField"

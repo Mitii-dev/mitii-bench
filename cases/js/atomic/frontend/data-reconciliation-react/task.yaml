@@ -1,0 +1,29 @@
+id: "frontend-data-reconciliation-react"
+title: "Data Reconciliation"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="reconciliation-workspace"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="comparison-panel"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="audit-report"'

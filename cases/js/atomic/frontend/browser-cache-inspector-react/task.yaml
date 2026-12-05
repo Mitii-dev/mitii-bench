@@ -1,0 +1,45 @@
+id: frontend-browser-cache-inspector-react
+title: "Browser Cache Inspection Console"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [browser, cache, localstorage, vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+  - exists:
+      file: "tests/ui.test.jsx"
+  - exists:
+      file: "README.md"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="cache-inspector"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="cache-search"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="cache-entry-list"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="cache-select-all"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="cache-remove-selected"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="cache-entry-count"'
+  - contains:
+      file: "src/App.jsx"
+      text: "app-cache:"

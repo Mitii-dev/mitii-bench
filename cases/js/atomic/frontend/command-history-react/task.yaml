@@ -1,0 +1,38 @@
+id: frontend-command-history-react
+title: "Command Pattern History Manager"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, command-pattern, undo-redo, history, vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+  - contains:
+      file: "src/App.jsx"
+      text: "Undo"
+  - contains:
+      file: "src/App.jsx"
+      text: "Redo"
+  - contains:
+      file: "src/App.jsx"
+      text: "Start group"
+  - contains:
+      file: "src/App.jsx"
+      text: "End group"
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "undoStack"
+        - "redoStack"
+        - "activeGroup"
+      mode: all

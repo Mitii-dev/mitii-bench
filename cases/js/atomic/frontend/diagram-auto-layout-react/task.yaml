@@ -1,0 +1,40 @@
+id: frontend-diagram-auto-layout-react
+title: "Automatic Diagram Layout"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - graph
+  - algorithms
+  - visualization
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - exists:
+      file: src/App.jsx
+  - contains:
+      file: src/App.jsx
+      text: "Layered"
+  - contains:
+      file: src/App.jsx
+      text: "Force-directed"
+  - contains:
+      file: src/App.jsx
+      text: "Hierarchical"
+  - fileMatch:
+      file: src/App.jsx
+      patterns:
+        - "getLayeredLayout"
+        - "getForceLayout"
+        - "getHierarchicalLayout"
+        - "countEdgeCrossings"
+      mode: all
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000

@@ -1,0 +1,29 @@
+id: frontend-context-selector-react
+title: "Selective Context Subscription"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, context, performance, vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+
+packages:
+  - "use-context-selector"
+
+checks:
+  - build: true
+  - package_deps: [use-context-selector]
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "createContext"
+        - "useContextSelector"
+        - "data-testid"
+      mode: all

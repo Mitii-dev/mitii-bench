@@ -1,0 +1,40 @@
+id: frontend-diagram-edge-routing-react
+title: "Diagram Edge Routing Engine"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - graph
+  - algorithms
+  - visualization
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - exists:
+      file: src/App.jsx
+  - contains:
+      file: src/App.jsx
+      text: "Orthogonal"
+  - contains:
+      file: src/App.jsx
+      text: "Source handle"
+  - contains:
+      file: src/App.jsx
+      text: "Target handle"
+  - fileMatch:
+      file: src/App.jsx
+      patterns:
+        - "routeOrthogonalEdge"
+        - "findPath"
+        - "isPointBlocked"
+        - "simplifyPath"
+      mode: all
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000

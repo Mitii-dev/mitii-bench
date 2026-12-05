@@ -1,0 +1,107 @@
+id: "frontend-authentication-portal-react"
+title: "Authentication Portal"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 120000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="authentication-portal"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="signin-form"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="email-input"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="password-input"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="signin-submit"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="mfa-challenge"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="mfa-code"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="mfa-submit"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="passkey-signin"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="recovery-toggle"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="recovery-code"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="recovery-submit"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="protected-dashboard"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="protected-account"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="session-status"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="session-expired"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="session-logout"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="logout-button"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="retry-signin"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="authentication-portal"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: "localStorage"

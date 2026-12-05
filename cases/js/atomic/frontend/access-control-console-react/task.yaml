@@ -1,0 +1,87 @@
+id: "frontend-access-control-console-react"
+title: "Access Control Console"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 120000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="access-control-console"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="stage-permission"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="access-matrix"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="matrix-row"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="user-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="user-item"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="stage-assignment"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="policy-simulator"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="simulate-policy"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="simulation-result"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="change-review"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="pending-change"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="apply-changes"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="discard-changes"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="audit-log"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="audit-entry"'

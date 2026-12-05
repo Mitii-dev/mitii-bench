@@ -1,0 +1,27 @@
+id: frontend-workflow-builder-react
+title: "Workflow Builder"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="workflow-builder"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="dependency-graph"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="execution-preview"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="version-history"'

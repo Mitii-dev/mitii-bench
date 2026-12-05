@@ -1,0 +1,29 @@
+id: frontend-onboarding-portal-react
+title: "Onboarding Portal"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+packages: []
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="onboarding-portal"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="step-progress"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="eligibility-result"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="completion-status"'

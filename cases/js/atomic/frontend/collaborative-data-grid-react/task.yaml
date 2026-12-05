@@ -1,0 +1,33 @@
+id: frontend-collaborative-data-grid-react
+title: "Collaborative Data Grid Editing"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, collaboration, concurrency, data-grid]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="data-grid"'
+  - contains:
+      file: src/App.jsx
+      text: "data-testid={`grid-cell-${row.id}-${column.id}`}"
+  - contains:
+      file: src/App.jsx
+      text: "data-testid={`cell-conflict-${row.id}-${column.id}`}"
+  - contains:
+      file: src/App.jsx
+      text: "data-testid={`resolve-local-${row.id}-${column.id}`}"
+  - contains:
+      file: src/App.jsx
+      text: "data-testid={`resolve-remote-${row.id}-${column.id}`}"
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="sync-status"'

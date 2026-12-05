@@ -1,0 +1,28 @@
+id: "frontend-form-workflow-react"
+title: "Form Workflow"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "medium"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="form-workflow"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="error-summary"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="attachment-input"'

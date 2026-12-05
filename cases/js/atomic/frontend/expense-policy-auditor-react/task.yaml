@@ -1,0 +1,64 @@
+id: frontend-expense-policy-auditor-react
+title: "Expense Policy Audit Engine"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - exists:
+      file: src/App.jsx
+  - fileMatch:
+      file: src/App.jsx
+      patterns:
+        - "export function App"
+        - "INITIAL_EXPENSES"
+        - "INITIAL_POLICY"
+        - "INITIAL_EXCEPTIONS"
+        - "evaluateExpense"
+        - "categoryLimits"
+        - "restrictedCategories"
+        - "receiptThreshold"
+        - "exceptionApplied"
+        - "Policy Violation"
+        - "Needs Review"
+        - "Compliant"
+        - "auditLog"
+        - "Evaluate All"
+      mode: all
+  - contains:
+      file: src/App.jsx
+      text: "Expense Submissions"
+  - contains:
+      file: src/App.jsx
+      text: "Policy Configuration"
+  - contains:
+      file: src/App.jsx
+      text: "Exception Rules"
+  - contains:
+      file: src/App.jsx
+      text: "Audit Log"
+  - contains:
+      file: src/App.jsx
+      text: "Add Exception"
+  - contains:
+      file: src/App.jsx
+      text: "Receipt Required"
+  - contains:
+      file: src/App.jsx
+      text: "Category Limit Exceeded"
+  - contains:
+      file: src/App.jsx
+      text: "Restricted Category"

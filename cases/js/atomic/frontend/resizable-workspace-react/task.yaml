@@ -1,0 +1,25 @@
+id: frontend-resizable-workspace-react
+title: "Resizable Multi-Panel Workspace"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [react, resizable-panels, pointer-events, persistence, nested-layouts]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="workspace"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'role="separator"'

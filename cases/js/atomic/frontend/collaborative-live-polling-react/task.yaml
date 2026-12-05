@@ -1,0 +1,35 @@
+id: frontend-collaborative-live-polling-react
+title: "Live Audience Polling"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [react, collaboration, polling, state-management]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="create-poll-form"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="poll-list"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="participant-selector"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="vote-form"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="poll-results"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="close-poll"'

@@ -1,0 +1,40 @@
+id: frontend-collaborative-meeting-notes-react
+title: "Live Meeting Notes Workspace"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [react, collaboration, meeting-notes, revision-history]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="meeting-workspace"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="meeting-notes"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="save-notes"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="action-item-input"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="action-item-list"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="participant-presence"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="revision-history"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="simulate-remote-edit"'

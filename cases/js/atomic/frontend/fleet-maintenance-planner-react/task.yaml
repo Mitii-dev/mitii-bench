@@ -1,0 +1,71 @@
+id: frontend-fleet-maintenance-planner-react
+title: "Fleet Maintenance Scheduler"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: medium
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - exists:
+      file: src/App.jsx
+
+  - exists:
+      file: README.md
+
+  - contains:
+      file: src/App.jsx
+      text: "Overdue"
+
+  - contains:
+      file: src/App.jsx
+      text: "Due Soon"
+
+  - contains:
+      file: src/App.jsx
+      text: "Upcoming"
+
+  - contains:
+      file: src/App.jsx
+      text: "lastServiceOdometer"
+
+  - contains:
+      file: src/App.jsx
+      text: "intervalKm"
+
+  - contains:
+      file: src/App.jsx
+      text: "intervalDays"
+
+  - contains:
+      file: src/App.jsx
+      text: "setVehicles"
+
+  - contains:
+      file: src/App.jsx
+      text: "setMaintenance"
+
+  - contains:
+      file: src/App.jsx
+      text: "setHistory"
+
+  - contains:
+      file: src/App.jsx
+      text: "New odometer reading (km)"
+
+  - contains:
+      file: src/App.jsx
+      text: "Service history"
+
+  - contains:
+      file: src/App.jsx
+      text: "Maintenance schedule"

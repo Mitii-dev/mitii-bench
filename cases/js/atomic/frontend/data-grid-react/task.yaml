@@ -1,0 +1,49 @@
+id: frontend-data-grid-react
+title: "Data Grid"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="data-grid"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="grid-viewport"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="column-visibility"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="group-by"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="undo"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="redo"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="conflict-resolution"'

@@ -1,0 +1,33 @@
+id: frontend-oauth-device-authorization-react
+title: "OAuth Device Authorization Flow"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [oauth, authentication, async, polling, security]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists:
+      file: src/App.jsx
+  - contains:
+      file: src/App.jsx
+      text: "authorization_pending"
+  - contains:
+      file: src/App.jsx
+      text: "slow_down"
+  - contains:
+      file: src/App.jsx
+      text: "access_denied"
+  - contains:
+      file: src/App.jsx
+      text: "expired_token"
+  - contains:
+      file: src/App.jsx
+      text: "AbortController"

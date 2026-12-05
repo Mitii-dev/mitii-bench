@@ -1,0 +1,33 @@
+id: "indexeddb-schema-upgrader-react"
+title: "IndexedDB Schema Upgrade Tool"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages:
+  - "fake-indexeddb"
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="upgrade-database"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="migration-status"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="rollback-status"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="blocked-status"'

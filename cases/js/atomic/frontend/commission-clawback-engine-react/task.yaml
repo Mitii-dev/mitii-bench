@@ -1,0 +1,97 @@
+id: frontend-commission-clawback-engine-react
+title: "Commission Clawback Calculator"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Commission Clawback Calculator"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Sales Transactions"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Apply Adjustment"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Commission Plan"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Audit Trail"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Outstanding Clawback"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "TXN-1001"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "TXN-1002"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "TXN-1003"
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "calculateCommission"
+        - "applyAdjustment"
+        - "applyPlan"
+        - "addAuditEntry"
+        - "resetDemo"
+      mode: all
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Threshold Change"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Cancellation"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Refund"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "paidCommission - earnedCommission - recovered"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "nextPlan.secondLimit > nextPlan.firstLimit"
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "eligibleSales"
+        - "earnedCommission"
+        - "recoveredAmount"
+        - "timestamp"
+      mode: all

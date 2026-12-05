@@ -1,0 +1,34 @@
+id: frontend-accessibility-audit-react
+title: "Accessibility Audit"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="accessibility-audit"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="contrast-inspector"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="heading-hierarchy"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="focus-order"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="zoom-resilience"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="issue-report"'

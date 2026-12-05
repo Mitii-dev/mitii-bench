@@ -1,0 +1,83 @@
+id: frontend-compound-components-react
+title: "Compound Component Architecture"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: medium
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "export const Tabs"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "export function App"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "createContext"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "useContext"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "aria-selected"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "aria-controls"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "aria-labelledby"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "onValueChange"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "ArrowRight"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "ArrowLeft"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Home"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "End"
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "TabsRoot"
+        - "TabsList"
+        - "TabsTrigger"
+        - "TabsContent"
+        - "orientation"
+        - "defaultValue"
+        - "disabled"
+      mode: all
