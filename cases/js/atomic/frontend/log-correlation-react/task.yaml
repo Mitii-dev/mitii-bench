@@ -1,0 +1,28 @@
+id: frontend-log-correlation-react
+title: "Distributed Trace Correlation"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm run test"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="distributed-trace-inspector"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="trace-list"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="trace-flow"'
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="correlated-logs"'
