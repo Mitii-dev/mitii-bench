@@ -1,0 +1,25 @@
+id: frontend-fraud-rule-react
+title: "Fraud Detection Rule Simulator"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+packages: []
+language: javascript
+tags:
+  - vanilla
+  - fraud-detection
+  - rule-engine
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="fraud-rule-simulator"'
