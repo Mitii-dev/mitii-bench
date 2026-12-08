@@ -1,0 +1,63 @@
+id: frontend-public-transit-itinerary-react
+title: "Public Transit Itinerary Builder"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm run test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="transit-comparator"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="comparison-priority"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="itinerary-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="itinerary-card"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="transfer-count"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="walking-distance"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="arrival-time"'
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "calculateMetrics"
+        - "walkingDistanceKm"
+        - "arrivalMinutes"
+        - "transfers"
+        - "sortItineraries"
+        - "serviceId"
+      mode: all
