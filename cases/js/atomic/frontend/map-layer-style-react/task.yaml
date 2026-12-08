@@ -1,0 +1,23 @@
+id: frontend-map-layer-style-react
+title: "Map Layer Styling Studio"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="map-layer-studio"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="map-preview"'
