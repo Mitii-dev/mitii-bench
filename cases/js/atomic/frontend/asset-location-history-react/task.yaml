@@ -1,0 +1,68 @@
+id: frontend-asset-location-history-react
+title: "Asset Location History Viewer"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - exists:
+      file: "package.json"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Asset Location History Viewer"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Replay timeline"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Detected events"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Stop"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Data gap"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Unusual movement"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Play replay"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Pause replay"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "export function analyzeTrack"
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "useEffect"
+        - "setInterval"
+        - "clearInterval"
+      mode: all
