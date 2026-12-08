@@ -1,0 +1,44 @@
+id: frontend-anomaly-detection-react
+title: "Time-Series Anomaly Review"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+packages: []
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="anomaly-review"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="anomaly-threshold"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="anomaly-list"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="annotation-editor"'
+  - contains:
+      file: src/App.jsx
+      text: "export function detectAnomalies"
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="observation-selector"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="delete-annotation"'
+  - contains:
+      file: src/App.jsx
+      text: "export function App()"
