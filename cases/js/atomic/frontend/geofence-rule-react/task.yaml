@@ -1,0 +1,25 @@
+id: frontend-geofence-rule-react
+title: "Geofence Rule Builder"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists:
+      file: src/App.jsx
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="geofence-builder"'
+  - contains:
+      file: src/App.jsx
+      text: 'data-testid="event-log"'
