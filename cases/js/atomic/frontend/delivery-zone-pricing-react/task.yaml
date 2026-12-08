@@ -1,0 +1,60 @@
+id: frontend-delivery-zone-pricing-react
+title: "Delivery Zone Pricing Engine"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - exists:
+      file: "package.json"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Delivery Zone Pricing Engine"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Delivery quote"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Order value ($)"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Distance band"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Order-value discount"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Peak-hour surcharge"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Heavy-order surcharge"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Delivery unavailable"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Total delivery fee"
