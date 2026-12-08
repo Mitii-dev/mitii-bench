@@ -1,0 +1,64 @@
+id: frontend-route-optimization-react
+title: "Multi-Stop Route Optimization"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm run test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="route-optimizer"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="capacity-limit"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="departure-time"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="optimize-route"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="route-stops"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="route-distance"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="route-error"'
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "solveRoute"
+        - "timeWindow"
+        - "serviceMinutes"
+        - "travelMinutes"
+        - "bestDistance"
+        - "capacity"
+        - "fixedStart"
+      mode: all
