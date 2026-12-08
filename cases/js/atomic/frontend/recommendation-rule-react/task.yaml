@@ -1,0 +1,35 @@
+id: frontend-recommendation-rule-react
+title: "Recommendation Rules Studio"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: hard
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - exists: { file: "src/App.jsx" }
+  - contains:
+      file: "src/App.jsx"
+      text: "export function evaluateRecommendations"
+  - contains:
+      file: "src/App.jsx"
+      text: "Matched rules"
+  - contains:
+      file: "src/App.jsx"
+      text: "Preferred category"
+  - contains:
+      file: "src/App.jsx"
+      text: "Maximum price"
+  - contains:
+      file: "src/App.jsx"
+      text: "Minimum rating"
+  - contains:
+      file: "src/App.jsx"
+      text: "Recommendation score"
