@@ -1,0 +1,63 @@
+id: frontend-subtitle-timing-react
+title: "Subtitle Timing Editor"
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: hard
+category: frontend
+language: javascript
+tags:
+  - vanilla
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm run test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="subtitle-editor"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: "data-testid={`cue-start-${cue.id}`}"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "data-testid={`cue-end-${cue.id}`}"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="overlap-list"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="apply-shift"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="export-subtitles"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="export-output"'
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "detectOverlaps"
+        - "formatSrt"
+        - "formatVtt"
+        - "shiftTiming"
+        - "WEBVTT"
+        - "formatTimestamp"
+      mode: all
