@@ -1,0 +1,77 @@
+id: frontend-location-cluster-react
+title: "Map Marker Clustering Explorer"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [vanilla]
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - exists:
+      file: "package.json"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Map Marker Clustering"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Interactive location map"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Zoom in"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Zoom out"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Pan north"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Pan south"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Pan east"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Pan west"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Food"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Parks"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Transit"
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "useState"
+        - "useMemo"
+        - "onClick"
+        - "onChange"
+      mode: all
