@@ -1,0 +1,54 @@
+id: "frontend-video-chapter-react"
+title: "Video Chapter Marker Editor"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "medium"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm run test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - contains:
+      file: "src/App.jsx"
+      text: "URL.createObjectURL"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "URL.revokeObjectURL"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "onLoadedMetadata"
+  - contains:
+      file: "src/App.jsx"
+      text: "validateChapter"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "validateChapters"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "Number.isFinite"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "timestamp"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "new Blob"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "text/plain"
