@@ -1,0 +1,80 @@
+id: "frontend-media-transcode-queue-react"
+title: "Media Transcoding Job Console"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "hard"
+category: "frontend"
+language: "javascript"
+tags:
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm run test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="transcode-console"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="media-name"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="output-preset"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="add-job"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="start-queue"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="retry-job"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="job-progress"'
+
+  - fileMatch:
+      file: "src/App.jsx"
+      patterns:
+        - "concurrency"
+        - "maxRetries"
+        - "simulateFailure"
+        - "setInterval"
+        - "setTimeout"
+        - "clearInterval"
+        - "clearTimeout"
+        - "Completed"
+        - "Failed"
+        - "Queued"
+        - "Running"
+      mode: all
+
+  - contains:
+      file: "src/App.jsx"
+      text: "retryJob"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "clearCompleted"
+
+  - contains:
+      file: "src/App.jsx"
+      text: "startQueue"
