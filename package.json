@@ -1,6 +1,6 @@
 {
   "name": "mitii-bench",
-  "version": "0.2.79",
+  "version": "0.2.80",
   "private": true,
   "type": "module",
   "description": "Open-source Mitii coding-agent evaluation benchmark: folder-per-case tasks, YAML contribution UX, behavior-based grading.",
