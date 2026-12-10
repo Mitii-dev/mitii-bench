@@ -23,6 +23,15 @@ import * as packageDeps from "./package-deps.js";
 import * as sqliteQuery from "./sqlite-query.js";
 import * as workflow from "./workflow.js";
 import * as uiCheck from "./ui-check.js";
+import * as accessibility from "./accessibility.js";
+import * as layout from "./layout.js";
+import * as ast from "./ast.js";
+import * as visual from "./visual.js";
+import * as security from "./security.js";
+import { assertCheckModule } from "../interfaces/check-module.js";
+
+assertCheckModule(visual, "visual");
+assertCheckModule(security, "security");
 import * as testid from "./testid.js";
 import * as start from "./start.js";
 import * as stop from "./stop.js";
@@ -40,6 +49,11 @@ export const compilers = [
   fileMatch,
   workflow,
   uiCheck,
+  accessibility,
+  layout,
+  ast,
+  visual,
+  security,
   testid,
   build,
   typecheck,
@@ -77,6 +91,11 @@ export const verifiers = {
   [sqliteQuery.type]: sqliteQuery.verify,
   [workflow.type]: workflow.verify,
   [uiCheck.type]: uiCheck.verify,
+  [accessibility.type]: accessibility.verify,
+  [layout.type]: layout.verify,
+  [ast.type]: ast.verify,
+  [visual.type]: visual.verify,
+  [security.type]: security.verify,
   [start.type]: start.verify,
   [stop.type]: stop.verify,
   [pretest.type]: pretest.verify,

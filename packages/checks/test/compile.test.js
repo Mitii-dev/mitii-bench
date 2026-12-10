@@ -98,6 +98,18 @@ test("compiles fileMatch and ui / testid", () => {
       },
     },
     { testid: { entry: "src/App.jsx", ids: ["a", "b"] } },
+    {
+      ui: {
+        entry: "src/Form.jsx",
+        steps: [
+          { type: { testId: "age", value: 18 } },
+          { enter: true },
+          { wait: { testId: "status" } },
+          { find: { role: "alert" } },
+          { visible: { testId: "status" } },
+        ],
+      },
+    },
   ]);
   const fm = checks.find((c) => c.type === "file_match");
   assert.ok(fm);
@@ -116,6 +128,12 @@ test("compiles fileMatch and ui / testid", () => {
     { expect: { testId: "a" } },
     { expect: { testId: "b" } },
   ]);
+
+  const rich = checks.find((c) => c.type === "ui" && c.entry === "src/Form.jsx");
+  assert.ok(rich);
+  assert.equal(rich.steps.length, 5);
+  assert.deepEqual(rich.steps[2], { wait: { testId: "status" } });
+  assert.equal(rich.engine, "jsdom");
 });
 
 test("labels build and typecheck separately", () => {

@@ -52,6 +52,12 @@ export function createSuiteState() {
       return out;
     },
     async cleanup() {
+      try {
+        const { closeSharedBrowsers } = await import("./browser.js");
+        await closeSharedBrowsers();
+      } catch {
+        // Playwright may be unused for this suite.
+      }
       if (state.child) stopChild(state.child);
       if (state.sidecarChild) stopChild(state.sidecarChild);
       state.child = null;

@@ -17,12 +17,19 @@ export async function verifyCheck(check, context) {
     if (!handler) {
       return {
         type: check.label ?? check.type,
-        ...result(false, `Unsupported check type: ${check.type}`),
+        ...result(false, `Unsupported check type: ${check.type}`, { status: "error" }),
       };
     }
     const out = await handler(check, context);
-    return { type: check.label ?? check.type, ...out };
+    const status =
+      out.status ?? (out.timedOut ? "timeout" : out.passed ? "pass" : "fail");
+    return { type: check.label ?? check.type, ...out, status };
   } catch (error) {
-    return { type: check.label ?? check.type, passed: false, details: error.message };
+    return {
+      type: check.label ?? check.type,
+      passed: false,
+      status: "error",
+      details: error.message,
+    };
   }
 }

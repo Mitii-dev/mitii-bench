@@ -16,6 +16,7 @@ Checks live under `checks:` in each case’s `task.yaml`. The runner compiles th
 6. [Check reference](#6-check-reference)
 7. [Declarative UI](#7-declarative-ui)
 8. [HTTP and backends](#8-http-and-backends)
+8.1 [Accessibility, layout, and AST](#81-accessibility-layout-and-ast)
 9. [File and package helpers](#9-file-and-package-helpers)
 10. [Authoring patterns](#10-authoring-patterns)
 11. [Package layout (for contributors)](#11-package-layout-for-contributors)
@@ -137,9 +138,10 @@ checks:
       entry: "app/page.jsx"
       steps:
         - click: { role: button, name: "/open modal/i" }
-        - expect: { testId: accessible-modal }
+        - find: { testId: accessible-modal }
+        - visible: { testId: accessible-modal }
         - press: Escape
-        - expectNot: { testId: accessible-modal }
+        - waitNot: { testId: accessible-modal }
   - fileMatch:
       file: "app/page.jsx"
       patterns:
@@ -478,28 +480,146 @@ Report examples:
 
 Works with **react-js** and **next-js** starters (Vitest + Testing Library; `__bench__/` is already in Vitest `include`).
 
-### 7.1 Full steps
+Each `ui:` block mounts `entry` once, then runs the steps in order. Use a second `ui:` block when the next scenario needs a fresh page.
+
+`engine` defaults to `jsdom` (Vitest + Testing Library). Set `engine: playwright` to run the same steps in Chromium. Playwright starts Vite, mounts `entry`, and uses one shared browser per workspace with a fresh context for each `ui:` block.
+
+Target any step with `testId`, `role`, `text`, or `label`. Optional extras: `name` (with `role`), `focused`, `visible`, `invalid`, and `timeoutMs` (wait/find, default 3000).
+
+`invalid: true` matches a field marked `aria-invalid="true"`, which is the usual signal that validation failed.
+
+`name` / `text` / `label` values written as `/pattern/flags` become RegExps. Example: `name: "/submit/i"`.
+
+### 7.1 Actions
+
+| Step | What it does | Example |
+|---|---|---|
+| `click` | Click the target | `click: { testId: submit }` |
+| `type` | Clear, then type `value` | `type: { label: Email, value: "a@b.com" }` |
+| `clear` | Clear an input | `clear: { testId: email }` |
+| `press` | Press a key | `press: Escape` |
+| `enter` | Press Enter, optionally after clicking a target | `enter: true` |
+| `tab` | Move focus | `tab: true` |
+| `focus` | Focus the target | `focus: { testId: email }` |
+| `scroll` | Scroll the target into view | `scroll: { testId: results }` |
+| `wait` | Pause, or wait until a target appears | `wait: { testId: status }` |
+
+```yaml
+- click: { role: button, name: "/save/i" }
+- type: { testId: email, value: "a@b.com" }
+- type: { testId: age, value: 18 }          # numbers are fine
+- clear: { testId: email }
+- press: Escape
+- press: { key: Enter }
+- enter: true
+- enter: { testId: email }                 # click the field, then Enter
+- tab: true
+- tab: { shift: true }
+- focus: { testId: email }
+- scroll: { testId: results }
+- wait: 200                                # milliseconds
+- wait: { ms: 200 }
+- wait: { testId: status }                 # until it appears
+- wait: { role: alert, timeoutMs: 5000 }
+- waitNot: { text: Loading }               # until it is gone
+```
+
+### 7.2 Assertions
+
+| Step | What it checks | Example |
+|---|---|---|
+| `expect` | Target is present now | `expect: { testId: panel }` |
+| `find` | Wait until the target is present | `find: { testId: status }` |
+| `exists` / `check` / `notNull` | Same as `expect` | `exists: { testId: form }` |
+| `visible` | Target is present and shown | `visible: { testId: status }` |
+| `expectNot` | Target is absent | `expectNot: { testId: status }` |
+| `hasText` | Visible text contains this value | `expect: { testId: status, hasText: Saved }` |
+| `value` | Input value | `expect: { testId: email, value: "a@b.com" }` |
+| `count` | Number of matches | `expect: { role: alert, count: 2 }` |
+| `enabled` / `disabled` | Control availability | `expect: { testId: submit, enabled: true }` |
+| `checked` | Checkbox or radio state | `expect: { label: Remember, checked: true }` |
+
+```yaml
+- expect: { testId: panel }
+- expect: { role: dialog, focused: true }
+- expect: { testId: status, visible: true }
+- find: { testId: status }
+- find: { testId: email, invalid: true }
+- exists: { testId: form }
+- check: { testId: submit }
+- notNull: { label: Email }
+- visible: { testId: status }
+- expect: { testId: email, value: "a@b.com" }
+- expect: { testId: status, hasText: Saved }
+- expect: { role: alert, count: 2 }
+- expect: { testId: submit, enabled: true }
+- expect: { label: Remember, checked: true }
+- expectNot: { text: Loading }
+- expectNot: { testId: status }
+```
+
+### 7.3 Easy examples
+
+Open a dialog, then close it:
+
+```yaml
+- ui:
+    entry: "src/App.jsx"
+    steps:
+      - click: { role: button, name: "/open/i" }
+      - find: { role: dialog }
+      - visible: { role: dialog }
+      - press: Escape
+      - waitNot: { role: dialog }
+```
+
+Fill a form and wait for the result:
 
 ```yaml
 - ui:
     entry: "src/App.jsx"    # or app/page.jsx
     timeoutMs: 60000
     steps:
-      - click: { role: button, name: "/submit/i" }
-      - click: { testId: "open" }
-      - type: { label: "Email", value: "a@b.com" }
-      - press: Escape
-      - press: { key: Enter }
-      - tab: true
-      - tab: { shift: true }
-      - expect: { testId: "panel" }
-      - expect: { role: dialog, focused: true }
-      - expectNot: { text: "Loading" }
+      - expect: { testId: signup-form }
+      - expectNot: { testId: form-status }
+      - focus: { testId: email }
+      - type: { testId: email, value: "a@b.com" }
+      - type: { testId: age, value: 18 }
+      - click: { testId: submit }
+      - find: { testId: form-status }
+      - visible: { testId: form-status }
 ```
 
-`name` / `text` / `label` values written as `/pattern/flags` become RegExps.
+Invalid submit should mark the field invalid and keep success status hidden:
 
-### 7.2 testIds shorthand
+```yaml
+- ui:
+    entry: "src/App.jsx"
+    steps:
+      - click: { testId: submit }
+      - find: { testId: email, invalid: true }
+      - expectNot: { testId: form-status }
+```
+
+If the form announces the error, `find: { role: alert }` works the same way.
+
+Use one `ui:` block per scenario so each check starts from a fresh render.
+
+Run the same steps in a real browser:
+
+```yaml
+- ui:
+    engine: playwright
+    entry: "src/App.jsx"
+    viewport: { width: 1280, height: 800 }
+    steps:
+      - type: { label: Email, value: "a@b.com" }
+      - click: { role: button, name: "/submit/i" }
+      - find: { testId: form-status }
+      - expect: { testId: form-status, hasText: Saved }
+```
+
+### 7.4 testIds shorthand
 
 ```yaml
 - testid:
@@ -509,14 +629,88 @@ Works with **react-js** and **next-js** starters (Vitest + Testing Library; `__b
 
 Equivalent to mounting the entry and `expect: { testId }` for each id.
 
-### 7.3 What happens at runtime
+### 7.5 What happens at runtime
+
+jsdom engine:
 
 1. Writes `__bench__/declarative-ui.test.jsx`
 2. Runs `npm test -- __bench__/declarative-ui.test.jsx`
 3. Deletes the generated file
 4. Report label: `ui`
 
-You can still ship a classic `tests/ui.test.jsx` and use `test:` instead — both are valid.
+Playwright engine:
+
+1. Starts the workspace Vite server
+2. Mounts `entry` in Chromium
+3. Runs the YAML steps
+4. On failure, writes screenshot, DOM, console, and step details under `__bench__/artifacts/`
+
+Each check result includes `status`: `pass`, `fail`, `timeout`, `error`, or `flaky`.
+
+The suite records `durationMs`, `attempts`, and `firstRunPassed`. Retries are off by default. When a retry is enabled and a later attempt passes, the first-run failure stays in the score and the status becomes `flaky`.
+
+Keep `test:` for behavior these steps cannot express, such as network mocks or assertions on computed values. The default score still uses the first run.
+
+### 8.1 Accessibility, layout, and AST
+
+These checks are opt-in. Use them only when the prompt asks for that quality.
+
+Accessibility runs axe-core in Chromium against the mounted entry. By default it fails on `serious` and `critical` violations.
+
+```yaml
+- accessibility:
+    entry: src/App.jsx
+    engine: axe
+    standard: wcag21aa
+    include: [form]
+```
+
+Layout mounts the entry at each viewport and checks for horizontal overflow.
+
+```yaml
+- layout:
+    entry: src/App.jsx
+    viewports:
+      - name: desktop
+        width: 1280
+        height: 800
+      - name: mobile
+        width: 390
+        height: 844
+    assertions:
+      - noHorizontalOverflow: true
+```
+
+### 8.2 Visual and security
+
+`visual:` captures a screenshot of the mounted entry. When `baseline` is set, it compares against a PNG. Put baselines in `tests/` so they are injected only at check time.
+
+```yaml
+- visual:
+    entry: src/App.jsx
+    baseline: tests/baselines/home.png
+    maxDiffRatio: 0.01
+    viewport: { width: 1280, height: 800 }
+```
+
+`security:` scans source files for committed secrets.
+
+```yaml
+- security:
+    scanSecrets: true
+    paths: [src]
+```
+
+AST checks source structure without depending on exact wording.
+
+```yaml
+- ast:
+    file: src/App.jsx
+    assertions:
+      - syntaxValid: true
+      - hasImport: react
+      - hasExport: default
+```
 
 ---
 
@@ -638,7 +832,8 @@ packages/checks/src/
     start.js / stop.js / pretest.js / posttest.js
     build.js / typecheck.js / compile-health.js
     command.js / test.js / browser.js
-    ui-check.js / ui.js / testid.js
+    ui-check.js / ui.js / ui-playwright.js / testid.js
+    accessibility.js / layout.js / ast.js
     exists.js / not-exists.js / contains*.js / file-match*.js
     workspace-changed.js / workspace-unchanged.js
     http-check.js / http.js
@@ -661,8 +856,8 @@ Root files like `compile.js`, `verify.js`, `ui.js` are thin compatibility shims.
 ## 12. Adding a new check type
 
 1. Add Zod shape to `CheckItemSchema` in [`packages/schema/src/task.js`](../packages/schema/src/task.js).
-2. Add `packages/checks/src/builtins/<name>.js` with `tryCompile` + `verify`.
-3. Register the module in [`packages/checks/src/builtins/index.js`](../packages/checks/src/builtins/index.js) (`compilers` + `verifiers`).
+2. Add `packages/checks/src/builtins/<name>.js` with `tryCompile` + `verify`. Keep helpers in nearby files when the check grows.
+3. Match the check module interface in [`packages/checks/src/interfaces/check-module.js`](../packages/checks/src/interfaces/check-module.js), then register the module in [`packages/checks/src/builtins/index.js`](../packages/checks/src/builtins/index.js) (`compilers` + `verifiers`).
 4. Document it in this file (reference + example).
 5. Add a compile/verify unit test under `packages/checks/test/`.
 
@@ -691,7 +886,8 @@ Prefer:
 | Family | Prefer |
 |---|---|
 | Easy frontend | `ui:` / `testid:` in YAML |
-| Rich frontend | `tests/ui.test.jsx` + `test:` |
+| Frontend with async UI | `ui:` with `wait` / `find` / `visible` |
+| Frontend beyond the UI steps | `tests/ui.test.jsx` + `test:` |
 | Backend | `tests/api.test.js` + `http:` |
 
 ---

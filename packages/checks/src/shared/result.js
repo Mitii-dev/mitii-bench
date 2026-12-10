@@ -1,5 +1,7 @@
 export function result(passed, details = "", extra = {}) {
-  return { passed, details, ...extra };
+  const status =
+    extra.status ?? (extra.timedOut ? "timeout" : passed ? "pass" : "fail");
+  return { passed, details, status, ...extra };
 }
 
 export function formatCommandCheckDetails(command, execution) {

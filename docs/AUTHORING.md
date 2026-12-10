@@ -29,13 +29,19 @@ timeoutSec: 300
 promptFile: prompt.md
 checks:
   - build: true
-  - test:
-      command: "npm test -- tests/ui.test.jsx"
-      timeoutMs: 60000
   - contains:
       file: src/App.jsx
       text: 'data-testid="my-widget"'
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - expect: { testId: my-widget }
+        - click: { role: button, name: "/save/i" }
+        - find: { testId: my-widget-status }
+        - visible: { testId: my-widget-status }
 ```
+
+Use `test:` plus a hidden file only when `ui:` cannot express the behavior. See [CHECKS.md](./CHECKS.md#7-declarative-ui).
 
 ## Starters
 
@@ -95,7 +101,9 @@ pnpm case:dry-run frontend-my-widget-react
 
 - Check what the prompt contracts (`data-testid`, behavior, HTTP shapes).
 - Do not check solution wording or dummy copy.
-- Prefer behavioral `test:` / `browser:` over brittle source-only checks when possible.
+- Prefer behavioral `ui:` / `browser:` over brittle source-only checks when possible.
+- Use `wait` or `find` when the UI updates after click, submit, or validation.
+- Add `accessibility:`, `layout:`, `ast:`, `visual:`, or `security:` only when the prompt requires that quality. See [CHECKS.md](./CHECKS.md#81-accessibility-layout-and-ast).
 - Keep `seed/` ≠ `solution/` when both exist so dry-run `workspace_changed` stays meaningful.
 
 ## Adding a new check type

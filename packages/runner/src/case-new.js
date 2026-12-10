@@ -191,7 +191,8 @@ checks:
   #     entry: "src/App.jsx"
   #     steps:
   #       - click: { role: button, name: "/open/i" }
-  #       - expect: { testId: widget }
+  #       - find: { testId: widget }
+  #       - visible: { testId: widget }
 `;
 
   writeFileSync(join(caseDir, "task.yaml"), yaml);

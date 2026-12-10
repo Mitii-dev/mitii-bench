@@ -16,6 +16,8 @@ export function compileUiSteps(ui) {
     entry: ui.entry,
     steps,
     timeoutMs: ui.timeoutMs ?? 60000,
+    engine: ui.engine ?? "jsdom",
+    viewport: ui.viewport ?? { width: 1280, height: 800 },
     label: "ui",
   };
 }
@@ -26,6 +28,10 @@ export function tryCompile(item) {
 }
 
 export async function verify(check, context) {
+  if (check.engine === "playwright") {
+    const { runPlaywrightUiCheck } = await import("./ui-playwright.js");
+    return runPlaywrightUiCheck(check, context.workspace);
+  }
   return runUiCheck(check, context.workspace);
 }
 

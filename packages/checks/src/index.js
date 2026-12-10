@@ -10,3 +10,5 @@ export { runProcess } from "./shared/process.js";
 export { diffSnapshots, snapshotTree } from "./shared/snapshot.js";
 export { formatCommandCheckDetails, result } from "./shared/result.js";
 export { createSuiteState, interpolate } from "./shared/suite.js";
+export { assertCheckModule } from "./interfaces/check-module.js";
+export { isCheckResult } from "./interfaces/check-result.js";

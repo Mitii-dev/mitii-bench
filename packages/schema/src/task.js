@@ -73,6 +73,15 @@ const uiTargetShape = {
   text: z.string().min(1).optional(),
   label: z.string().min(1).optional(),
   focused: z.boolean().optional(),
+  visible: z.boolean().optional(),
+  invalid: z.boolean().optional(),
+  timeoutMs: z.number().int().positive().optional(),
+  hasText: z.union([z.string(), z.number()]).optional(),
+  value: z.union([z.string(), z.number()]).optional(),
+  count: z.number().int().nonnegative().optional(),
+  enabled: z.boolean().optional(),
+  disabled: z.boolean().optional(),
+  checked: z.boolean().optional(),
 };
 
 const uiTarget = z.object(uiTargetShape).refine(
@@ -83,25 +92,65 @@ const uiTarget = z.object(uiTargetShape).refine(
 const uiTypeTarget = z
   .object({
     ...uiTargetShape,
-    value: z.string(),
+    value: z.union([z.string(), z.number()]),
   })
   .refine((t) => Boolean(t.testId || t.role || t.text || t.label), {
     message: "ui type target needs testId, role, text, or label",
   });
 
+const uiWait = z.union([
+  z.number().nonnegative(),
+  z
+    .object({
+      ...uiTargetShape,
+      ms: z.number().nonnegative().optional(),
+    })
+    .refine((t) => t.ms !== undefined || Boolean(t.testId || t.role || t.text || t.label), {
+      message: "wait needs ms or a target",
+    }),
+]);
+
 const uiStep = z
   .object({
     click: uiTarget.optional(),
     type: uiTypeTarget.optional(),
+    clear: uiTarget.optional(),
     press: z.union([z.string().min(1), z.object({ key: z.string().min(1) })]).optional(),
+    enter: z.union([z.literal(true), uiTarget]).optional(),
     tab: z.union([z.literal(true), z.object({ shift: z.boolean().optional() })]).optional(),
+    focus: uiTarget.optional(),
+    scroll: uiTarget.optional(),
+    wait: uiWait.optional(),
+    waitNot: uiTarget.optional(),
     expect: uiTarget.optional(),
+    find: uiTarget.optional(),
+    exists: uiTarget.optional(),
+    check: uiTarget.optional(),
+    notNull: uiTarget.optional(),
+    visible: uiTarget.optional(),
     expectNot: uiTarget.optional(),
   })
   .refine(
     (s) =>
-      [s.click, s.type, s.press, s.tab, s.expect, s.expectNot].filter((v) => v !== undefined)
-        .length === 1,
+      [
+        s.click,
+        s.type,
+        s.clear,
+        s.press,
+        s.enter,
+        s.tab,
+        s.focus,
+        s.scroll,
+        s.wait,
+        s.waitNot,
+        s.expect,
+        s.find,
+        s.exists,
+        s.check,
+        s.notNull,
+        s.visible,
+        s.expectNot,
+      ].filter((v) => v !== undefined).length === 1,
     { message: "each ui step needs exactly one action" },
   );
 
@@ -112,10 +161,99 @@ const uiGrade = z.object({
       steps: z.array(uiStep).min(1).optional(),
       testIds: z.array(z.string().min(1)).min(1).optional(),
       timeoutMs: z.number().optional(),
+      engine: z.enum(["jsdom", "playwright"]).optional(),
+      viewport: z
+        .object({
+          width: z.number().int().positive(),
+          height: z.number().int().positive(),
+        })
+        .optional(),
     })
     .refine((u) => Boolean(u.steps?.length || u.testIds?.length), {
       message: "ui check requires steps or testIds",
     }),
+});
+
+const accessibilityGrade = z.object({
+  accessibility: z.object({
+    entry: z.string().min(1),
+    engine: z.literal("axe").optional(),
+    standard: z.enum(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).optional(),
+    include: z.array(z.string().min(1)).optional(),
+    failOn: z.array(z.enum(["minor", "moderate", "serious", "critical"])).optional(),
+    timeoutMs: z.number().optional(),
+    viewport: z
+      .object({
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+      })
+      .optional(),
+  }),
+});
+
+const layoutGrade = z.object({
+  layout: z.object({
+    entry: z.string().min(1),
+    viewports: z
+      .array(
+        z.object({
+          name: z.string().min(1).optional(),
+          width: z.number().int().positive(),
+          height: z.number().int().positive(),
+        }),
+      )
+      .optional(),
+    assertions: z
+      .array(
+        z.object({
+          noHorizontalOverflow: z.boolean().optional(),
+        }),
+      )
+      .optional(),
+    timeoutMs: z.number().optional(),
+  }),
+});
+
+const visualGrade = z.object({
+  visual: z.object({
+    entry: z.string().min(1),
+    baseline: z.string().min(1).optional(),
+    threshold: z.number().min(0).max(1).optional(),
+    maxDiffRatio: z.number().min(0).max(1).optional(),
+    fullPage: z.boolean().optional(),
+    timeoutMs: z.number().optional(),
+    viewport: z
+      .object({
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+      })
+      .optional(),
+  }),
+});
+
+const securityGrade = z.object({
+  security: z.union([
+    z.literal(true),
+    z.object({
+      scanSecrets: z.boolean().optional(),
+      paths: z.array(z.string().min(1)).optional(),
+    }),
+  ]),
+});
+
+const astGrade = z.object({
+  ast: z.object({
+    file: z.string().min(1),
+    assertions: z
+      .array(
+        z.object({
+          syntaxValid: z.boolean().optional(),
+          hasImport: z.string().min(1).optional(),
+          hasExport: z.string().min(1).optional(),
+        }),
+      )
+      .optional(),
+  }),
 });
 
 const testidGrade = z.object({
@@ -326,6 +464,11 @@ export const CheckItemSchema = z.union([
   fileMatchGrade,
   workflowGrade,
   uiGrade,
+  accessibilityGrade,
+  layoutGrade,
+  astGrade,
+  visualGrade,
+  securityGrade,
   testidGrade,
   buildGrade,
   typecheckGrade,
