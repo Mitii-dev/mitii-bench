@@ -3,10 +3,11 @@
 ## Where cases live
 
 ```text
-cases/{ecosystem}/atomic/{category}/{slug}/
+cases/{ecosystem}/tasks/{category}/{slug}/
   README.md      # required — explain the case
   prompt.md      # required — agent prompt
   task.yaml      # starter + checks
+  seed/          # optional — starter overlay before agent
   tests/         # optional — hidden automated tests
   solution/      # dry-run known-good implementation
 ```
@@ -18,13 +19,25 @@ cases/{ecosystem}/atomic/{category}/{slug}/
 
 See [docs/AUTHORING.md](./docs/AUTHORING.md) and [docs/CHECKS.md](./docs/CHECKS.md).
 
-## Catalog is auto-generated
+## Catalog is generated (never committed)
 
-Do not hand-edit `catalog/catalog.json` or `catalog/cases.html`. Rebuild with:
+Catalog is built from the live case tree (`task.yaml`, folder layout, README). Output lands in `.generated/catalog/` (gitignored).
 
-- `pnpm case:validate`
-- `pnpm catalog`
-- `pnpm install` (postinstall)
+```bash
+pnpm run:catalog
+```
+
+Also runs on `pnpm case:validate` and `pnpm install` (postinstall).
+
+Package version tracks case count in base-100:
+
+| Cases | Version |
+|---|---|
+| 98 | `0.0.98` |
+| 99 | `0.0.99` |
+| 100 | `0.1.0` |
+| 9999 | `0.99.99` |
+| 10000 | `1.0.0` |
 
 ## Add a case
 

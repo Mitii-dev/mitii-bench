@@ -11,10 +11,9 @@ runner.config.local.ts
 runner.config.local.json
 *.log
 .pnpm-store/
-# Auto-generated — run `pnpm case:validate` or `pnpm catalog`
-catalog/catalog.json
-catalog/cases.html
-catalog/catalog.json.bak
+# Auto-generated — run `pnpm run:catalog` (never commit)
+.generated/
+catalog/
 references/*
 
 # Mitii local runtime data

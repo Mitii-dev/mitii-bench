@@ -1,3 +1,3 @@
 # Python suite
 
-Placeholder. Add cases under `atomic/{category}/{slug}/` once Python bases exist.
+Placeholder. Add cases under `tasks/{category}/{slug}/` once Python starters exist. Multi-step work goes under `projects/`.

@@ -4,8 +4,9 @@ Cases for `starters/js/*`. Add new cases with `pnpm case:new` (see [docs/AUTHORI
 
 | Category | Path | Starters |
 |---|---|---|
-| Frontend | `atomic/frontend/{react\|next}/{topic}/{slug}/` | `react-js`, `next-js` |
-| Backend | `atomic/backend/{node\|nest}/{topic}/{slug}/` | `node`, `nest-js` |
+| Frontend | `tasks/frontend/{react\|next}/{topic}/{slug}/` | `react-js`, `next-js` |
+| Backend | `tasks/backend/{node\|nest}/{topic}/{slug}/` | `node`, `nest-js` |
+| Multi-step | `projects/{id}/` | shared across steps |
 
 Frontend topics: `a11y`, `data`, `ecosystem`, `forms`, `hooks`, `patterns`, `routing`, `state`, `widgets`.  
 Backend topics: `auth`, `core`, `data`, `graphql`, `http`, `ops`, `queue`, `realtime`, `security`, `streams`.

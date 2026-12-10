@@ -7,11 +7,11 @@ import { casesDir, startersDir } from "./paths.js";
 
 /**
  * Layout:
- *   cases/{ecosystem}/atomic/{category}/.../{slug}/task.yaml
+ *   cases/{ecosystem}/tasks/{category}/.../{slug}/task.yaml
  *   frontend nests further:
- *     atomic/frontend/{react|next}/{topic}/{slug}/
+ *     tasks/frontend/{react|next}/{topic}/{slug}/
  *   backend nests further:
- *     atomic/backend/{node|nest}/{topic}/{slug}/
+ *     tasks/backend/{node|nest}/{topic}/{slug}/
  *   Optional per case: seed/ (starter overlay), solution/ (dry-run), tests/ (check-time)
  *   cases/{ecosystem}/projects/{id}/manifest.json
  *   starters/{ecosystem}/{starter}/

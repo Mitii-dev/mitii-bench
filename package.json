@@ -1,6 +1,6 @@
 {
   "name": "mitii-bench",
-  "version": "0.1.0",
+  "version": "0.2.73",
   "private": true,
   "type": "module",
   "description": "Open-source Mitii coding-agent evaluation benchmark: folder-per-case tasks, YAML contribution UX, behavior-based grading.",
@@ -17,10 +17,11 @@
     "bench": "pnpm --filter @mitii-bench/runner bench",
     "preflight": "pnpm --filter @mitii-bench/runner preflight",
     "catalog": "pnpm --filter @mitii-bench/runner catalog",
+    "run:catalog": "pnpm --filter @mitii-bench/runner catalog",
     "import:solid": "pnpm --filter @mitii-bench/runner import:solid",
     "test": "pnpm --filter @mitii-bench/checks test && pnpm --filter @mitii-bench/adapter-mitii test && pnpm --filter @mitii-bench/runner test",
     "starters:install": "node scripts/install-starters.mjs",
-    "postinstall": "pnpm catalog"
+    "postinstall": "pnpm run:catalog"
   },
   "devDependencies": {
     "typescript": "^5.7.3"

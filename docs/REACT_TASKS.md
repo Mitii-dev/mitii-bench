@@ -3,7 +3,7 @@
 Layout:
 
 ```text
-cases/js/atomic/frontend/
+cases/js/tasks/frontend/
   react/{topic}/{slug}/
   next/{topic}/{slug}/
 ```

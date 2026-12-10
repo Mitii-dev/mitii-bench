@@ -1,12 +1,12 @@
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { buildCatalog } from "./catalog.js";
-import { repoRoot } from "./paths.js";
+import { catalogDir, repoRoot } from "./paths.js";
 
-export function generateCasesBrowser(root = repoRoot()) {
-  const catalog = buildCatalog(root);
-  const outDir = join(root, "catalog");
+export function generateCasesBrowser(root = repoRoot(), catalog = null) {
+  const data = catalog ?? buildCatalog(root);
+  const outDir = catalogDir(root);
   mkdirSync(outDir, { recursive: true });
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -23,16 +23,17 @@ export function generateCasesBrowser(root = repoRoot()) {
     th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid #ece7df; font-size: 0.92rem; }
     th { background: #ebe4d8; }
     tr:hover td { background: #faf7f2; }
-    .tag { display: inline-block; background: #e7eef8; color: #243b53; padding: 0.1rem 0.4rem; border-radius: 4px; margin-right: 0.25rem; font-size: 0.75rem; }
     code { font-size: 0.85rem; }
   </style>
 </head>
 <body>
   <h1>mitii-bench cases</h1>
-  <p class="sub">${catalog.count} tasks · generated ${catalog.generatedAt}</p>
+  <p class="sub">v${data.version} · ${data.count} tasks · generated ${data.generatedAt}</p>
   <div>
-    <input id="q" placeholder="Search id, title, tags…" size="40" />
+    <input id="q" placeholder="Search id, title, tags, topic…" size="40" />
     <select id="category"><option value="">All categories</option></select>
+    <select id="framework"><option value="">All frameworks</option></select>
+    <select id="topic"><option value="">All topics</option></select>
     <select id="difficulty"><option value="">All difficulties</option>
       <option>easy</option><option>medium</option><option>hard</option>
     </select>
@@ -41,38 +42,48 @@ export function generateCasesBrowser(root = repoRoot()) {
     <select id="family"><option value="">All families</option></select>
   </div>
   <table>
-    <thead><tr><th>Run ID</th><th>Title</th><th>Eco</th><th>Family</th><th>Base</th><th>Difficulty</th><th>Path</th></tr></thead>
+    <thead><tr><th>Run ID</th><th>Title</th><th>Framework</th><th>Topic</th><th>Starter</th><th>Difficulty</th><th>Path</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <script>
-    const DATA = ${JSON.stringify(catalog.tasks)};
-    const cats = [...new Set(DATA.map(t => t.category))].sort();
+    const DATA = ${JSON.stringify(data.tasks)};
+    const cats = [...new Set(DATA.map(t => t.category).filter(Boolean))].sort();
+    const frameworks = [...new Set(DATA.map(t => t.framework).filter(Boolean))].sort();
+    const topics = [...new Set(DATA.map(t => t.topic).filter(Boolean))].sort();
     const ecos = [...new Set(DATA.map(t => t.ecosystem).filter(Boolean))].sort();
-    const bases = [...new Set(DATA.map(t => t.base))].sort();
+    const bases = [...new Set(DATA.map(t => t.base).filter(Boolean))].sort();
     const families = [...new Set(DATA.map(t => t.family).filter(Boolean))].sort();
     const catSel = document.getElementById('category');
+    const fwSel = document.getElementById('framework');
+    const topicSel = document.getElementById('topic');
     const ecoSel = document.getElementById('ecosystem');
     const baseSel = document.getElementById('base');
     const famSel = document.getElementById('family');
     cats.forEach(c => catSel.insertAdjacentHTML('beforeend', '<option>'+c+'</option>'));
+    frameworks.forEach(f => fwSel.insertAdjacentHTML('beforeend', '<option>'+f+'</option>'));
+    topics.forEach(t => topicSel.insertAdjacentHTML('beforeend', '<option>'+t+'</option>'));
     ecos.forEach(e => ecoSel.insertAdjacentHTML('beforeend', '<option>'+e+'</option>'));
     bases.forEach(b => baseSel.insertAdjacentHTML('beforeend', '<option>'+b+'</option>'));
     families.forEach(f => famSel.insertAdjacentHTML('beforeend', '<option>'+f+'</option>'));
     function render() {
       const q = document.getElementById('q').value.toLowerCase();
       const cat = catSel.value;
+      const fw = fwSel.value;
+      const topic = topicSel.value;
       const diff = document.getElementById('difficulty').value;
       const eco = ecoSel.value;
       const base = baseSel.value;
       const family = famSel.value;
       const rows = DATA.filter(t => {
         if (cat && t.category !== cat) return false;
+        if (fw && t.framework !== fw) return false;
+        if (topic && t.topic !== topic) return false;
         if (diff && t.difficulty !== diff) return false;
         if (eco && t.ecosystem !== eco) return false;
         if (base && t.base !== base) return false;
         if (family && t.family !== family) return false;
         if (q) {
-          const hay = ((t.runId||t.id) + ' ' + t.title + ' ' + (t.tags||[]).join(' ') + ' ' + (t.base||'')).toLowerCase();
+          const hay = ((t.runId||t.id) + ' ' + t.title + ' ' + (t.tags||[]).join(' ') + ' ' + (t.base||'') + ' ' + (t.framework||'') + ' ' + (t.topic||'') + ' ' + (t.summary||'')).toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -80,15 +91,15 @@ export function generateCasesBrowser(root = repoRoot()) {
       document.getElementById('rows').innerHTML = rows.map(t => '<tr>' +
         '<td><code>'+(t.runId||t.id)+'</code></td>' +
         '<td>'+escapeHtml(t.title)+'</td>' +
-        '<td>'+(t.ecosystem||'')+'</td>' +
-        '<td>'+(t.family||'')+'</td>' +
+        '<td>'+(t.framework||'')+'</td>' +
+        '<td>'+(t.topic||'')+'</td>' +
         '<td>'+(t.base||'')+'</td>' +
         '<td>'+t.difficulty+'</td>' +
         '<td><code>'+t.path+'</code></td>' +
       '</tr>').join('');
     }
     function escapeHtml(s){return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-    ['q','category','difficulty','ecosystem','base','family'].forEach(id => document.getElementById(id).addEventListener('input', render));
+    ['q','category','framework','topic','difficulty','ecosystem','base','family'].forEach(id => document.getElementById(id).addEventListener('input', render));
     render();
   </script>
 </body>

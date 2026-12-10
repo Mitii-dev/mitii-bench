@@ -401,7 +401,8 @@ export const TaskSchema = z
     starter: z.string().min(1),
     family: z.enum(FAMILY_VALUES).optional().default("frontend"),
     packages: z.array(z.string()).optional().default([]),
-    type: z.enum(["atomic", "migration"]).optional().default("atomic"),
+    /** Single-exam task vs migration-style case. "atomic" kept as legacy alias. */
+    type: z.enum(["task", "atomic", "migration"]).optional().default("task"),
     fromBase: z.string().optional(),
     toBase: z.string().optional(),
     difficulty: z.enum(["easy", "medium", "hard"]),

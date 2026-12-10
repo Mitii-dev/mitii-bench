@@ -52,13 +52,13 @@ function backendFramework(starter) {
 }
 
 /**
- * Path under cases/{eco}/atomic/:
+ * Path under cases/{eco}/tasks/:
  *   frontend → frontend/{react|next}/{topic}/{slug}
  *   backend  → backend/{node|nest}/{topic}/{slug}
  *   other    → {category}/{slug}
  */
 function resolveCaseDir({ root, eco, category, starter, topic, slug }) {
-  const base = join(casesDir(root), eco, "atomic");
+  const base = join(casesDir(root), eco, "tasks");
   if (category === "frontend") {
     const framework = frontendFramework(starter);
     const bucket = topic && FRONTEND_TOPICS.includes(topic) ? topic : "widgets";

@@ -59,7 +59,7 @@ export function importSolidBenchmark({
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "");
-        const outDir = join(casesDir(root), "js", "atomic", "imported", suiteName, category, slug);
+        const outDir = join(casesDir(root), "js", "tasks", "imported", suiteName, category, slug);
         const task = solidToTaskYaml(raw, suiteName, category);
         imported.push({ id: task.id, outDir, suite: suiteName, category });
         if (!dryRun) {

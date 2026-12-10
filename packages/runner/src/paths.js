@@ -41,8 +41,13 @@ export function suitesDir(root = repoRoot()) {
   return casesDir(root);
 }
 
+/** Generated artifacts only — never commit. */
+export function catalogDir(root = repoRoot()) {
+  return join(root, ".generated", "catalog");
+}
+
 export function catalogPath(root = repoRoot()) {
-  return join(root, "catalog", "catalog.json");
+  return join(catalogDir(root), "catalog.json");
 }
 
 export function workspacesDir(root = repoRoot()) {

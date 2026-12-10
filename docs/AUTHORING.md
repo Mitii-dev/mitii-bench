@@ -4,10 +4,10 @@ One folder = one exam. Keep it simple.
 
 ## Checklist
 
-1. **Folder** under `cases/{ecosystem}/atomic/…/{slug}/`
-   - Frontend: `atomic/frontend/{react|next}/{topic}/{slug}/`
-   - Backend: `atomic/backend/{node|nest}/{topic}/{slug}/`
-   - Other: `atomic/{category}/{slug}/`
+1. **Folder** under `cases/{ecosystem}/tasks/…/{slug}/`
+   - Frontend: `tasks/frontend/{react|next}/{topic}/{slug}/`
+   - Backend: `tasks/backend/{node|nest}/{topic}/{slug}/`
+   - Other: `tasks/{category}/{slug}/`
 2. **`task.yaml`** — id, title, `starter`, `checks`
 3. **`prompt.md`** — what the agent reads
 4. **`seed/`** (optional) — starting tree overlay (bugs, partial impl, scenario files)
@@ -54,10 +54,10 @@ Backend topics: `auth`, `core`, `data`, `graphql`, `http`, `ops`, `queue`, `real
 
 ```bash
 pnpm case:new --category=frontend --starter=react-js --topic=forms --slug=login-form --yes
-# → cases/js/atomic/frontend/react/forms/login-form/
+# → cases/js/tasks/frontend/react/forms/login-form/
 
 pnpm case:new --category=backend --starter=node --topic=http --slug=health-check --yes
-# → cases/js/atomic/backend/node/http/health-check/
+# → cases/js/tasks/backend/node/http/health-check/
 ```
 
 ## Workspace layers

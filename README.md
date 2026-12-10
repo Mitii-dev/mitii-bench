@@ -26,9 +26,12 @@ Backend `node` starter / case solutions still use `better-sqlite3` **^12.10** (s
 pnpm install
 pnpm starters:install
 pnpm case:validate
+pnpm run:catalog          # rebuild .generated/catalog from case folders
 pnpm --filter @mitii-bench/runner bench --dryRun --tag=smoke
 pnpm cases:open
 ```
+
+Package version tracks case count (base-100): `273` cases → `0.2.73`. Catalog output is gitignored under `.generated/catalog/`.
 
 ## Agent runs (needs Mitii)
 
