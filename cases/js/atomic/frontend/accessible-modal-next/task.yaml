@@ -4,7 +4,7 @@ ecosystem: "js"
 starter: "next-js"
 family: "frontend"
 packages: []
-difficulty: "medium"
+difficulty: "easy"
 category: "frontend"
 language: "javascript"
 tags:

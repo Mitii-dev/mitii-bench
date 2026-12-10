@@ -20,8 +20,6 @@
     "import:solid": "pnpm --filter @mitii-bench/runner import:solid",
     "test": "pnpm --filter @mitii-bench/checks test && pnpm --filter @mitii-bench/adapter-mitii test && pnpm --filter @mitii-bench/runner test",
     "starters:install": "node scripts/install-starters.mjs",
-    "generate:react-frontend": "node scripts/generate-react-frontend-cases.mjs",
-    "generate:node-backend": "node scripts/generate-node-backend-cases.mjs",
     "postinstall": "pnpm catalog"
   },
   "devDependencies": {

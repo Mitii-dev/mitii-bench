@@ -48,11 +48,9 @@ pnpm cases --tag=smoke
 pnpm case:dry-run frontend-accessible-modal-react
 ```
 
-## Bulk generators
+## Validate locally
 
 ```bash
-pnpm generate:react-frontend --force
-pnpm generate:node-backend --force
 pnpm case:validate
 pnpm --filter @mitii-bench/runner bench --dryRun --tag=smoke
 ```
