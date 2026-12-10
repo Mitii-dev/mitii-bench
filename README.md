@@ -5,10 +5,11 @@ Open-source Mitii coding-agent evaluation benchmark.
 ## Layout
 
 ```text
-cases/                      # exam questions (task.yaml + prompt.md + tests/)
+cases/                      # exams (tasks/ + projects/)
 starters/                   # blank projects (pnpm starters:install)
-packages/
-  schema/ checks/ runner/ adapters/mitii/
+packages/                   # schema, checks, runner, adapters
+docs/                       # authoring + checks guides
+scripts/                    # starters:install
 ```
 
 **One case folder = one starter.** React and Next are separate cases.

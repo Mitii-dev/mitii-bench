@@ -1,22 +1,26 @@
+# Dependencies / install
 node_modules/
-.workspaces/
-reports/
-*.sqlite
-.DS_Store
-dist/
-.env
-.env.*
-!.env.example
-runner.config.local.ts
-runner.config.local.json
-*.log
 .pnpm-store/
-# Auto-generated — run `pnpm run:catalog` (never commit)
-.generated/
-catalog/
-references/*
 
-# Mitii local runtime data
+# Local runner / Mitii runtime
+.workspaces/
+.generated/
+reports/
 .mitii/
 .mitii-session-export.json
 .mitii-audit-pack.json
+runner.config.local.json
+runner.config.local.ts
+.env
+.env.*
+!.env.example
+
+# Legacy / scratch (never commit)
+references/
+catalog/
+
+# OS / editor
+.DS_Store
+*.log
+*.sqlite
+dist/
