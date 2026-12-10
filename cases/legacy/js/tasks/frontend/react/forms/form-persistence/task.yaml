@@ -1,0 +1,62 @@
+id: "frontend-form-persistence"
+title: "Form Persistence"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+difficulty: "medium"
+category: "frontend"
+language: "javascript"
+
+tags:
+  - forms
+  - localstorage
+  - persistence
+  - react-tasks
+  - debugging
+
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+
+  - exists:
+      file: "src/App.jsx"
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="contact-form"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="contact-submit"'
+
+  - contains:
+      file: "src/App.jsx"
+      text: 'data-testid="contact-status"'
+
+  - ui:
+      entry: "src/App.jsx"
+      timeoutMs: 60000
+      steps:
+        - expect: { testId: contact-form }
+        - expect: { testId: contact-name }
+        - expect: { testId: contact-phone }
+        - expect: { testId: contact-email }
+        - expect: { testId: contact-category }
+        - visible: { testId: contact-submit }
+
+  - ui:
+      entry: "src/App.jsx"
+      timeoutMs: 60000
+      steps:
+        - type: { testId: contact-name, value: "Ravi Kumar" }
+        - type: { testId: contact-phone, value: "9876543210" }
+        - type: { testId: contact-email, value: "ravi@example.com" }
+        - click: { testId: contact-submit }
+        - find: { testId: contact-status }
+        - visible: { testId: contact-status }
+        - expect:
+            testId: contact-status
+            hasText: "Ravi Kumar"
