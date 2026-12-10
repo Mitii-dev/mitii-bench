@@ -1,16 +1,21 @@
 # React / Next frontend cases
 
-Cases live under `cases/js/atomic/frontend/`. Add new ones with `pnpm case:new` (see [AUTHORING.md](./AUTHORING.md)).
+Layout:
 
-## Applicability
+```text
+cases/js/atomic/frontend/
+  react/{topic}/{slug}/
+  next/{topic}/{slug}/
+```
 
-| Topic | React case | Next case | Notes |
-|---|---|---|---|
-| React core widgets | `{slug}-react` | `{slug}-next` | Vanilla |
-| UI libs | Scaffold | No | `ecosystem-lib` |
-| React Router | Scaffold | Parallel `next-*` cases | |
-| Redux/Zustand/Query/… | Scaffold | No | Agent installs packages |
-| Real-world widgets | `{slug}-react` | `{slug}-next` | Vanilla |
+Topics: `a11y`, `data`, `ecosystem`, `forms`, `hooks`, `patterns`, `routing`, `state`, `widgets`.
+
+Add new cases with `pnpm case:new` (see [AUTHORING.md](./AUTHORING.md)):
+
+```bash
+pnpm case:new --category=frontend --starter=react-js --topic=hooks --slug=use-toggle --yes
+pnpm case:new --category=frontend --starter=next-js --topic=routing --slug=search-params --yes
+```
 
 ## Tags
 
@@ -31,6 +36,8 @@ See [CHECKS.md](./CHECKS.md).
 
 ```bash
 pnpm case:validate
+pnpm cases --family=frontend --starter=react-js
+pnpm cases --family=frontend --starter=next-js
 pnpm --filter @mitii-bench/runner bench --dryRun --tag=smoke
 pnpm case:dry-run frontend-counter-state-react
 pnpm cases --tag=vanilla --family=frontend

@@ -1,6 +1,21 @@
-# Node backend cases
+# Node / Nest backend cases
 
-Cases live under `cases/js/atomic/backend/`. Add new ones with `pnpm case:new` (see [AUTHORING.md](./AUTHORING.md)).
+Layout:
+
+```text
+cases/js/atomic/backend/
+  node/{topic}/{slug}/
+  nest/{topic}/{slug}/
+```
+
+Topics: `auth`, `core`, `data`, `graphql`, `http`, `ops`, `queue`, `realtime`, `security`, `streams`.
+
+Add new cases with `pnpm case:new` (see [AUTHORING.md](./AUTHORING.md)):
+
+```bash
+pnpm case:new --category=backend --starter=node --topic=http --slug=health-check --yes
+pnpm case:new --category=backend --starter=nest-js --topic=auth --slug=roles-guard --yes
+```
 
 ## Applicability
 
@@ -28,6 +43,8 @@ See [CHECKS.md](./CHECKS.md).
 
 ```bash
 pnpm case:validate
+pnpm cases --family=api --starter=node
+pnpm cases --starter=nest-js
 pnpm --filter @mitii-bench/runner bench --dryRun --tag=smoke
 pnpm case:dry-run backend-http-native-server
 ```

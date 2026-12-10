@@ -78,6 +78,7 @@ async function main() {
         family: flags.family,
         slug: flags.slug,
         starter: flags.starter || flags.base || flags.fixture,
+        topic: flags.topic,
         difficulty: flags.difficulty,
         title: flags.title,
         prompt: flags.prompt,
@@ -235,7 +236,7 @@ Filters:
 
 Flags:
   --mitii-bin=<path>         Override Mitii CLI (else MITII_BIN / PATH / config)
-  --slug= --prompt= --title= --id= --yes
+  --slug= --topic=widgets --prompt= --title= --id= --yes
   --from= --suite= --limit= --dry-run --keep
   --stepFrom= --stepTo= --allow-solution-fallback
 

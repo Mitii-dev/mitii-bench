@@ -4,7 +4,10 @@ One folder = one exam. Keep it simple.
 
 ## Checklist
 
-1. **Folder** under `cases/{ecosystem}/atomic/{category}/{slug}/`
+1. **Folder** under `cases/{ecosystem}/atomic/…/{slug}/`
+   - Frontend: `atomic/frontend/{react|next}/{topic}/{slug}/`
+   - Backend: `atomic/backend/{node|nest}/{topic}/{slug}/`
+   - Other: `atomic/{category}/{slug}/`
 2. **`task.yaml`** — id, title, `starter`, `checks`
 3. **`prompt.md`** — what the agent reads
 4. **`seed/`** (optional) — starting tree overlay (bugs, partial impl, scenario files)
@@ -44,7 +47,18 @@ checks:
 | `nest-js` | NestJS |
 | `ts-lib` | TypeScript library |
 
-Use **separate folders** for React vs Next — do not put multiple starters in one `task.yaml`.
+Use **separate folders** for React vs Next under `frontend/react/` and `frontend/next/` — do not put multiple starters in one `task.yaml`. Same for Node vs Nest under `backend/node/` and `backend/nest/`.
+
+Frontend topics: `a11y`, `data`, `ecosystem`, `forms`, `hooks`, `patterns`, `routing`, `state`, `widgets`.  
+Backend topics: `auth`, `core`, `data`, `graphql`, `http`, `ops`, `queue`, `realtime`, `security`, `streams`.
+
+```bash
+pnpm case:new --category=frontend --starter=react-js --topic=forms --slug=login-form --yes
+# → cases/js/atomic/frontend/react/forms/login-form/
+
+pnpm case:new --category=backend --starter=node --topic=http --slug=health-check --yes
+# → cases/js/atomic/backend/node/http/health-check/
+```
 
 ## Workspace layers
 

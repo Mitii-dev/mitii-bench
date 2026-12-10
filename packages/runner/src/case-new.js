@@ -11,7 +11,67 @@ const FAMILY_DEFAULT_STARTERS = {
   repair: "ts-lib",
   migration: "next-js",
   project: "node",
+  backend: "node",
 };
+
+const FRONTEND_TOPICS = [
+  "a11y",
+  "data",
+  "ecosystem",
+  "forms",
+  "hooks",
+  "patterns",
+  "routing",
+  "state",
+  "widgets",
+];
+
+const BACKEND_TOPICS = [
+  "auth",
+  "core",
+  "data",
+  "graphql",
+  "http",
+  "ops",
+  "queue",
+  "realtime",
+  "security",
+  "streams",
+];
+
+/** Map starter → framework folder under frontend/ */
+function frontendFramework(starter) {
+  if (starter === "next-js") return "next";
+  return "react";
+}
+
+/** Map starter → framework folder under backend/ */
+function backendFramework(starter) {
+  if (starter === "nest-js") return "nest";
+  return "node";
+}
+
+/**
+ * Path under cases/{eco}/atomic/:
+ *   frontend → frontend/{react|next}/{topic}/{slug}
+ *   backend  → backend/{node|nest}/{topic}/{slug}
+ *   other    → {category}/{slug}
+ */
+function resolveCaseDir({ root, eco, category, starter, topic, slug }) {
+  const base = join(casesDir(root), eco, "atomic");
+  if (category === "frontend") {
+    const framework = frontendFramework(starter);
+    const bucket = topic && FRONTEND_TOPICS.includes(topic) ? topic : "widgets";
+    return join(base, "frontend", framework, bucket, slug);
+  }
+  if (category === "backend" || category === "api") {
+    const framework = backendFramework(starter);
+    const bucket = topic && BACKEND_TOPICS.includes(topic) ? topic : "http";
+    // Keep category folder as backend/ even when family/category is api
+    return join(base, "backend", framework, bucket, slug);
+  }
+  return join(base, category, slug);
+}
 
 export async function caseNew(flags = {}) {
   const root = repoRoot();
@@ -27,16 +87,24 @@ export async function caseNew(flags = {}) {
     (ask ? await ask("Ecosystem [js/python]", ecosystem) : ecosystem);
   const category =
     flags.category ??
-    (ask ? await ask("Category [frontend/api/fullstack/repair/migration]", "frontend") : "frontend");
+    (ask
+      ? await ask("Category [frontend/backend/api/fullstack/repair/migration]", "frontend")
+      : "frontend");
   const family =
     flags.family ??
-    (["api", "fullstack", "repair", "migration", "frontend"].includes(category)
-      ? category
+    (["api", "fullstack", "repair", "migration", "frontend", "backend"].includes(category)
+      ? category === "backend"
+        ? "api"
+        : category
       : "frontend");
   const slug =
     flags.slug ??
     (ask ? await ask("Slug (kebab-case)", "my-new-case") : "my-new-case");
-  const suggested = FAMILY_DEFAULT_STARTERS[family] ?? starters[0] ?? "react-js";
+  const suggested =
+    FAMILY_DEFAULT_STARTERS[family] ??
+    FAMILY_DEFAULT_STARTERS[category] ??
+    starters[0] ??
+    "react-js";
   const starterRaw =
     flags.starter ??
     flags.base ??
@@ -45,6 +113,18 @@ export async function caseNew(flags = {}) {
       ? await ask(`Starter [${starters.join(", ")}]`, suggested)
       : suggested);
   const starter = String(starterRaw).split(",")[0].trim();
+
+  const needsTopic = category === "frontend" || category === "backend" || category === "api";
+  const defaultTopic = category === "frontend" ? "widgets" : "http";
+  const topicList = category === "frontend" ? FRONTEND_TOPICS : BACKEND_TOPICS;
+  const topic =
+    flags.topic ??
+    (needsTopic
+      ? ask
+        ? await ask(`Topic [${topicList.join("/")}]`, defaultTopic)
+        : defaultTopic
+      : null);
+
   const difficulty =
     flags.difficulty ??
     (ask ? await ask("Difficulty [easy/medium/hard]", "easy") : "easy");
@@ -57,8 +137,21 @@ export async function caseNew(flags = {}) {
       ? await ask("Prompt (single line)", "Describe the task for the agent.")
       : "Describe the task for the agent.");
 
-  const id = flags.id ?? `${category}-${slug}`;
-  const caseDir = join(casesDir(root), eco, "atomic", category, slug);
+  const framework =
+    category === "frontend"
+      ? frontendFramework(starter)
+      : category === "backend" || category === "api"
+        ? backendFramework(starter)
+        : null;
+
+  const idPrefix = category === "api" ? "backend" : category;
+  const id =
+    flags.id ??
+    (category === "frontend"
+      ? `frontend-${slug}-${framework}`
+      : `${idPrefix}-${slug}`);
+
+  const caseDir = resolveCaseDir({ root, eco, category, starter, topic, slug });
   if (existsSync(join(caseDir, "task.yaml"))) {
     throw new Error(`Case already exists: ${caseDir}`);
   }
@@ -67,6 +160,12 @@ export async function caseNew(flags = {}) {
   mkdirSync(join(caseDir, "solution"), { recursive: true });
   mkdirSync(join(caseDir, "tests"), { recursive: true });
 
+  const tags = [category === "api" ? "backend" : category];
+  if (framework) tags.push(framework);
+  if (topic) tags.push(topic);
+
+  const yamlCategory = category === "api" ? "backend" : category;
+
   const yaml = `id: ${id}
 title: ${JSON.stringify(title)}
 ecosystem: ${eco}
@@ -74,9 +173,9 @@ starter: ${starter}
 family: ${family}
 packages: []
 difficulty: ${difficulty}
-category: ${category}
+category: ${yamlCategory}
 language: ${eco === "python" ? "python" : "javascript"}
-tags: [${category}]
+tags: [${tags.join(", ")}]
 timeoutSec: 300
 promptFile: prompt.md
 readmeFile: README.md
