@@ -6,4 +6,7 @@ Build an Ant Design `<Form>` with built-in validation rules.
 
 Use antd Form rules so invalid submit surfaces field errors without a custom validator library.
 
-For `base-react-js`, implement the UI in `src/App.jsx`.
+Also include:
+* Username field (`data-testid="antd-username"`)
+* Age field (`data-testid="antd-age"`)
+* Success status (`data-testid="antd-form-status"`) after a valid submit

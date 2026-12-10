@@ -18,6 +18,10 @@ promptFile: "prompt.md"
 readmeFile: "README.md"
 checks:
   - build: true
+  - package_deps:
+      packages: [antd]
+  - exists:
+      file: "src/App.jsx"
   - contains:
       file: "src/App.jsx"
       text: "data-testid=\"antd-form\""
@@ -26,10 +30,23 @@ checks:
       text: "data-testid=\"antd-submit\""
   - contains:
       file: "src/App.jsx"
-      text: "antd"
+      text: "data-testid=\"antd-username\""
   - contains:
       file: "src/App.jsx"
-      text: "Form"
+      text: "data-testid=\"antd-age\""
   - contains:
       file: "src/App.jsx"
-      text: "rules"
+      text: "data-testid=\"antd-form-status\""
+  - ui:
+      entry: "src/App.jsx"
+      timeoutMs: 60000
+      steps:
+        - expect: { testId: antd-form }
+        - expect: { testId: antd-submit }
+        - expect: { testId: antd-username }
+        - expect: { testId: antd-age }
+        - click: { testId: antd-submit }
+        - expect: { testId: antd-form }
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
