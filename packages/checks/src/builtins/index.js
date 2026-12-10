@@ -1,5 +1,5 @@
 /**
- * Built-in check modules. Each file owns tryCompile (YAML → internal) and/or verify.
+ * Built-in check modules. Each file owns a Check class and its implementation.
  */
 import * as agentExit from "./agent-exit.js";
 import * as outputNotEmpty from "./output-not-empty.js";
@@ -21,6 +21,7 @@ import * as compileHealth from "./compile-health.js";
 import * as httpCheck from "./http-check.js";
 import * as packageDeps from "./package-deps.js";
 import * as sqliteQuery from "./sqlite-query.js";
+import * as database from "./database.js";
 import * as workflow from "./workflow.js";
 import * as uiCheck from "./ui-check.js";
 import * as accessibility from "./accessibility.js";
@@ -29,14 +30,19 @@ import * as ast from "./ast.js";
 import * as visual from "./visual.js";
 import * as security from "./security.js";
 import { assertCheckModule } from "../interfaces/check-module.js";
-
-assertCheckModule(visual, "visual");
-assertCheckModule(security, "security");
 import * as testid from "./testid.js";
 import * as start from "./start.js";
 import * as stop from "./stop.js";
 import * as pretest from "./pretest.js";
 import * as posttest from "./posttest.js";
+
+assertCheckModule(visual, "visual");
+assertCheckModule(security, "security");
+assertCheckModule(uiCheck, "ui");
+assertCheckModule(browser, "browser");
+assertCheckModule(httpCheck, "http");
+assertCheckModule(sqliteQuery, "sqlite_query");
+assertCheckModule(database, "database");
 
 /** Compilers tried in order for each YAML check item. */
 export const compilers = [
@@ -67,6 +73,7 @@ export const compilers = [
   posttest,
   httpCheck,
   sqliteQuery,
+  database,
   packageDeps,
   workspaceChanged,
   workspaceUnchanged,
@@ -91,6 +98,7 @@ export const verifiers = {
   [sqliteQuery.type]: sqliteQuery.verify,
   [workflow.type]: workflow.verify,
   [uiCheck.type]: uiCheck.verify,
+  [browser.type]: browser.verify,
   [accessibility.type]: accessibility.verify,
   [layout.type]: layout.verify,
   [ast.type]: ast.verify,

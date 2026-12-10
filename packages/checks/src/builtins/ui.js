@@ -72,7 +72,8 @@ function generateUiTestSource(entry, steps) {
   return `import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { render, screen, cleanup, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import Entry from ${JSON.stringify(importPath)};
+import * as EntryModule from ${JSON.stringify(importPath)};
+const Entry = EntryModule.default ?? EntryModule.App;
 
 const STEPS = ${stepsJson};
 

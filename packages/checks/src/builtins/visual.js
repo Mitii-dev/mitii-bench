@@ -5,30 +5,40 @@ import { result } from "../shared/result.js";
 import { captureScreenshot } from "./visual/capture.js";
 import { comparePng } from "./visual/compare.js";
 import { writeVisualArtifacts } from "./visual/artifacts.js";
+import { Check, bindCheck } from "../interfaces/check.js";
 
-export const type = "visual";
-export const yamlKey = "visual";
+export class VisualCheck extends Check {
+  yamlKey = "visual";
+  type = "visual";
 
-export function tryCompile(item) {
-  if (!item.visual) return null;
-  const opts = item.visual;
-  if (!opts.entry) throw new Error("visual check requires entry");
-  return {
-    type,
-    label: "visual",
-    entry: opts.entry,
-    baseline: opts.baseline,
-    threshold: opts.threshold ?? 0.1,
-    maxDiffRatio: opts.maxDiffRatio ?? 0.01,
-    fullPage: opts.fullPage ?? true,
-    viewport: opts.viewport ?? { width: 1280, height: 800 },
-    timeoutMs: opts.timeoutMs ?? 60000,
-  };
+  tryCompile(item) {
+    if (!item.visual) return null;
+    const opts = item.visual;
+    if (!opts.entry) throw new Error("visual check requires entry");
+    return {
+      type: this.type,
+      label: "visual",
+      entry: opts.entry,
+      baseline: opts.baseline,
+      threshold: opts.threshold ?? 0.1,
+      maxDiffRatio: opts.maxDiffRatio ?? 0.01,
+      fullPage: opts.fullPage ?? true,
+      viewport: opts.viewport ?? { width: 1280, height: 800 },
+      timeoutMs: opts.timeoutMs ?? 60000,
+    };
+  }
+
+  async verify(check, context) {
+    return runVisualCheck(check, context.workspace);
+  }
 }
 
-export async function verify(check, context) {
-  return runVisualCheck(check, context.workspace);
-}
+const bound = bindCheck(new VisualCheck());
+export const type = bound.type;
+export const yamlKey = bound.yamlKey;
+export const tryCompile = bound.tryCompile;
+export const verify = bound.verify;
+export const instance = bound.instance;
 
 export async function runVisualCheck(check, workspace) {
   let session;

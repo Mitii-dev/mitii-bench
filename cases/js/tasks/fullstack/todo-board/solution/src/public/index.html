@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Todo board</title>
+  </head>
+  <body>
+    <h1>Todos</h1>
+    <form id="todo-form">
+      <label>
+        Title
+        <input name="title" />
+      </label>
+      <button type="submit">Add</button>
+    </form>
+    <ul id="todo-list"></ul>
+    <script>
+      const form = document.getElementById("todo-form");
+      const list = document.getElementById("todo-list");
+
+      async function load() {
+        const response = await fetch("/todos");
+        const todos = await response.json();
+        list.innerHTML = todos.map((todo) => `<li>${todo.title}</li>`).join("");
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const title = form.title.value.trim();
+        if (!title) return;
+        await fetch("/todos", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ title }),
+        });
+        form.title.value = "";
+        await load();
+      });
+
+      load();
+    </script>
+  </body>
+</html>

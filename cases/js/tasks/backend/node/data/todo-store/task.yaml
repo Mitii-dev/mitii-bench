@@ -1,0 +1,74 @@
+id: backend-todo-store-node
+title: "Todo store with SQLite"
+ecosystem: js
+starter: node
+family: api
+difficulty: medium
+category: backend
+language: javascript
+tags: [node, api, database, medium]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - start:
+      command: node src/index.js
+      ready:
+        path: /health
+        status: 200
+  - http:
+      requests:
+        - method: POST
+          path: /todos
+          json: { title: "   " }
+          expect:
+            status: 400
+        - method: POST
+          path: /todos
+          json: { title: "Buy milk" }
+          expect:
+            status: 201
+            jsonSubset: { title: "Buy milk" }
+          save:
+            todoId: id
+        - method: GET
+          path: /todos
+          expect:
+            status: 200
+            jsonType: array
+            bodyContains: "Buy milk"
+        - method: PATCH
+          path: /todos/{todoId}
+          json: { done: true }
+          expect:
+            status: 200
+            jsonSubset: { title: "Buy milk", done: true }
+        - method: GET
+          path: /todos/{todoId}
+          expect:
+            status: 200
+            jsonSubset: { title: "Buy milk", done: true }
+  - database:
+      dbPath: db.sqlite
+      sql: SELECT title, done FROM todos WHERE title = 'Buy milk'
+      column: done
+      equals: 1
+  - database:
+      dbPath: db.sqlite
+      sql: SELECT id FROM todos WHERE title = 'Buy milk'
+      count: 1
+  - http:
+      requests:
+        - method: DELETE
+          path: /todos/{todoId}
+          expect:
+            status: 204
+        - method: GET
+          path: /todos/{todoId}
+          expect:
+            status: 404
+  - database:
+      dbPath: db.sqlite
+      sql: SELECT id FROM todos WHERE title = 'Buy milk'
+      count: 0
+  - stop: true

@@ -1,0 +1,39 @@
+id: fullstack-todo-board
+title: "Todo board with API and database"
+ecosystem: js
+starter: node
+family: fullstack
+difficulty: medium
+category: fullstack
+language: javascript
+tags: [fullstack, browser, api, database, medium]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - start:
+      command: node src/index.js
+      ready:
+        path: /health
+        status: 200
+  - browser:
+      path: /
+      steps:
+        - expect: { label: Title }
+        - type: { label: Title, value: "Pack bag" }
+        - click: { role: button, name: Add }
+        - find: { role: listitem, hasText: "Pack bag" }
+  - http:
+      requests:
+        - method: GET
+          path: /todos
+          expect:
+            status: 200
+            jsonType: array
+            bodyContains: "Pack bag"
+  - database:
+      dbPath: db.sqlite
+      sql: SELECT title FROM todos WHERE title = 'Pack bag'
+      column: title
+      equals: Pack bag
+  - stop: true

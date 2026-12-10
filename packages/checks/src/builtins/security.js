@@ -3,26 +3,39 @@ import { join } from "node:path";
 import { result } from "../shared/result.js";
 import { findSecrets } from "./security/scan-secrets.js";
 import { walkFiles } from "./security/walk-files.js";
+import { Check, bindCheck } from "../interfaces/check.js";
 
-export const type = "security";
-export const yamlKey = "security";
+const typeName = "security";
+const yamlKeyName = "security";
 
 const TEXT_EXT = /\.(js|jsx|ts|tsx|json|env|md|yml|yaml|txt|html|css)$/i;
 
-export function tryCompile(item) {
-  if (!item.security) return null;
-  const opts = item.security === true ? {} : item.security;
-  return {
-    type,
-    label: "security",
-    scanSecrets: opts.scanSecrets ?? true,
-    paths: opts.paths ?? ["src"],
-  };
+export class SecurityCheck extends Check {
+  yamlKey = yamlKeyName;
+  type = typeName;
+
+  tryCompile(item) {
+    if (!item.security) return null;
+    const opts = item.security === true ? {} : item.security;
+    return {
+      type: this.type,
+      label: "security",
+      scanSecrets: opts.scanSecrets ?? true,
+      paths: opts.paths ?? ["src"],
+    };
+  }
+
+  async verify(check, context) {
+    return runSecurityCheck(check, context.workspace);
+  }
 }
 
-export async function verify(check, context) {
-  return runSecurityCheck(check, context.workspace);
-}
+const bound = bindCheck(new SecurityCheck());
+export const type = bound.type;
+export const yamlKey = bound.yamlKey;
+export const tryCompile = bound.tryCompile;
+export const verify = bound.verify;
+export const instance = bound.instance;
 
 export function runSecurityCheck(check, workspace) {
   if (!check.scanSecrets) return result(true, "security: nothing to scan");

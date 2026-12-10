@@ -2,9 +2,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { openEntryPage } from "../shared/mount-entry.js";
 import { result } from "../shared/result.js";
+import { Check, bindCheck } from "../interfaces/check.js";
 
-export const type = "layout";
-export const yamlKey = "layout";
+const typeName = "layout";
+const yamlKeyName = "layout";
 
 const DEFAULT_VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 },
@@ -12,23 +13,35 @@ const DEFAULT_VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
 ];
 
-export function tryCompile(item) {
-  if (!item.layout) return null;
-  const opts = item.layout === true ? {} : item.layout;
-  if (!opts.entry) throw new Error("layout check requires entry");
-  return {
-    type,
-    label: "layout",
-    entry: opts.entry,
-    viewports: opts.viewports?.length ? opts.viewports : DEFAULT_VIEWPORTS,
-    assertions: opts.assertions?.length ? opts.assertions : [{ noHorizontalOverflow: true }],
-    timeoutMs: opts.timeoutMs ?? 60000,
-  };
+export class LayoutCheck extends Check {
+  yamlKey = yamlKeyName;
+  type = typeName;
+
+  tryCompile(item) {
+    if (!item.layout) return null;
+    const opts = item.layout === true ? {} : item.layout;
+    if (!opts.entry) throw new Error("layout check requires entry");
+    return {
+      type: this.type,
+      label: "layout",
+      entry: opts.entry,
+      viewports: opts.viewports?.length ? opts.viewports : DEFAULT_VIEWPORTS,
+      assertions: opts.assertions?.length ? opts.assertions : [{ noHorizontalOverflow: true }],
+      timeoutMs: opts.timeoutMs ?? 60000,
+    };
+  }
+
+  async verify(check, context) {
+    return runLayoutCheck(check, context.workspace);
+  }
 }
 
-export async function verify(check, context) {
-  return runLayoutCheck(check, context.workspace);
-}
+const bound = bindCheck(new LayoutCheck());
+export const type = bound.type;
+export const yamlKey = bound.yamlKey;
+export const tryCompile = bound.tryCompile;
+export const verify = bound.verify;
+export const instance = bound.instance;
 
 export async function runLayoutCheck(check, workspace) {
   const failures = [];

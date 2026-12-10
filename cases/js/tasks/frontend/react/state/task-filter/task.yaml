@@ -1,0 +1,26 @@
+id: frontend-task-filter-react
+title: "Filter tasks by status"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+language: javascript
+tags: [react, state, medium]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - expect: { role: listitem, count: 3 }
+        - click: { role: button, name: Open }
+        - expect: { role: listitem, count: 2 }
+        - expect: { role: listitem, hasText: "Write notes" }
+        - expectNot: { role: listitem, hasText: "Ship release" }
+        - click: { role: button, name: Done }
+        - expect: { role: listitem, count: 1 }
+        - expect: { role: listitem, hasText: "Ship release" }
+        - click: { role: button, name: All }
+        - expect: { role: listitem, count: 3 }

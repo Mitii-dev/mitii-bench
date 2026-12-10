@@ -306,12 +306,24 @@ const testGrade = z.object({
 });
 
 const browserGrade = z.object({
-  browser: z.object({
-    command: z.string().min(1),
-    timeoutMs: z.number().optional(),
-    url: z.string().optional(),
-    steps: z.array(z.unknown()).optional(),
-  }),
+  browser: z
+    .object({
+      command: z.string().min(1).optional(),
+      timeoutMs: z.number().optional(),
+      url: z.string().optional(),
+      path: z.string().optional(),
+      entry: z.string().min(1).optional(),
+      steps: z.array(uiStep).optional(),
+      viewport: z
+        .object({
+          width: z.number().int().positive(),
+          height: z.number().int().positive(),
+        })
+        .optional(),
+    })
+    .refine((b) => Boolean(b.command || b.steps?.length), {
+      message: "browser check requires command or steps",
+    }),
 });
 
 const commandGrade = z.object({
@@ -387,6 +399,7 @@ const httpRequest = z.object({
   json: z.unknown().optional(),
   headers: z.record(z.string()).optional(),
   expect: httpExpect.optional(),
+  save: z.record(z.string()).optional(),
 });
 
 const httpGrade = z.object({
@@ -412,15 +425,23 @@ const httpGrade = z.object({
   }),
 });
 
+const sqliteQueryShape = z.object({
+  dbPath: z.string().min(1),
+  sql: z.string().min(1),
+  column: z.string().optional(),
+  row: z.number().optional(),
+  equals: z.union([z.string(), z.number(), z.boolean()]).optional(),
+  minimum: z.number().optional(),
+  count: z.number().int().nonnegative().optional(),
+  minRows: z.number().int().nonnegative().optional(),
+});
+
 const sqliteGrade = z.object({
-  sqlite_query: z.object({
-    dbPath: z.string().min(1),
-    sql: z.string().min(1),
-    column: z.string().optional(),
-    row: z.number().optional(),
-    equals: z.union([z.string(), z.number(), z.boolean()]).optional(),
-    minimum: z.number().optional(),
-  }),
+  sqlite_query: sqliteQueryShape,
+});
+
+const databaseGrade = z.object({
+  database: sqliteQueryShape,
 });
 
 const packageSpec = z.union([
@@ -482,6 +503,7 @@ export const CheckItemSchema = z.union([
   posttestGrade,
   httpGrade,
   sqliteGrade,
+  databaseGrade,
   packageDepsGrade,
   workspaceChangedGrade,
   workspaceUnchangedGrade,

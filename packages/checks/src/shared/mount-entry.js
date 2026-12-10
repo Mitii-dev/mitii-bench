@@ -28,9 +28,9 @@ export function writeHarness(workspace, entry) {
     join(workspace, BENCH_DIR, "ui-harness.jsx"),
     `import React from "react";
 import { createRoot } from "react-dom/client";
-import Entry from ${JSON.stringify(importPath)};
+import * as EntryModule from ${JSON.stringify(importPath)};
 
-const Component = Entry?.default ?? Entry;
+const Component = EntryModule.default ?? EntryModule.App ?? EntryModule;
 createRoot(document.getElementById("root")).render(<Component />);
 `,
     "utf8",

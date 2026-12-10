@@ -1,4 +1,5 @@
 import { compilers } from "../builtins/index.js";
+import { registeredCompilers } from "../registry.js";
 
 /** Modes that apply file edits; ask/plan typically do not. */
 export const APPLY_AGENT_MODES = new Set(["agent"]);
@@ -44,7 +45,7 @@ export function compileChecks(checkItems, options = {}) {
 }
 
 function compileOne(item) {
-  for (const mod of compilers) {
+  for (const mod of [...compilers, ...registeredCompilers()]) {
     if (typeof mod.tryCompile !== "function") continue;
     const out = mod.tryCompile(item);
     if (out != null) return out;

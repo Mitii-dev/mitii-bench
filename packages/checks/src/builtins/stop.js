@@ -1,18 +1,28 @@
 import { stopSuiteServer } from "../shared/suite.js";
 import { result } from "../shared/result.js";
+import { Check, bindCheck } from "../interfaces/check.js";
 
-export const type = "stop";
-export const yamlKey = "stop";
+export class StopCheck extends Check {
+  yamlKey = "stop";
+  type = "stop";
 
-export function tryCompile(item) {
-  if (item.stop !== true && !(item.stop && typeof item.stop === "object")) return null;
-  return { type, label: "stop" };
-}
-
-export async function verify(check, context) {
-  if (!context.suite) {
-    return result(false, "suite context missing");
+  tryCompile(item) {
+    if (item.stop !== true && !(item.stop && typeof item.stop === "object")) return null;
+    return { type: this.type, label: "stop" };
   }
-  const out = await stopSuiteServer(context.suite);
-  return result(true, out.details);
+
+  async verify(check, context) {
+    if (!context.suite) {
+      return result(false, "suite context missing");
+    }
+    const out = await stopSuiteServer(context.suite);
+    return result(true, out.details);
+  }
 }
+
+const bound = bindCheck(new StopCheck());
+export const type = bound.type;
+export const yamlKey = bound.yamlKey;
+export const tryCompile = bound.tryCompile;
+export const verify = bound.verify;
+export const instance = bound.instance;

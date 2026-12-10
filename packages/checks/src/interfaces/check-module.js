@@ -1,3 +1,5 @@
+import { Check, assertCheckInstance } from "./check.js";
+
 /**
  * Contract for a check module.
  *
@@ -5,8 +7,11 @@
  * type: internal verifier key, required when the module owns verification
  * tryCompile(item): compiled check, list of checks, or null
  * verify(check, context): { passed, details, status?, ... }
+ *
+ * Class instances that extend Check are also accepted.
  */
 export function assertCheckModule(mod, name = "check") {
+  if (mod instanceof Check) return assertCheckInstance(mod, name);
   if (!mod || typeof mod !== "object") {
     throw new Error(`${name} must export a check module`);
   }

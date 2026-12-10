@@ -19,7 +19,7 @@ export async function runHttpCheck(check, cwd, context = {}) {
   }
 
   if (useSuite) {
-    return runHttpRequests(check, suite.baseUrl, check.timeoutMs ?? 15000);
+    return runHttpRequests(check, suite.baseUrl, check.timeoutMs ?? 15000, suite);
   }
 
   const port = await getFreePort();
@@ -72,7 +72,7 @@ export async function runHttpCheck(check, cwd, context = {}) {
 
   try {
     // Warm-up: first request retries until ready
-    return await runHttpRequests(check, baseUrl, timeoutMs);
+    return await runHttpRequests(check, baseUrl, timeoutMs, suite);
   } catch (error) {
     return { passed: false, details: `${error.message}; server output: ${logs.slice(0, 500)}` };
   } finally {
@@ -81,13 +81,15 @@ export async function runHttpCheck(check, cwd, context = {}) {
   }
 }
 
-async function runHttpRequests(check, baseUrl, timeoutMs) {
+async function runHttpRequests(check, baseUrl, timeoutMs, suite) {
   const steps = normalizeHttpSteps(check);
   const summaries = [];
   const failures = [];
+  const saved = suite?.saved ?? {};
 
   for (const [index, step] of steps.entries()) {
-    const response = await requestWithRetry(baseUrl, step, timeoutMs);
+    const prepared = applySaved(step, saved);
+    const response = await requestWithRetry(baseUrl, prepared, timeoutMs);
     const bodyText = await response.text();
     let json;
     try {
@@ -96,8 +98,8 @@ async function runHttpRequests(check, baseUrl, timeoutMs) {
       json = undefined;
     }
 
-    const expect = step.expect ?? {};
-    const label = `${step.method ?? "GET"} ${step.path}`;
+    const expect = prepared.expect ?? {};
+    const label = `${prepared.method ?? "GET"} ${prepared.path}`;
     summaries.push(`${label} -> ${response.status}`);
 
     if (expect.status !== undefined && response.status !== expect.status) {
@@ -150,12 +152,49 @@ async function runHttpRequests(check, baseUrl, timeoutMs) {
         }
       }
     }
+
+    if (prepared.save && typeof prepared.save === "object") {
+      for (const [name, path] of Object.entries(prepared.save)) {
+        const value = path === "" || path === "." ? json : readPath(json, String(path));
+        if (value === undefined) {
+          failures.push(`step ${index + 1} ${label}: could not save ${name} from ${path}`);
+        } else {
+          saved[name] = value;
+          suite?.save?.(name, value);
+        }
+      }
+    }
   }
 
   return {
     passed: failures.length === 0,
     details: failures.length ? failures.join("; ") : summaries.join(" | "),
   };
+}
+
+function applySaved(step, saved) {
+  return {
+    ...step,
+    path: interpolateSaved(step.path, saved),
+    json: interpolateSaved(step.json, saved),
+    headers: interpolateSaved(step.headers, saved),
+  };
+}
+
+function interpolateSaved(value, saved) {
+  if (typeof value === "string") {
+    return value.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}|\{([A-Za-z0-9_]+)\}/g, (all, a, b) => {
+      const key = a ?? b;
+      return saved[key] != null ? String(saved[key]) : all;
+    });
+  }
+  if (Array.isArray(value)) return value.map((item) => interpolateSaved(item, saved));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, interpolateSaved(item, saved)]),
+    );
+  }
+  return value;
 }
 
 function normalizeHttpSteps(check) {

@@ -8,9 +8,7 @@ import {
   versionsEqual,
 } from "../shared/semver.js";
 import { result } from "../shared/result.js";
-
-export const type = "package_deps";
-export const yamlKey = "package_deps";
+import { Check, bindCheck } from "../interfaces/check.js";
 
 /**
  * Normalize YAML package specs to { name, min?, max?, equals?, installed? }.
@@ -28,51 +26,6 @@ export function normalizePackageSpecs(packages, defaultInstalled = false) {
       installed: entry.installed ?? (defaultInstalled || undefined),
     };
   });
-}
-
-export function tryCompile(item) {
-  if (!item.package_deps) return null;
-  const raw = item.package_deps;
-  const list = Array.isArray(raw) ? raw : (raw.packages ?? []);
-  const defaultInstalled = !Array.isArray(raw) && raw.installed === true;
-  return {
-    type,
-    packages: normalizePackageSpecs(list, defaultInstalled),
-    file: Array.isArray(raw) ? "package.json" : (raw.file ?? "package.json"),
-    label: "package_deps",
-  };
-}
-
-export async function verify(check, context) {
-  const rel = check.file ?? "package.json";
-  const path = join(context.workspace, rel);
-  if (!existsSync(path)) return result(false, `${rel} not found`);
-  let pkg;
-  try {
-    pkg = JSON.parse(readFileSync(path, "utf8"));
-  } catch (error) {
-    return result(false, `invalid package.json: ${error.message}`);
-  }
-  const deps = {
-    ...(pkg.dependencies ?? {}),
-    ...(pkg.devDependencies ?? {}),
-    ...(pkg.optionalDependencies ?? {}),
-    ...(pkg.peerDependencies ?? {}),
-  };
-
-  const failures = [];
-  const oks = [];
-
-  for (const spec of check.packages ?? []) {
-    const outcome = checkOnePackage(spec, deps, context.workspace);
-    if (outcome.ok) oks.push(outcome.detail);
-    else failures.push(outcome.detail);
-  }
-
-  return result(
-    failures.length === 0,
-    failures.length ? failures.join("; ") : `ok: ${oks.join(", ")}`,
-  );
 }
 
 function checkOnePackage(spec, deps, workspace) {
@@ -154,3 +107,60 @@ function checkOnePackage(spec, deps, workspace) {
       : "";
   return { ok: true, detail: `${name}${constraint}` };
 }
+
+export class PackageDepsCheck extends Check {
+  yamlKey = "package_deps";
+  type = "package_deps";
+
+  tryCompile(item) {
+    if (!item.package_deps) return null;
+    const raw = item.package_deps;
+    const list = Array.isArray(raw) ? raw : (raw.packages ?? []);
+    const defaultInstalled = !Array.isArray(raw) && raw.installed === true;
+    return {
+      type: this.type,
+      packages: normalizePackageSpecs(list, defaultInstalled),
+      file: Array.isArray(raw) ? "package.json" : (raw.file ?? "package.json"),
+      label: "package_deps",
+    };
+  }
+
+  async verify(check, context) {
+    const rel = check.file ?? "package.json";
+    const path = join(context.workspace, rel);
+    if (!existsSync(path)) return result(false, `${rel} not found`);
+    let pkg;
+    try {
+      pkg = JSON.parse(readFileSync(path, "utf8"));
+    } catch (error) {
+      return result(false, `invalid package.json: ${error.message}`);
+    }
+    const deps = {
+      ...(pkg.dependencies ?? {}),
+      ...(pkg.devDependencies ?? {}),
+      ...(pkg.optionalDependencies ?? {}),
+      ...(pkg.peerDependencies ?? {}),
+    };
+
+    const failures = [];
+    const oks = [];
+
+    for (const spec of check.packages ?? []) {
+      const outcome = checkOnePackage(spec, deps, context.workspace);
+      if (outcome.ok) oks.push(outcome.detail);
+      else failures.push(outcome.detail);
+    }
+
+    return result(
+      failures.length === 0,
+      failures.length ? failures.join("; ") : `ok: ${oks.join(", ")}`,
+    );
+  }
+}
+
+const bound = bindCheck(new PackageDepsCheck());
+export const type = bound.type;
+export const yamlKey = bound.yamlKey;
+export const tryCompile = bound.tryCompile;
+export const verify = bound.verify;
+export const instance = bound.instance;

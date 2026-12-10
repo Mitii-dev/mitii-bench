@@ -14,6 +14,7 @@ export function createSuiteState() {
     sidecarChild: null,
     logs: "",
     started: false,
+    saved: {},
   };
 
   return {
@@ -28,6 +29,12 @@ export function createSuiteState() {
     },
     get started() {
       return state.started;
+    },
+    get saved() {
+      return state.saved;
+    },
+    save(name, value) {
+      state.saved[name] = value;
     },
     get logs() {
       return state.logs;
@@ -67,6 +74,7 @@ export function createSuiteState() {
       state.baseUrl = null;
       state.sidecarPort = null;
       state.logs = "";
+      state.saved = {};
     },
   };
 }

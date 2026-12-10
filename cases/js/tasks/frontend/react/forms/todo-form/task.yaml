@@ -1,0 +1,31 @@
+id: frontend-todo-form-react
+title: "Todo form with validation"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+language: javascript
+tags: [react, forms, medium]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - exists:
+      file: src/App.jsx
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - expect: { label: Title }
+        - click: { role: button, name: Add }
+        - find: { text: Title is required }
+        - expect: { role: listitem, count: 0 }
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - type: { label: Title, value: "Buy milk" }
+        - click: { role: button, name: Add }
+        - find: { role: listitem, hasText: "Buy milk" }
+        - expect: { label: Title, value: "" }
+        - click: { role: button, name: Remove }
+        - waitNot: { role: listitem, hasText: "Buy milk" }

@@ -41,14 +41,7 @@ export async function runPlaywrightUiCheck(check, workspace) {
       timeout: Math.min(check.timeoutMs ?? 60000, 30000),
     });
 
-    for (const [index, step] of steps.entries()) {
-      try {
-        await runStep(page, step);
-      } catch (error) {
-        error.message = `step ${index + 1}: ${error.message}`;
-        throw error;
-      }
-    }
+    await runPlaywrightSteps(page, steps);
 
     return result(true, `playwright ui passed in ${Date.now() - started}ms`, {
       engine: "playwright",
@@ -197,6 +190,17 @@ async function assertTarget(page, target, item) {
   if (target.checked === true && !(await el.isChecked())) throw new Error("expected target to be checked");
   if (target.checked === false && (await el.isChecked())) throw new Error("expected target to be unchecked");
   if (target.invalid === true && !(await isInvalid(el))) throw new Error("expected target to be invalid");
+}
+
+export async function runPlaywrightSteps(page, steps) {
+  for (const [index, step] of steps.entries()) {
+    try {
+      await runStep(page, step);
+    } catch (error) {
+      error.message = `step ${index + 1}: ${error.message}`;
+      throw error;
+    }
+  }
 }
 
 async function runStep(page, step) {

@@ -3,11 +3,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { openEntryPage } from "../shared/mount-entry.js";
 import { result } from "../shared/result.js";
+import { Check, bindCheck } from "../interfaces/check.js";
 
 const require = createRequire(import.meta.url);
 
-export const type = "accessibility";
-export const yamlKey = "accessibility";
+const typeName = "accessibility";
+const yamlKeyName = "accessibility";
 
 const STANDARD_TAGS = {
   wcag2a: ["wcag2a"],
@@ -16,26 +17,38 @@ const STANDARD_TAGS = {
   wcag21aa: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
 };
 
-export function tryCompile(item) {
-  if (!item.accessibility) return null;
-  const opts = item.accessibility === true ? {} : item.accessibility;
-  if (!opts.entry) throw new Error("accessibility check requires entry");
-  return {
-    type,
-    label: "accessibility",
-    entry: opts.entry,
-    engine: opts.engine ?? "axe",
-    standard: opts.standard ?? "wcag21aa",
-    include: opts.include ?? [],
-    failOn: opts.failOn ?? ["serious", "critical"],
-    timeoutMs: opts.timeoutMs ?? 60000,
-    viewport: opts.viewport ?? { width: 1280, height: 800 },
-  };
+export class AccessibilityCheck extends Check {
+  yamlKey = yamlKeyName;
+  type = typeName;
+
+  tryCompile(item) {
+    if (!item.accessibility) return null;
+    const opts = item.accessibility === true ? {} : item.accessibility;
+    if (!opts.entry) throw new Error("accessibility check requires entry");
+    return {
+      type: this.type,
+      label: "accessibility",
+      entry: opts.entry,
+      engine: opts.engine ?? "axe",
+      standard: opts.standard ?? "wcag21aa",
+      include: opts.include ?? [],
+      failOn: opts.failOn ?? ["serious", "critical"],
+      timeoutMs: opts.timeoutMs ?? 60000,
+      viewport: opts.viewport ?? { width: 1280, height: 800 },
+    };
+  }
+
+  async verify(check, context) {
+    return runAccessibilityCheck(check, context.workspace);
+  }
 }
 
-export async function verify(check, context) {
-  return runAccessibilityCheck(check, context.workspace);
-}
+const bound = bindCheck(new AccessibilityCheck());
+export const type = bound.type;
+export const yamlKey = bound.yamlKey;
+export const tryCompile = bound.tryCompile;
+export const verify = bound.verify;
+export const instance = bound.instance;
 
 export async function runAccessibilityCheck(check, workspace) {
   let session;

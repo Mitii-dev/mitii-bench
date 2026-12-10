@@ -2,25 +2,35 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "@babel/parser";
 import { result } from "../shared/result.js";
+import { Check, bindCheck } from "../interfaces/check.js";
 
-export const type = "ast";
-export const yamlKey = "ast";
+export class AstCheck extends Check {
+  yamlKey = "ast";
+  type = "ast";
 
-export function tryCompile(item) {
-  if (!item.ast) return null;
-  const opts = item.ast;
-  if (!opts.file) throw new Error("ast check requires file");
-  return {
-    type,
-    label: "ast",
-    file: opts.file,
-    assertions: opts.assertions ?? [{ syntaxValid: true }],
-  };
+  tryCompile(item) {
+    if (!item.ast) return null;
+    const opts = item.ast;
+    if (!opts.file) throw new Error("ast check requires file");
+    return {
+      type: this.type,
+      label: "ast",
+      file: opts.file,
+      assertions: opts.assertions ?? [{ syntaxValid: true }],
+    };
+  }
+
+  async verify(check, context) {
+    return runAstCheck(check, context.workspace);
+  }
 }
 
-export async function verify(check, context) {
-  return runAstCheck(check, context.workspace);
-}
+const bound = bindCheck(new AstCheck());
+export const type = bound.type;
+export const yamlKey = bound.yamlKey;
+export const tryCompile = bound.tryCompile;
+export const verify = bound.verify;
+export const instance = bound.instance;
 
 export function runAstCheck(check, workspace) {
   const path = join(workspace, check.file);

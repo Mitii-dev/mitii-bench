@@ -1,0 +1,65 @@
+id: backend-notes-api-node
+title: "Notes API"
+ecosystem: js
+starter: node
+family: api
+difficulty: medium
+category: backend
+language: javascript
+tags: [node, api, medium]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - start:
+      command: node src/index.js
+      ready:
+        path: /health
+        status: 200
+  - http:
+      requests:
+        - method: POST
+          path: /notes
+          json: { title: "" }
+          expect:
+            status: 400
+        - method: POST
+          path: /notes
+          json: { title: "Ship it" }
+          expect:
+            status: 201
+            jsonPaths: [id, title]
+            jsonSubset: { title: "Ship it" }
+          save:
+            noteId: id
+        - method: GET
+          path: /notes
+          expect:
+            status: 200
+            jsonType: array
+            bodyContains: "Ship it"
+        - method: GET
+          path: /notes/{noteId}
+          expect:
+            status: 200
+            jsonSubset: { title: "Ship it" }
+        - method: PATCH
+          path: /notes/{noteId}
+          json: { title: "Ship it now" }
+          expect:
+            status: 200
+            jsonSubset: { title: "Ship it now" }
+        - method: GET
+          path: /notes/{noteId}
+          expect:
+            status: 200
+            jsonSubset: { title: "Ship it now" }
+        - method: DELETE
+          path: /notes/{noteId}
+          expect:
+            status: 204
+        - method: GET
+          path: /notes/{noteId}
+          expect:
+            status: 404
+  - stop: true

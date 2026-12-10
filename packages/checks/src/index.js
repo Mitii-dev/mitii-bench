@@ -12,3 +12,5 @@ export { formatCommandCheckDetails, result } from "./shared/result.js";
 export { createSuiteState, interpolate } from "./shared/suite.js";
 export { assertCheckModule } from "./interfaces/check-module.js";
 export { isCheckResult } from "./interfaces/check-result.js";
+export { Check, bindCheck, assertCheckInstance } from "./interfaces/check.js";
+export { registerCheckClass, registeredCheckKeys } from "./registry.js";

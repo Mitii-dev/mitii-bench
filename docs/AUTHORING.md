@@ -41,7 +41,7 @@ checks:
         - visible: { testId: my-widget-status }
 ```
 
-Use `test:` plus a hidden file only when `ui:` cannot express the behavior. See [CHECKS.md](./CHECKS.md#7-declarative-ui).
+Use `test:` plus a hidden file only when `ui:` cannot express the behavior. See [CHECKS.md](./CHECKS.md#6-ui-actions-and-assertions).
 
 ## Starters
 
@@ -101,9 +101,9 @@ pnpm case:dry-run frontend-my-widget-react
 
 - Check what the prompt contracts (`data-testid`, behavior, HTTP shapes).
 - Do not check solution wording or dummy copy.
-- Prefer behavioral `ui:` / `browser:` over brittle source-only checks when possible.
+- Prefer behavioral `ui:`, `browser:`, `http:`, and `database:` over brittle source-only checks when possible.
 - Use `wait` or `find` when the UI updates after click, submit, or validation.
-- Add `accessibility:`, `layout:`, `ast:`, `visual:`, or `security:` only when the prompt requires that quality. See [CHECKS.md](./CHECKS.md#81-accessibility-layout-and-ast).
+- Add `accessibility:`, `layout:`, `ast:`, `visual:`, or `security:` only when the prompt requires that quality. See [CHECKS.md](./CHECKS.md#7-ways-to-test).
 - Keep `seed/` ≠ `solution/` when both exist so dry-run `workspace_changed` stays meaningful.
 
 ## Adding a new check type

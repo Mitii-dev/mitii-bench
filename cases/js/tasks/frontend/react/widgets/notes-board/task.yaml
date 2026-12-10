@@ -1,0 +1,27 @@
+id: frontend-notes-board-react
+title: "Notes board in the browser"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+language: javascript
+tags: [react, browser, medium]
+timeoutSec: 300
+promptFile: prompt.md
+checks:
+  - build: true
+  - browser:
+      entry: src/App.jsx
+      steps:
+        - expect: { label: Note }
+        - type: { label: Note, value: "Buy milk" }
+        - click: { role: button, name: Save }
+        - find: { role: listitem, hasText: "Buy milk" }
+        - type: { label: Note, value: "Call Sam" }
+        - click: { role: button, name: Save }
+        - find: { role: listitem, hasText: "Call Sam" }
+        - type: { label: Search, value: milk }
+        - expect: { role: listitem, count: 1 }
+        - expect: { role: listitem, hasText: "Buy milk" }
+        - expectNot: { role: listitem, hasText: "Call Sam" }
