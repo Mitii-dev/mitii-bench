@@ -63,6 +63,7 @@ export async function caseNew(flags = {}) {
     throw new Error(`Case already exists: ${caseDir}`);
   }
 
+  mkdirSync(join(caseDir, "seed"), { recursive: true });
   mkdirSync(join(caseDir, "solution"), { recursive: true });
   mkdirSync(join(caseDir, "tests"), { recursive: true });
 
@@ -114,7 +115,7 @@ ${prompt}
 
 ## How we check
 
-Recipes in \`task.yaml\` under \`checks:\` (see \`docs/CHECKS.md\`). Prefer declarative \`ui:\` / \`testid:\` / \`fileMatch:\` for easy frontend cases; optional hidden \`tests/\` is injected only at check time.
+Recipes in \`task.yaml\` under \`checks:\` (see \`docs/CHECKS.md\`). Prefer declarative \`ui:\` / \`testid:\` / \`fileMatch:\` for easy frontend cases. Optional \`seed/\` overlays the starter before the agent; hidden \`tests/\` is injected only at check time.
 
 ## Local verify
 
@@ -130,7 +131,7 @@ pnpm case:dry-run ${id}
   return {
     id,
     caseDir,
-    message: `Created ${caseDir}\nNext: edit prompt.md, add checks:, add tests/ and solution/, then:\n  pnpm case:validate\n  pnpm case:dry-run ${id}`,
+    message: `Created ${caseDir}\nNext: edit prompt.md, add checks:, optional seed/, tests/ and solution/, then:\n  pnpm case:validate\n  pnpm case:dry-run ${id}`,
   };
 }
 

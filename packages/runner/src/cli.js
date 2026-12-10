@@ -217,7 +217,7 @@ function printHelp() {
 Commands:
   case:validate              Validate all task.yaml + write catalog
   case:new                   Interactive wizard (or flags)
-  case:dry-run <id>          Apply solution + checks (no LLM)
+  case:dry-run <id>          Apply seed + solution + checks (no LLM)
   cases [--open] [--search=] Browse / search cases
   preflight                  Check Mitii bin + setup + doctor (no LLM)
   bench [--dry-run] [id]     Run agent or dry-run filters

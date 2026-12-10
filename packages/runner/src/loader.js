@@ -8,6 +8,9 @@ import { casesDir, startersDir } from "./paths.js";
 /**
  * Layout:
  *   cases/{ecosystem}/atomic/{category}/{slug}/task.yaml
+ *   cases/{ecosystem}/atomic/{category}/{slug}/seed/       (optional starter overlay)
+ *   cases/{ecosystem}/atomic/{category}/{slug}/solution/   (dry-run only)
+ *   cases/{ecosystem}/atomic/{category}/{slug}/tests/      (check-time only)
  *   cases/{ecosystem}/projects/{id}/manifest.json
  *   starters/{ecosystem}/{starter}/
  */
@@ -89,6 +92,7 @@ export function loadTaskDir(caseDir, root) {
     agentMode: task.agent?.mode ?? "agent",
   });
 
+  const seedDir = resolveSeedDir(caseDir);
   const solutionDir = resolveSolutionDir(caseDir);
   const testsDir = resolveTestsDir(caseDir);
 
@@ -109,6 +113,8 @@ export function loadTaskDir(caseDir, root) {
     checks,
     checkItems,
     gradeItems: checkItems,
+    seedDir,
+    seedPatch: join(caseDir, "seed.patch"),
     solutionDir,
     solutionPatch: join(caseDir, "solution.patch"),
     testsDir,
@@ -138,6 +144,12 @@ export function resolveStarterPath(root, ecosystem, starter) {
 /** @deprecated use resolveStarterPath */
 export function resolveFixturePath(root, ecosystem, base) {
   return resolveStarterPath(root, ecosystem, base);
+}
+
+function resolveSeedDir(caseDir) {
+  const flat = join(caseDir, "seed");
+  if (existsSync(flat) && statSync(flat).isDirectory()) return flat;
+  return flat;
 }
 
 function resolveSolutionDir(caseDir) {
@@ -259,6 +271,7 @@ function walk(dir, onDir) {
       entry === "resources" ||
       entry === "grade" ||
       entry === "tests" ||
+      entry === "seed" ||
       entry === "solution"
     ) {
       continue;

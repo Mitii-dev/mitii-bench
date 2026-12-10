@@ -103,7 +103,7 @@ export async function ensureWorkspacePackages(workspacePath, task, fixturePath) 
 
 export async function applyPatch(workspace, patchPath) {
   if (!existsSync(patchPath)) {
-    throw new Error(`solution.patch not found: ${patchPath}`);
+    throw new Error(`patch not found: ${patchPath}`);
   }
 
   for (const args of [

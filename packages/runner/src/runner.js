@@ -40,9 +40,11 @@ export async function dryRunTask(taskIdOrPath, options = {}) {
 
   try {
     prepareSetup(ws.path, task);
+    await applySeed(ws.path, task);
+    const seededSnap = snapshotTree(ws.path);
     await applySolution(ws.path, task);
     await ensureWorkspacePackages(ws.path, task, starterPath);
-    const before = snapshotTree(ws.path);
+    const before = seededSnap;
     const after = snapshotTree(ws.path);
     applyTests(ws.path, task);
     const results = await runCheckSuite(
@@ -60,9 +62,8 @@ export async function dryRunTask(taskIdOrPath, options = {}) {
             return { type: "agent_exit", passed: true, details: "dry-run" };
           }
           if (check.type === "workspace_changed") {
-            const fixtureSnap = snapshotTree(starterPath);
             const solvedSnap = snapshotTree(ws.path);
-            const changed = diffSnapshots(fixtureSnap, solvedSnap).filter(
+            const changed = diffSnapshots(seededSnap, solvedSnap).filter(
               (p) =>
                 !p.startsWith("node_modules") &&
                 !p.startsWith("__bench__") &&
@@ -114,6 +115,7 @@ export async function runTask(taskIdOrPath, options = {}) {
   });
 
   prepareSetup(ws.path, task);
+  await applySeed(ws.path, task);
   const before = snapshotTree(ws.path);
   let agentResult = { exitCode: 0, stdout: "", stderr: "", durationMs: 0, skipped: false };
 
@@ -187,11 +189,13 @@ export async function runProject(projectId, options = {}) {
     keep: true,
   });
   prepareSetup(ws.path, first);
+  await applySeed(ws.path, first);
 
   const stepReports = [];
   for (const step of project.steps) {
     if (step.step < startStep || step.step > endStep) continue;
     prepareSetup(ws.path, step.task);
+    await applySeed(ws.path, step.task);
 
     if (options.dryRun) {
       await applySolution(ws.path, step.task);
@@ -308,6 +312,29 @@ function prepareSetup(workspace, task) {
     throw new Error(`setup.mock not found: ${mock}`);
   }
   cpSync(from, join(workspace, mock.includes("/") ? mock.split("/").pop() : mock));
+}
+
+/**
+ * Overlay case `seed/` onto the starter before the agent (or before solution in dry-run).
+ * Agents see seed content as the starting tree; they never see the case `seed/` folder itself.
+ */
+async function applySeed(workspace, task) {
+  const seedDir = task.seedDir ?? join(task.caseDir, "seed");
+  let copyFrom = null;
+  if (existsSync(seedDir) && statSync(seedDir).isDirectory()) {
+    const entries = readdirSync(seedDir).filter((e) => e !== ".gitkeep");
+    if (entries.length > 0) copyFrom = seedDir;
+  }
+
+  if (copyFrom) {
+    const copied = walkCopy(copyFrom, workspace);
+    linkFixtureNodeModules(task.starterPath ?? task.fixturePath, workspace);
+    return { method: copied ? "seed-dir" : "noop" };
+  }
+  if (task.seedPatch && existsSync(task.seedPatch)) {
+    return applyPatch(workspace, task.seedPatch);
+  }
+  return { method: "noop" };
 }
 
 async function applySolution(workspace, task) {

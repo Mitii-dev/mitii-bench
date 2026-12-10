@@ -2,13 +2,14 @@
 
 One folder = one exam. Keep it simple.
 
-## Checklist (5 things)
+## Checklist
 
 1. **Folder** under `cases/{ecosystem}/atomic/{category}/{slug}/`
 2. **`task.yaml`** — id, title, `starter`, `checks`
 3. **`prompt.md`** — what the agent reads
-4. **`tests/`** (optional) — hidden automated tests injected only at check time
-5. **`solution/`** — known-good files so `pnpm case:dry-run` proves checks work
+4. **`seed/`** (optional) — starting tree overlay (bugs, partial impl, scenario files)
+5. **`tests/`** (optional) — hidden automated tests injected only at check time
+6. **`solution/`** — known-good files so `pnpm case:dry-run` proves checks work
 
 ## `task.yaml` skeleton
 
@@ -45,14 +46,28 @@ checks:
 
 Use **separate folders** for React vs Next — do not put multiple starters in one `task.yaml`.
 
+## Workspace layers
+
+```text
+starter  →  seed/  →  (agent | solution/)  →  tests/
+```
+
+| Folder | Agent sees content? | When it lands |
+|---|---|---|
+| `seed/` | Yes (as the starting tree) | Always, before agent / before solution |
+| `solution/` | Never | Dry-run only |
+| `tests/` | Never | Check time only |
+
+`seed/` is a **delta** over the shared starter — put only the broken/partial/scenario files there. Do not copy an entire starter into `seed/`. Optional `seed.patch` works the same way as `solution.patch`.
+
 ## Dry-run vs agent
 
 | Mode | Command | Who edits? | Pass/fail |
 |---|---|---|---|
-| Dry-run | `pnpm case:dry-run <id>` | Apply `solution/` | Same `checks:` |
-| Agent | `pnpm bench <id>` | Mitii | Same `checks:` |
+| Dry-run | `pnpm case:dry-run <id>` | Apply `seed/` then `solution/` | Same `checks:` |
+| Agent | `pnpm bench <id>` | Apply `seed/`, then Mitii | Same `checks:` |
 
-Checks never diff against `solution/`. Agents never see `tests/` or `solution/` while coding.
+Checks never diff against `solution/`. Agents never see case-local `tests/` or `solution/` while coding. `workspace_changed` is measured against the post-`seed/` tree.
 
 ## Commands
 
@@ -67,6 +82,7 @@ pnpm case:dry-run frontend-my-widget-react
 - Check what the prompt contracts (`data-testid`, behavior, HTTP shapes).
 - Do not check solution wording or dummy copy.
 - Prefer behavioral `test:` / `browser:` over brittle source-only checks when possible.
+- Keep `seed/` ≠ `solution/` when both exist so dry-run `workspace_changed` stays meaningful.
 
 ## Adding a new check type
 

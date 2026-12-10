@@ -670,7 +670,19 @@ Old cases keep working — new types are opt-in per `task.yaml`.
 
 ---
 
-## 13. Hidden tests folder
+## 13. Seed and hidden tests
+
+### `seed/` (optional starting overlay)
+
+Case-local `seed/` is copied onto the starter **before** the agent runs (and before `solution/` in dry-run):
+
+```text
+starter  →  seed/  →  (agent | solution/)  →  tests/
+```
+
+Use it for buggy/partial implementations or scenario files without forking a new starter. Keep it a delta — not a full repo copy. See [AUTHORING.md](./AUTHORING.md).
+
+### `tests/` (hidden)
 
 Case-local `tests/` is copied into the workspace **only at check time** (after the agent finishes, or after dry-run applies `solution/`).
 
