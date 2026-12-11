@@ -1,0 +1,29 @@
+id: "frontend-dependent-select-fields-react"
+title: "Dependent Select Fields"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "forms"
+  - "select"
+  - "dependent-fields"
+  - "react-tasks"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - expect: { label: Country }
+        - expect: { label: State, disabled: true }
+        - find: { text: India }
+        - find: { text: USA }
