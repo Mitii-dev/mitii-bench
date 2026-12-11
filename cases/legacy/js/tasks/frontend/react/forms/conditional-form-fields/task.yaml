@@ -1,0 +1,27 @@
+id: "frontend-conditional-form-fields-react"
+title: "Conditional Form Fields"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "forms"
+  - "conditional-fields"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - expectNot: { label: "Company Name" }
+        - click: { role: radio, name: "Yes" }
+        - find: { label: "Company Name" }
+        - click: { role: radio, name: "No" }
+        - expectNot: { label: "Company Name" }
