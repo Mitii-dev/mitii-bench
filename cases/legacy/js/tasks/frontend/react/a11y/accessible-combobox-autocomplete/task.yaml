@@ -1,0 +1,26 @@
+id: "frontend-accessible-combobox-autocomplete-react"
+title: "Accessible Combobox Autocomplete"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "combobox"
+  - "autocomplete"
+  - "a11y"
+  - "aria"
+  - "keyboard"
+  - "accessibility"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
