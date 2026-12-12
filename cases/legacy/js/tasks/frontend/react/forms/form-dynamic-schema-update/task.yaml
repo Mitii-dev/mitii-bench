@@ -1,0 +1,38 @@
+id: "frontend-form-dynamic-schema-update-react"
+title: "Form Dynamic Schema Update"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "react"
+  - "forms"
+  - "dynamic-schema"
+  - "form-fields"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - expect: { label: Name }
+        - expect: { label: Age }
+        - expectNot: { label: Email }
+        - expectNot: { label: Phone }
+        - click: { role: button, name: "Contact Details" }
+        - find: { label: Email }
+        - expect: { label: Phone }
+        - expectNot: { label: Name }
+        - expectNot: { label: Age }
+        - click: { role: button, name: "Personal Details" }
+        - find: { label: Name }
+        - expect: { label: Age }
+        - expectNot: { label: Email }
+        - expectNot: { label: Phone }
