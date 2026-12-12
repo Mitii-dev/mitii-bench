@@ -1,0 +1,53 @@
+id: "frontend-form-date-range-validation-react"
+title: "Form Date Range Validation"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "react"
+  - "forms"
+  - "date-range"
+  - "validation"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - expect: { label: "Start Date" }
+        - expect: { label: "End Date" }
+        - expect: { role: button, name: "Validate Dates" }
+
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - type: { label: "Start Date", value: "2026-05-10" }
+        - type: { label: "End Date", value: "2026-05-09" }
+        - click: { role: button, name: "Validate Dates" }
+        - find: { text: "End date must be on or after start date." }
+
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - type: { label: "Start Date", value: "2026-05-10" }
+        - type: { label: "End Date", value: "2026-05-10" }
+        - click: { role: button, name: "Validate Dates" }
+        - find: { text: "Date range is valid." }
+
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - type: { label: "Start Date", value: "2026-05-10" }
+        - type: { label: "End Date", value: "2026-05-15" }
+        - click: { role: button, name: "Validate Dates" }
+        - find: { text: "Date range is valid." }
