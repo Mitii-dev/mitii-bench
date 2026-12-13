@@ -53,9 +53,15 @@ export async function startVite(workspace) {
     throw new Error("browser checks require Vite in the workspace");
   }
   const port = await getFreePort();
+  const viteEntry = join(workspace, "node_modules", "vite", "bin", "vite.js");
+
+  if (!existsSync(viteEntry)) {
+    throw new Error("browser checks require Vite in the workspace");
+  }
+
   const child = spawn(
-    viteBin,
-    ["--host", "127.0.0.1", "--port", String(port), "--strictPort"],
+    process.execPath,
+    [viteEntry, "--host", "127.0.0.1", "--port", String(port), "--strictPort"],
     {
       cwd: workspace,
       stdio: ["ignore", "pipe", "pipe"],
@@ -79,10 +85,17 @@ export async function startVite(workspace) {
     await new Promise((resolve) => setTimeout(resolve, 150));
   }
   stopChild(child);
-  throw new Error(`Vite server did not start${lastError ? `: ${lastError}` : ""}`);
+  throw new Error(
+    `Vite server did not start${lastError ? `: ${lastError}` : ""}`,
+  );
 }
 
-export async function openEntryPage(workspace, entry, viewport, timeoutMs = 30000) {
+export async function openEntryPage(
+  workspace,
+  entry,
+  viewport,
+  timeoutMs = 30000,
+) {
   writeHarness(workspace, entry);
   const server = await startVite(workspace);
   const browser = await getSharedBrowser(workspace);
