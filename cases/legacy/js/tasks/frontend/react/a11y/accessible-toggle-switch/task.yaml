@@ -1,0 +1,51 @@
+id: "frontend-accessible-toggle-switch-react"
+title: "Accessible Toggle Switch"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "a11y"
+  - "accessibility"
+  - "keyboard"
+  - "switch"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - expect:
+            role: switch
+            name: "Enable notifications"
+            checked: false
+
+        - click:
+            role: switch
+            name: "Enable notifications"
+
+        - expect:
+            role: switch
+            name: "Enable notifications"
+            checked: true
+
+        - click:
+            role: switch
+            name: "Enable notifications"
+
+        - expect:
+            role: switch
+            name: "Enable notifications"
+            checked: false
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
