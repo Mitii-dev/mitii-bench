@@ -1,24 +1,17 @@
-# accessible toggle switch
+# Accessible Toggle Switch
 
 ## Goal
 
-Describe the task for the agent.
-
-## Ecosystem
-
-`js`
+Build an accessible toggle switch that supports mouse and keyboard interaction.
 
 ## Starter
 
-`next-js`
+`next-js` — Next.js App Router — implement in `app/page.js` as a client component (`"use client"`).
 
-## How we check
+## Packages
 
-Recipes in `task.yaml` under `checks:` (see `docs/CHECKS.md`). Prefer declarative `ui:` / `testid:` / `fileMatch:` for easy frontend cases. Optional `seed/` overlays the starter before the agent; hidden `tests/` is injected only at check time.
-
-## Local verify
+_None beyond the starter._
 
 ```bash
-pnpm case:validate
 pnpm case:dry-run frontend-accessible-toggle-switch-next
 ```
