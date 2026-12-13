@@ -1,0 +1,49 @@
+id: frontend-accessible-toggle-switch-next
+title: "Accessible Toggle Switch"
+ecosystem: js
+starter: next-js
+family: frontend
+difficulty: easy
+category: frontend
+tags:
+  - a11y
+  - accessibility
+  - keyboard
+  - switch
+  - nextjs
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - expect:
+            role: switch
+            name: "Enable notifications"
+            checked: false
+
+        - click:
+            role: switch
+            name: "Enable notifications"
+
+        - expect:
+            role: switch
+            name: "Enable notifications"
+            checked: true
+
+        - click:
+            role: switch
+            name: "Enable notifications"
+
+        - expect:
+            role: switch
+            name: "Enable notifications"
+            checked: false
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
