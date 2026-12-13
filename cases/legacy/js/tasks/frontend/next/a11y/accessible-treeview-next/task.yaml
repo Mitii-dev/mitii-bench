@@ -1,0 +1,168 @@
+id: "frontend-accessible-treeview-next"
+title: "Accessible Treeview"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "a11y"
+  - "treeview"
+  - "keyboard"
+  - "navigation"
+  - "nextjs-tasks"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - expect:
+            role: tree
+            name: "Project files"
+
+        - expect:
+            role: treeitem
+            name: "Engineering"
+
+        - expect:
+            role: treeitem
+            name: "Frontend"
+
+        - expect:
+            role: treeitem
+            name: "React"
+
+        - expect:
+            role: treeitem
+            name: "Backend"
+
+        - expect:
+            role: treeitem
+            name: "Design"
+
+        - expectNot:
+            role: treeitem
+            name: "Research"
+
+        - focus:
+            role: treeitem
+            name: "Engineering"
+
+        - expect:
+            role: treeitem
+            name: "Engineering"
+            focused: true
+
+        - press: "ArrowDown"
+
+        - expect:
+            role: treeitem
+            name: "Frontend"
+            focused: true
+
+        - press: "ArrowDown"
+
+        - expect:
+            role: treeitem
+            name: "React"
+            focused: true
+
+        - press: "ArrowUp"
+
+        - expect:
+            role: treeitem
+            name: "Frontend"
+            focused: true
+
+        - press: "Home"
+
+        - expect:
+            role: treeitem
+            name: "Engineering"
+            focused: true
+
+        - press: "End"
+
+        - expect:
+            role: treeitem
+            name: "Design"
+            focused: true
+
+        - press: "ArrowRight"
+
+        - find:
+            role: treeitem
+            name: "Research"
+
+        - expect:
+            role: treeitem
+            name: "Design"
+            focused: true
+
+        - press: "ArrowRight"
+
+        - expect:
+            role: treeitem
+            name: "Research"
+            focused: true
+
+        - press: "ArrowLeft"
+
+        - expect:
+            role: treeitem
+            name: "Design"
+            focused: true
+
+        - press: "ArrowLeft"
+
+        - expectNot:
+            role: treeitem
+            name: "Research"
+
+        - expect:
+            role: treeitem
+            name: "Design"
+            focused: true
+
+        - press: "Home"
+
+        - press: "ArrowDown"
+
+        - press: "ArrowRight"
+
+        - expect:
+            role: treeitem
+            name: "React"
+            focused: true
+
+        - press: "ArrowRight"
+
+        - expect:
+            role: treeitem
+            name: "React"
+            focused: true
+
+        - press: "Home"
+
+        - press: "ArrowUp"
+
+        - expect:
+            role: treeitem
+            name: "Engineering"
+            focused: true
+
+        - press: "End"
+
+        - press: "ArrowDown"
+
+        - expect:
+            role: treeitem
+            name: "Design"
+            focused: true
