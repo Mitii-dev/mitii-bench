@@ -1,0 +1,59 @@
+id: "frontend-accessible-pagination-react"
+title: "Accessible Pagination"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "a11y"
+  - "pagination"
+  - "navigation"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - expect:
+            role: navigation
+            name: "Pagination"
+        - expect:
+            role: button
+            name: "Page 1"
+        - expect:
+            role: button
+            name: "Page 2"
+        - expect:
+            role: button
+            name: "Page 3"
+        - expect:
+            role: button
+            name: "Previous page"
+            disabled: true
+        - click:
+            role: button
+            name: "Page 2"
+        - find:
+            text: "Katherine Johnson"
+        - expectNot:
+            text: "Ada Lovelace"
+        - click:
+            role: button
+            name: "Next page"
+        - find:
+            text: "Dennis Ritchie"
+        - expect:
+            role: button
+            name: "Next page"
+            disabled: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
