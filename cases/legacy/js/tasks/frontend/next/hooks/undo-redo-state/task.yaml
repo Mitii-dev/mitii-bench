@@ -1,0 +1,84 @@
+id: "frontend-undo-redo-state-next"
+title: "Undo and Redo Editor Changes"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "state"
+  - "undo"
+  - "redo"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - expect:
+            role: button
+            name: Undo
+            disabled: true
+        - expect:
+            role: button
+            name: Redo
+            disabled: true
+        - type:
+            label: Document text
+            value: "First edit"
+        - tab: true
+        - type:
+            label: Document text
+            value: "Second edit"
+        - tab: true
+        - click:
+            role: button
+            name: Undo
+        - expect:
+            label: Document text
+            value: "First edit"
+        - expect:
+            role: button
+            name: Redo
+            enabled: true
+        - click:
+            role: button
+            name: Redo
+        - expect:
+            label: Document text
+            value: "Second edit"
+        - expect:
+            role: button
+            name: Redo
+            disabled: true
+
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - type:
+            label: Document text
+            value: "First edit"
+        - tab: true
+        - type:
+            label: Document text
+            value: "Second edit"
+        - tab: true
+        - click:
+            role: button
+            name: Undo
+        - type:
+            label: Document text
+            value: "New edit"
+        - expect:
+            label: Document text
+            value: "New edit"
+        - expect:
+            role: button
+            name: Redo
+            disabled: true
