@@ -48,14 +48,21 @@ export function cleanupHarness(workspace) {
 }
 
 export async function startVite(workspace) {
-  const viteBin = join(workspace, "node_modules", ".bin", "vite");
-  if (!existsSync(viteBin)) {
+  const viteCli = join(workspace, "node_modules", "vite", "bin", "vite.js");
+  if (!existsSync(viteCli)) {
     throw new Error("browser checks require Vite in the workspace");
   }
   const port = await getFreePort();
   const child = spawn(
-    viteBin,
-    ["--host", "127.0.0.1", "--port", String(port), "--strictPort"],
+    process.execPath,
+    [
+      viteCli,
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(port),
+      "--strictPort",
+    ],
     {
       cwd: workspace,
       stdio: ["ignore", "pipe", "pipe"],

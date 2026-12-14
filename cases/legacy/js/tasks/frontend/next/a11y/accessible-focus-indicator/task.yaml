@@ -1,0 +1,33 @@
+id: "frontend-accessible-focus-indicator-next"
+title: "Accessible Focus Indicator"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "a11y"
+  - "keyboard"
+  - "focus"
+  - "accessibility"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - ui:
+      engine: playwright
+      entry: app/page.jsx
+      steps:
+        - tab: true
+        - expect:
+            role: link
+            name: Home
+            focused: true
+        - tab: true
+        - expect:
+            role: button
+            name: Continue
+            focused: true
