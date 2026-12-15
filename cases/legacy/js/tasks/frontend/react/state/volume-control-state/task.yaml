@@ -1,0 +1,72 @@
+id: frontend-volume-control-state-react
+title: Volume Control State
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: easy
+category: frontend
+language: javascript
+tags:
+  - volume
+  - mute
+  - state-management
+  - widgets
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - expect: { text: "Volume: 50%" }
+        - expect: { role: button, name: "Increase volume" }
+        - expect: { role: button, name: "Decrease volume" }
+        - expect: { role: button, name: "Mute" }
+
+        - click: { role: button, name: "Increase volume" }
+        - find: { text: "Volume: 60%" }
+
+        - click: { role: button, name: "Decrease volume" }
+        - find: { text: "Volume: 50%" }
+
+        - click: { role: button, name: "Mute" }
+        - find: { text: "Volume: 0%" }
+        - expect: { role: button, name: "Unmute" }
+
+        - click: { role: button, name: "Unmute" }
+        - find: { text: "Volume: 50%" }
+        - expect: { role: button, name: "Mute" }
+
+        - click: { role: button, name: "Increase volume" }
+        - click: { role: button, name: "Mute" }
+        - click: { role: button, name: "Unmute" }
+        - find: { text: "Volume: 60%" }
+
+        - click: { role: button, name: "Increase volume" }
+        - click: { role: button, name: "Increase volume" }
+        - click: { role: button, name: "Increase volume" }
+        - click: { role: button, name: "Increase volume" }
+        - find: { text: "Volume: 100%" }
+
+        - click: { role: button, name: "Increase volume" }
+        - expect: { text: "Volume: 100%" }
+
+        - click: { role: button, name: "Decrease volume" }
+        - find: { text: "Volume: 90%" }
+
+        - click: { role: button, name: "Decrease volume" }
+        - click: { role: button, name: "Decrease volume" }
+        - click: { role: button, name: "Decrease volume" }
+        - click: { role: button, name: "Decrease volume" }
+        - click: { role: button, name: "Decrease volume" }
+        - click: { role: button, name: "Decrease volume" }
+        - click: { role: button, name: "Decrease volume" }
+        - click: { role: button, name: "Decrease volume" }
+        - click: { role: button, name: "Decrease volume" }
+        - find: { text: "Volume: 0%" }
+
+        - click: { role: button, name: "Decrease volume" }
+        - expect: { text: "Volume: 0%" }
