@@ -1,0 +1,70 @@
+id: "frontend-notification-read-state-next"
+title: "Notification Read State"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "notifications"
+  - "read-state"
+  - "unread-count"
+  - "widgets"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - ui:
+      entry: app/page.jsx
+      steps:
+
+        - expect:
+            testId: notification-item-1
+        - expect:
+            testId: notification-item-2
+        - expect:
+            testId: notification-item-3
+
+        - expect:
+            testId: unread-count
+            hasText: "3"
+
+        - expect:
+            role: button
+            name: "Mark as read"
+            count: 3
+
+        - click:
+            testId: toggle-read-1
+
+        - expect:
+            testId: unread-count
+            hasText: "2"
+
+        - expect:
+            role: button
+            name: "Mark as unread"
+            count: 1
+
+        - click:
+            testId: toggle-read-1
+
+        - expect:
+            testId: unread-count
+            hasText: "3"
+
+        - click:
+            testId: mark-all-read
+
+        - expect:
+            testId: unread-count
+            hasText: "0"
+
+        - expect:
+            role: button
+            name: "Mark as unread"
+            count: 3
