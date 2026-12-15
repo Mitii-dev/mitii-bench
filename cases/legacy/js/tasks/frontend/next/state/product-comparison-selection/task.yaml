@@ -1,0 +1,85 @@
+id: "frontend-product-comparison-selection-next"
+title: "Product Comparison Selection"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+packages: []
+difficulty: "medium"
+category: "frontend"
+language: "javascript"
+tags:
+  - "products"
+  - "comparison"
+  - "selection"
+  - "widgets"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - ui:
+      entry: app/page.jsx
+      steps:
+        # Verify initial state.
+        - expect:
+            testId: comparison-count
+            hasText: "0"
+
+        # Select Product 1.
+        - click:
+            testId: product-option-1
+        - expect:
+            testId: comparison-count
+            hasText: "1"
+        - expect:
+            testId: comparison-item-1
+
+        # Attempt duplicate selection.
+        - click:
+            testId: product-option-1
+        - expect:
+            testId: comparison-count
+            hasText: "1"
+
+        # Select Products 2 and 3.
+        - click:
+            testId: product-option-2
+        - click:
+            testId: product-option-3
+        - expect:
+            testId: comparison-count
+            hasText: "3"
+
+        # Attempt to exceed the selection limit.
+        - click:
+            testId: product-option-4
+        - expect:
+            testId: comparison-count
+            hasText: "3"
+        - expect:
+            testId: comparison-item-1
+        - expect:
+            testId: comparison-item-2
+        - expect:
+            testId: comparison-item-3
+        - expectNot:
+            testId: comparison-item-4
+
+        # Remove Product 2.
+        - click:
+            testId: remove-product-2
+        - expect:
+            testId: comparison-count
+            hasText: "2"
+        - expectNot:
+            testId: comparison-item-2
+
+        # Select Product 4 after removal.
+        - click:
+            testId: product-option-4
+        - expect:
+            testId: comparison-count
+            hasText: "3"
+        - expect:
+            testId: comparison-item-4
