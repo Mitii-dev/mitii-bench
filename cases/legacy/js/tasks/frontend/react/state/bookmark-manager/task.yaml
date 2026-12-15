@@ -1,0 +1,50 @@
+id: frontend-bookmark-manager-react
+title: Bookmark Manager
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: easy
+category: frontend
+language: javascript
+tags:
+  - bookmarks
+  - saved-items
+  - state-management
+  - widgets
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - expect: { testId: bookmark-count, hasText: "0" }
+
+        - click: { testId: add-bookmark-article-1 }
+        - find: { testId: bookmark-article-1 }
+        - expect: { testId: bookmark-count, hasText: "1" }
+
+        - click: { testId: add-bookmark-article-1 }
+        - expect: { testId: bookmark-article-1, count: 1 }
+        - expect: { testId: bookmark-count, hasText: "1" }
+
+        - click: { testId: add-bookmark-article-2 }
+        - find: { testId: bookmark-article-2 }
+        - expect: { testId: bookmark-count, hasText: "2" }
+
+        - click: { testId: remove-bookmark-article-1 }
+        - expectNot: { testId: bookmark-article-1 }
+        - expect: { testId: bookmark-count, hasText: "1" }
+
+        - click: { testId: add-bookmark-article-1 }
+        - find: { testId: bookmark-article-1 }
+        - expect: { testId: bookmark-count, hasText: "2" }
+
+        - click: { testId: remove-bookmark-article-1 }
+        - click: { testId: remove-bookmark-article-2 }
+        - expectNot: { testId: bookmark-article-1 }
+        - expectNot: { testId: bookmark-article-2 }
+        - expect: { testId: bookmark-count, hasText: "0" }
