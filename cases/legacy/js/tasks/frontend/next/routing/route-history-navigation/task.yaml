@@ -1,0 +1,46 @@
+id: frontend-route-history-navigation-next
+title: Route History Navigation
+ecosystem: js
+starter: next-js
+family: frontend
+packages: []
+difficulty: medium
+category: routing
+language: javascript
+tags:
+  - nextjs
+  - routing
+  - navigation
+  - browser-history
+timeoutSec: 180
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - start:
+      command: "npm run start -- --hostname 127.0.0.1 --port {port}"
+      ready:
+        path: /
+        status: 200
+      timeoutMs: 30000
+
+  - browser:
+      path: /
+      steps:
+        - expect: { role: heading, name: Home }
+        - click: { role: link, name: Dashboard }
+        - find: { role: heading, name: Dashboard }
+        - click: { role: link, name: Settings }
+        - find: { role: heading, name: Settings }
+        - click: { testId: history-back }
+        - find: { role: heading, name: Dashboard }
+        - click: { testId: history-back }
+        - find: { role: heading, name: Home }
+        - click: { testId: history-forward }
+        - find: { role: heading, name: Dashboard }
+        - click: { testId: history-forward }
+        - find: { role: heading, name: Settings }
+
+  - stop: true
