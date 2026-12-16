@@ -1,0 +1,56 @@
+id: frontend-catch-all-routes-react
+title: "Catch-All Routes"
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: frontend
+tags: [react, routing, catch-all]
+timeoutSec: 300
+promptFile: prompt.md
+
+packages:
+  - react-router-dom
+
+checks:
+  - build: true
+
+  - start:
+      command: "npm run dev -- --host 127.0.0.1 --port {port} --strictPort"
+      ready:
+        path: /
+        status: 200
+      timeoutMs: 30000
+
+  - browser:
+      path: /
+      steps:
+        - expect: { testId: home-page }
+        - click: { role: link, name: "Nested Routes" }
+        - find: { testId: documentation-page }
+        - find: { text: "guides" }
+        - find: { text: "routing" }
+        - find: { text: "nested-routes" }
+        - click: { role: link, name: "API Components" }
+        - find: { text: "api" }
+        - find: { text: "components" }
+
+  - browser:
+      path: /docs/getting-started
+      steps:
+        - find: { testId: documentation-page }
+        - find: { text: "getting-started" }
+
+  - browser:
+      path: /docs/guides/routing/nested-routes
+      steps:
+        - find: { testId: documentation-page }
+        - find: { text: "guides" }
+        - find: { text: "routing" }
+        - find: { text: "nested-routes" }
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - stop: true
