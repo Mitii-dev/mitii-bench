@@ -1,0 +1,45 @@
+id: frontend-nested-dashboard-routes-next
+title: Nested Dashboard Routes
+ecosystem: js
+starter: next-js
+family: frontend
+difficulty: medium
+category: routing
+language: javascript
+tags:
+  - nextjs
+  - app-router
+  - nested-routes
+  - navigation
+timeoutSec: 180
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - start:
+      command: "npm run start -- --hostname 127.0.0.1"
+      ready:
+        path: /dashboard/overview
+        status: 200
+      timeoutMs: 30000
+
+  - browser:
+      path: /dashboard/overview
+      steps:
+        - expect: { testId: dashboard-layout }
+        - expect: { testId: dashboard-overview }
+        - expect: { testId: link-overview }
+        - expect: { testId: link-activity }
+
+        - click: { testId: link-activity }
+        - find: { testId: dashboard-activity }
+        - expect: { testId: dashboard-layout }
+        - expectNot: { testId: dashboard-overview }
+
+        - click: { testId: link-overview }
+        - find: { testId: dashboard-overview }
+        - expect: { testId: dashboard-layout }
+        - expectNot: { testId: dashboard-activity }
+  - stop: true
