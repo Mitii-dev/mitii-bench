@@ -1,0 +1,49 @@
+id: frontend-shipping-method-selector-react
+title: Shipping Method Selector
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: easy
+category: frontend
+language: javascript
+tags:
+  - shipping
+  - checkout
+  - order-total
+  - widgets
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - ui:
+      entry: src/App.jsx
+      steps:
+        # Verify initial order summary
+        - expect: { testId: order-summary }
+        - expect: { testId: order-subtotal, hasText: "$50.00" }
+        - expect: { testId: shipping-cost, hasText: "$5.00" }
+        - expect: { testId: order-total, hasText: "$55.00" }
+
+        # Verify available shipping methods
+        - expect: { testId: shipping-methods }
+        - expect: { testId: shipping-method-standard }
+        - expect: { testId: shipping-method-express }
+        - expect: { testId: shipping-method-pickup }
+
+        # Select Express Shipping
+        - click: { testId: shipping-method-express }
+        - expect: { testId: shipping-cost, hasText: "$15.00" }
+        - expect: { testId: order-total, hasText: "$65.00" }
+
+        # Select Store Pickup
+        - click: { testId: shipping-method-pickup }
+        - expect: { testId: shipping-cost, hasText: "$0.00" }
+        - expect: { testId: order-total, hasText: "$50.00" }
+
+        # Switch back to Standard Shipping
+        - click: { testId: shipping-method-standard }
+        - expect: { testId: shipping-cost, hasText: "$5.00" }
+        - expect: { testId: order-total, hasText: "$55.00" }
