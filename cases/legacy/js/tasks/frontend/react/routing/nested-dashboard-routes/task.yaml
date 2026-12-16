@@ -1,0 +1,42 @@
+id: frontend-nested-dashboard-routes-react
+title: Nested Dashboard Routes
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: medium
+category: routing
+language: javascript
+packages:
+  - react-router-dom
+tags:
+  - react
+  - routing
+  - nested-routes
+  - dashboard
+timeoutSec: 120
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - expect: { testId: dashboard-layout }
+        - expect: { testId: dashboard-overview }
+        - expect: { testId: link-overview }
+        - expect: { testId: link-activity }
+
+        - click: { testId: link-activity }
+        - expect: { testId: dashboard-layout }
+        - expect: { testId: dashboard-activity }
+        - expectNot: { testId: dashboard-overview }
+
+        - click: { testId: link-overview }
+        - expect: { testId: dashboard-layout }
+        - expect: { testId: dashboard-overview }
+        - expectNot: { testId: dashboard-activity }
+
+        - click: { testId: link-activity }
+        - expect: { testId: dashboard-layout }
+        - expect: { testId: dashboard-activity }
