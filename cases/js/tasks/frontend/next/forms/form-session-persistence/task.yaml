@@ -1,0 +1,48 @@
+id: "frontend-form-session-persistence-next"
+title: "Form Session Persistence"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "nextjs"
+  - "forms"
+  - "persistence"
+  - "browser-storage"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+
+  - start:
+      command: "npm run start"
+      ready:
+        path: "/"
+        status: 200
+      timeoutMs: 60000
+
+  - browser:
+      path: "/"
+      timeoutMs: 60000
+      steps:
+        - expect: { label: Name }
+        - expect: { label: Email }
+
+        - type: { label: Name, value: "Alex" }
+        - type: { label: Email, value: "alex@example.com" }
+
+        - press: "Control+R"
+        - expect: { label: Name, value: "Alex" }
+        - expect: { label: Email, value: "alex@example.com" }
+
+        - type: { label: Name, value: "Jordan" }
+        - expect: { label: Name, value: "Jordan" }
+
+  - stop: true
