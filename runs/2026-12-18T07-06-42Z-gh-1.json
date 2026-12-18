@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-18T07-06-42Z-gh-1",
+  "timestamp": "2026-12-18T07:19:15.612Z",
+  "mode": "agent",
+  "mitiiVersion": "2.12.16",
+  "model": "qwen4-35b-a3b",
+  "provider": "openai-compatible",
+  "benchVersion": "0.0.6",
+  "benchSha": "2a28e0c4f08c",
+  "benchRef": "main",
+  "tag": null,
+  "note": null,
+  "workflowUrl": "https://github.com/Mitii-dev/mitii-bench/actions/runs/50245326133",
+  "passed": 6,
+  "failed": 0,
+  "total": 6,
+  "passRate": 100,
+  "durationMs": 691000,
+  "totalTokens": 316183,
+  "cases": [
+    {
+      "id": "backend-notes-api-node",
+      "title": "Notes API",
+      "category": "backend",
+      "family": "api",
+      "starter": "node",
+      "difficulty": "medium",
+      "tags": [
+        "node",
+        "api",
+        "medium"
+      ],
+      "passed": true,
+      "mode": "agent",
+      "durationMs": 0,
+      "agent": {
+        "exitCode": 0,
+        "durationMs": 0,
+        "timedOut": false,
+        "skipped": false,
+        "model": "openai-compatible:qwen4-35b-a3b",
+        "inputTokens": 51762,
+        "outputTokens": 1744,
+        "totalTokens": 53506,
+        "modelCalls": 5,
+        "toolCalls": 5
+      },
+      "checks": [
+        {
+          "type": "agent_exit",
+          "label": "agent_exit",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 1,
+          "details": "exit 0"
+        },
+        {
+          "type": "workspace_changed",
+          "label": "workspace_changed",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": ".mitii/checkpoints/restore/run_mxsnc6a3_z55p1j/rp_mxsnckf5_1zb3j5.json, .mitii/index-runtime.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_transactions/0-64aa3a8a-0027-4edd-bb67-252f998a4fab.txn, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/18446744073709551614.manifest, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/latest_version_hint.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/data/1100000100101101001100006b72ac4f47bb363427dceeaaa8.lance, .mitii/last-repository-state.json, .mitii/logs/12-18-2026-07-07-thread_740ed06a_3ee76b.jsonl, .mitii/memory/audit.jsonl, .mitii/memory/facts.json, .mitii/memory/observations.json, .mitii/memory/operating-map.json, .mitii/modes.json, .mitii/repository-catalog.json, .mitii/repository-graph-backend-notes-api-node.json, .mitii/repository-index.sqlite-shm, .mitii/repository-index.sqlite-wal, .mitii/repository-map-backend-notes-api-node.json, src/index.js"
+        },
+        {
+          "type": "build",
+          "label": "build",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 120,
+          "details": "npm run build -> exit 0 in 120ms\n> mitii-bench-base-node@1.0.0 build\n> node -e \"console.log('build ok')\"\n\nbuild ok"
+        },
+        {
+          "type": "start",
+          "label": "start",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 194,
+          "details": "ready http://127.0.0.1:41677 (port 41677)"
+        },
+        {
+          "type": "http",
+          "label": "http",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 26,
+          "details": "POST /notes -> 400 | POST /notes -> 201 | GET /notes -> 200 | GET /notes/1 -> 200 | PATCH /notes/1 -> 200 | GET /notes/1 -> 200 | DELETE /notes/1 -> 204 | GET /notes/1 -> 404"
+        },
+        {
+          "type": "stop",
+          "label": "stop",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": "stopped"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "backend-todo-store-node",
+      "title": "Todo store with SQLite",
+      "category": "backend",
+      "family": "api",
+      "starter": "node",
+      "difficulty": "medium",
+      "tags": [
+        "node",
+        "api",
+        "database",
+        "medium"
+      ],
+      "passed": true,
+      "mode": "agent",
+      "durationMs": 0,
+      "agent": {
+        "exitCode": 0,
+        "durationMs": 0,
+        "timedOut": false,
+        "skipped": false,
+        "model": "openai-compatible:qwen4-35b-a3b",
+        "inputTokens": 58156,
+        "outputTokens": 1798,
+        "totalTokens": 59954,
+        "modelCalls": 5,
+        "toolCalls": 5
+      },
+      "checks": [
+        {
+          "type": "agent_exit",
+          "label": "agent_exit",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": "exit 0"
+        },
+        {
+          "type": "workspace_changed",
+          "label": "workspace_changed",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 1,
+          "details": ".mitii/checkpoints/restore/run_mxsnfzf6_1qmcns/rp_mxsngd2c_6pb2p8.json, .mitii/index-runtime.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_transactions/0-af124c71-1182-454a-957e-674b30fd2211.txn, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/18446744073709551614.manifest, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/latest_version_hint.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/data/001000000011110010000110ab976a4a0d9ef0ccb53416dc23.lance, .mitii/last-repository-state.json, .mitii/logs/12-18-2026-07-10-thread_bdbfda3a_9f8876.jsonl, .mitii/memory/audit.jsonl, .mitii/memory/facts.json, .mitii/memory/observations.json, .mitii/memory/operating-map.json, .mitii/modes.json, .mitii/repository-catalog.json, .mitii/repository-graph-backend-todo-store-node.json, .mitii/repository-index.sqlite-shm, .mitii/repository-index.sqlite-wal, .mitii/repository-map-backend-todo-store-node.json, src/index.js"
+        },
+        {
+          "type": "build",
+          "label": "build",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 130,
+          "details": "npm run build -> exit 0 in 130ms\n> mitii-bench-base-node@1.0.0 build\n> node -e \"console.log('build ok')\"\n\nbuild ok"
+        },
+        {
+          "type": "start",
+          "label": "start",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 195,
+          "details": "ready http://127.0.0.1:35023 (port 35023)"
+        },
+        {
+          "type": "http",
+          "label": "http",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 25,
+          "details": "POST /todos -> 400 | POST /todos -> 201 | GET /todos -> 200 | PATCH /todos/1 -> 200 | GET /todos/1 -> 200"
+        },
+        {
+          "type": "sqlite_query",
+          "label": "sqlite_query",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": "row 0.done = 1"
+        },
+        {
+          "type": "sqlite_query",
+          "label": "sqlite_query",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 1,
+          "details": "1 rows"
+        },
+        {
+          "type": "http",
+          "label": "http",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 5,
+          "details": "DELETE /todos/1 -> 204 | GET /todos/1 -> 404"
+        },
+        {
+          "type": "sqlite_query",
+          "label": "sqlite_query",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": "0 rows"
+        },
+        {
+          "type": "stop",
+          "label": "stop",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": "stopped"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "frontend-notes-board-react",
+      "title": "Notes board in the browser",
+      "category": "frontend",
+      "family": "frontend",
+      "starter": "react-js",
+      "difficulty": "medium",
+      "tags": [
+        "react",
+        "browser",
+        "medium"
+      ],
+      "passed": true,
+      "mode": "agent",
+      "durationMs": 0,
+      "agent": {
+        "exitCode": 0,
+        "durationMs": 0,
+        "timedOut": false,
+        "skipped": false,
+        "model": "openai-compatible:qwen4-35b-a3b",
+        "inputTokens": 28805,
+        "outputTokens": 679,
+        "totalTokens": 29484,
+        "modelCalls": 3,
+        "toolCalls": 2
+      },
+      "checks": [
+        {
+          "type": "agent_exit",
+          "label": "agent_exit",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": "exit 0"
+        },
+        {
+          "type": "workspace_changed",
+          "label": "workspace_changed",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": ".mitii/checkpoints/restore/run_mxsnjpd0_nagnyv/rp_mxsnjysq_kacfzy.json, .mitii/index-runtime.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_transactions/0-880dd39b-eb0e-4d8d-a9c7-4d31fd12778f.txn, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/18446744073709551614.manifest, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/latest_version_hint.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/data/101101010011001000011101d7008544629beb3ce015ea2eb8.lance, .mitii/last-repository-state.json, .mitii/logs/12-18-2026-07-13-thread_ea849029_ba4ddd.jsonl, .mitii/memory/audit.jsonl, .mitii/memory/facts.json, .mitii/memory/observations.json, .mitii/memory/operating-map.json, .mitii/modes.json, .mitii/repository-catalog.json, .mitii/repository-graph-frontend-notes-board-react.json, .mitii/repository-index.sqlite-shm, .mitii/repository-index.sqlite-wal, .mitii/repository-map-frontend-notes-board-react.json, src/App.jsx"
+        },
+        {
+          "type": "build",
+          "label": "build",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 7413,
+          "details": "npm run build -> exit 0 in 7413ms\n> mitii-bench-base-react-js@1.0.0 build\n> vite build\n\n\u001b[36mvite v5.4.21 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 31 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.40 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.27 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[2massets/\u001b[22m\u001b[35mindex-kzblPoIe.css  \u001b[39m\u001b[1m\u001b[2m  0.54 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.33 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[2massets/\u001b[22m\u001b[36mindex-4oSnPMyT.js   \u001b[39m\u001b[1m\u001b[2m143.15 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 46.01 kB\u001b[22m\n\u001b[32m✓ built in 7.09s\u001b[39m"
+        },
+        {
+          "type": "browser",
+          "label": "browser",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 2572,
+          "details": "playwright ui passed in 2572ms"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "frontend-task-filter-react",
+      "title": "Filter tasks by status",
+      "category": "frontend",
+      "family": "frontend",
+      "starter": "react-js",
+      "difficulty": "medium",
+      "tags": [
+        "react",
+        "state",
+        "medium"
+      ],
+      "passed": true,
+      "mode": "agent",
+      "durationMs": 0,
+      "agent": {
+        "exitCode": 0,
+        "durationMs": 0,
+        "timedOut": false,
+        "skipped": false,
+        "model": "openai-compatible:qwen4-35b-a3b",
+        "inputTokens": 28901,
+        "outputTokens": 619,
+        "totalTokens": 29520,
+        "modelCalls": 3,
+        "toolCalls": 2
+      },
+      "checks": [
+        {
+          "type": "agent_exit",
+          "label": "agent_exit",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 1,
+          "details": "exit 0"
+        },
+        {
+          "type": "workspace_changed",
+          "label": "workspace_changed",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": ".mitii/checkpoints/restore/run_mxsnkvib_vq3t9u/rp_mxsnl53x_myb7ng.json, .mitii/index-runtime.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_transactions/0-0d28f8bd-70ce-4c19-8ec7-5a4971701352.txn, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/18446744073709551614.manifest, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/latest_version_hint.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/data/001010011101101010110110499e824a5c94fc587ad03da357.lance, .mitii/last-repository-state.json, .mitii/logs/12-18-2026-07-14-thread_bbe536a9_625989.jsonl, .mitii/memory/audit.jsonl, .mitii/memory/facts.json, .mitii/memory/observations.json, .mitii/memory/operating-map.json, .mitii/modes.json, .mitii/repository-catalog.json, .mitii/repository-graph-frontend-task-filter-react.json, .mitii/repository-index.sqlite-shm, .mitii/repository-index.sqlite-wal, .mitii/repository-map-frontend-task-filter-react.json, src/App.jsx"
+        },
+        {
+          "type": "build",
+          "label": "build",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 7398,
+          "details": "npm run build -> exit 0 in 7398ms\n> mitii-bench-base-react-js@1.0.0 build\n> vite build\n\n\u001b[36mvite v5.4.21 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 31 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.40 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.27 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[2massets/\u001b[22m\u001b[35mindex-kzblPoIe.css  \u001b[39m\u001b[1m\u001b[2m  0.54 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.33 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[2massets/\u001b[22m\u001b[36mindex-Do9qoX_b.js   \u001b[39m\u001b[1m\u001b[2m143.09 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 46.01 kB\u001b[22m\n\u001b[32m✓ built in 7.07s\u001b[39m"
+        },
+        {
+          "type": "ui",
+          "label": "ui",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 1338,
+          "details": "npm test -- __bench__/declarative-ui.test.jsx -> exit 0 in 1338ms\n> mitii-bench-base-react-js@1.0.0 test\n> vitest run __bench__/declarative-ui.test.jsx\n\n\n\u001b[1m\u001b[7m\u001b[36m RUN \u001b[39m\u001b[27m\u001b[22m \u001b[36mv2.1.9 \u001b[39m\u001b[90m/home/runner/work/mitii-bench/mitii-bench/.workspaces/run-2026-12-18T07-14-31-344Z/frontend-task-filter-react\u001b[39m\n\n \u001b[32m✓\u001b[39m __bench__/declarative-ui.test.jsx \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m)\u001b[22m\u001b[90m 144\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:15:23\n\u001b[2m   Duration \u001b[22m 955ms\u001b[2m (transform 79ms, setup 122ms, collect 86ms, tests 144ms, environment 333ms, prepare 65ms)\u001b[22m"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "frontend-todo-form-react",
+      "title": "Todo form with validation",
+      "category": "frontend",
+      "family": "frontend",
+      "starter": "react-js",
+      "difficulty": "medium",
+      "tags": [
+        "react",
+        "forms",
+        "medium"
+      ],
+      "passed": true,
+      "mode": "agent",
+      "durationMs": 0,
+      "agent": {
+        "exitCode": 0,
+        "durationMs": 0,
+        "timedOut": false,
+        "skipped": false,
+        "model": "openai-compatible:qwen4-35b-a3b",
+        "inputTokens": 29088,
+        "outputTokens": 806,
+        "totalTokens": 29894,
+        "modelCalls": 3,
+        "toolCalls": 2
+      },
+      "checks": [
+        {
+          "type": "agent_exit",
+          "label": "agent_exit",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": "exit 0"
+        },
+        {
+          "type": "workspace_changed",
+          "label": "workspace_changed",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": ".mitii/checkpoints/restore/run_mxsnm0kf_njun0s/rp_mxsnmais_m7lryf.json, .mitii/index-runtime.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_transactions/0-af324ee5-347c-4739-ab1e-54c060a02f20.txn, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/18446744073709551614.manifest, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/latest_version_hint.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/data/010111101001000101001001ff178940ff8d1da1c30f795562.lance, .mitii/last-repository-state.json, .mitii/logs/12-18-2026-07-15-thread_42bf1c2a_9435ae.jsonl, .mitii/memory/audit.jsonl, .mitii/memory/facts.json, .mitii/memory/observations.json, .mitii/memory/operating-map.json, .mitii/memory/pending.json, .mitii/modes.json, .mitii/repository-catalog.json, .mitii/repository-graph-frontend-todo-form-react.json, .mitii/repository-index.sqlite-shm, .mitii/repository-index.sqlite-wal, .mitii/repository-map-frontend-todo-form-react.json, src/App.jsx"
+        },
+        {
+          "type": "build",
+          "label": "build",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 7406,
+          "details": "npm run build -> exit 0 in 7406ms\n> mitii-bench-base-react-js@1.0.0 build\n> vite build\n\n\u001b[36mvite v5.4.21 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 31 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.40 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.26 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[2massets/\u001b[22m\u001b[35mindex-kzblPoIe.css  \u001b[39m\u001b[1m\u001b[2m  0.54 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  0.33 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[2massets/\u001b[22m\u001b[36mindex-k9tPpdu6.js   \u001b[39m\u001b[1m\u001b[2m143.31 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip: 46.12 kB\u001b[22m\n\u001b[32m✓ built in 7.07s\u001b[39m"
+        },
+        {
+          "type": "file_exists",
+          "label": "file_exists",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": ""
+        },
+        {
+          "type": "ui",
+          "label": "ui",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 1282,
+          "details": "npm test -- __bench__/declarative-ui.test.jsx -> exit 0 in 1282ms\n> mitii-bench-base-react-js@1.0.0 test\n> vitest run __bench__/declarative-ui.test.jsx\n\n\n\u001b[1m\u001b[7m\u001b[36m RUN \u001b[39m\u001b[27m\u001b[22m \u001b[36mv2.1.9 \u001b[39m\u001b[90m/home/runner/work/mitii-bench/mitii-bench/.workspaces/run-2026-12-18T07-15-24-642Z/frontend-todo-form-react\u001b[39m\n\n \u001b[32m✓\u001b[39m __bench__/declarative-ui.test.jsx \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m)\u001b[22m\u001b[90m 99\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:16:17\n\u001b[2m   Duration \u001b[22m 900ms\u001b[2m (transform 73ms, setup 101ms, collect 82ms, tests 99ms, environment 356ms, prepare 62ms)\u001b[22m"
+        },
+        {
+          "type": "ui",
+          "label": "ui",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 1338,
+          "details": "npm test -- __bench__/declarative-ui.test.jsx -> exit 0 in 1338ms\n> mitii-bench-base-react-js@1.0.0 test\n> vitest run __bench__/declarative-ui.test.jsx\n\n\n\u001b[1m\u001b[7m\u001b[36m RUN \u001b[39m\u001b[27m\u001b[22m \u001b[36mv2.1.9 \u001b[39m\u001b[90m/home/runner/work/mitii-bench/mitii-bench/.workspaces/run-2026-12-18T07-15-24-642Z/frontend-todo-form-react\u001b[39m\n\n \u001b[32m✓\u001b[39m __bench__/declarative-ui.test.jsx \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m)\u001b[22m\u001b[90m 152\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m   Start at \u001b[22m 07:16:18\n\u001b[2m   Duration \u001b[22m 960ms\u001b[2m (transform 73ms, setup 100ms, collect 78ms, tests 152ms, environment 366ms, prepare 67ms)\u001b[22m"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "fullstack-todo-board",
+      "title": "Todo board with API and database",
+      "category": "fullstack",
+      "family": "fullstack",
+      "starter": "node",
+      "difficulty": "medium",
+      "tags": [
+        "fullstack",
+        "browser",
+        "api",
+        "database",
+        "medium"
+      ],
+      "passed": true,
+      "mode": "agent",
+      "durationMs": 0,
+      "agent": {
+        "exitCode": 0,
+        "durationMs": 0,
+        "timedOut": false,
+        "skipped": false,
+        "model": "openai-compatible:qwen4-35b-a3b",
+        "inputTokens": 111315,
+        "outputTokens": 2510,
+        "totalTokens": 113825,
+        "modelCalls": 9,
+        "toolCalls": 12
+      },
+      "checks": [
+        {
+          "type": "agent_exit",
+          "label": "agent_exit",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": "exit 0"
+        },
+        {
+          "type": "workspace_changed",
+          "label": "workspace_changed",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": ".mitii/checkpoints/restore/run_mxsnn3qn_ymkbmk/rp_mxsnnhnw_h68ib1.json, .mitii/checkpoints/restore/run_mxsnn3qn_ymkbmk/rp_mxsnnqdc_msq2z0.json, .mitii/index-runtime.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_transactions/0-c5438c6a-bc52-43bb-b73e-b55cebb79bf9.txn, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/18446744073709551614.manifest, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/_versions/latest_version_hint.json, .mitii/lancedb/v8_vectors_bundled_all_minilm_l6_v2_384_nor_4444eaed.lance/data/00010111010111010111001124afde47b0bccd0d60377d4e91.lance, .mitii/last-repository-state.json, .mitii/logs/12-18-2026-07-16-thread_18eff5e2_b0cd3b.jsonl, .mitii/memory/audit.jsonl, .mitii/memory/facts.json, .mitii/memory/observations.json, .mitii/memory/operating-map.json, .mitii/modes.json, .mitii/repository-catalog.json, .mitii/repository-graph-fullstack-todo-board.json, .mitii/repository-index.sqlite-shm, .mitii/repository-index.sqlite-wal, .mitii/repository-map-fullstack-todo-board.json, src/index.js, src/public/index.html"
+        },
+        {
+          "type": "build",
+          "label": "build",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 127,
+          "details": "npm run build -> exit 0 in 127ms\n> mitii-bench-base-node@1.0.0 build\n> node -e \"console.log('build ok')\"\n\nbuild ok"
+        },
+        {
+          "type": "start",
+          "label": "start",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 198,
+          "details": "ready http://127.0.0.1:44005 (port 44005)"
+        },
+        {
+          "type": "browser",
+          "label": "browser",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 1141,
+          "details": "browser steps passed: http://127.0.0.1:44005/"
+        },
+        {
+          "type": "http",
+          "label": "http",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 5,
+          "details": "GET /todos -> 200"
+        },
+        {
+          "type": "sqlite_query",
+          "label": "sqlite_query",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 0,
+          "details": "row 0.title = Pack bag"
+        },
+        {
+          "type": "stop",
+          "label": "stop",
+          "passed": true,
+          "status": "pass",
+          "durationMs": 19,
+          "details": "stopped"
+        }
+      ],
+      "error": null
+    }
+  ]
+}

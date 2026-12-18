@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-18T07:19:15.612Z",
+  "runs": [
+    {
+      "runId": "2026-12-18T07-06-42Z-gh-1",
+      "timestamp": "2026-12-18T07:19:15.612Z",
+      "mode": "agent",
+      "mitiiVersion": "2.12.16",
+      "model": "qwen4-35b-a3b",
+      "provider": "openai-compatible",
+      "benchVersion": "0.0.6",
+      "benchSha": "2a28e0c4f08c",
+      "benchRef": "main",
+      "tag": null,
+      "note": null,
+      "workflowUrl": "https://github.com/Mitii-dev/mitii-bench/actions/runs/50245326133",
+      "passed": 6,
+      "failed": 0,
+      "total": 6,
+      "passRate": 100,
+      "durationMs": 691000,
+      "totalTokens": 316183
+    }
+  ]
+}

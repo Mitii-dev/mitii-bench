@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 4,
+  "version": "0.0.6",
+  "generatedAt": "2026-12-18T07:19:15.612Z",
+  "count": 6,
+  "tasks": [
+    {
+      "id": "backend-notes-api-node",
+      "runId": "backend-notes-api-node",
+      "title": "Notes API",
+      "ecosystem": "js",
+      "starter": "node",
+      "base": "node",
+      "family": "api",
+      "packages": [],
+      "difficulty": "medium",
+      "category": "backend",
+      "language": "javascript",
+      "tags": [
+        "node",
+        "api",
+        "medium"
+      ],
+      "path": "cases/js/tasks/backend/node/http/notes-api",
+      "framework": "node",
+      "topic": "http",
+      "slug": "notes-api",
+      "summary": "Medium Node API case. Checks create, read, update, delete, and validation."
+    },
+    {
+      "id": "backend-todo-store-node",
+      "runId": "backend-todo-store-node",
+      "title": "Todo store with SQLite",
+      "ecosystem": "js",
+      "starter": "node",
+      "base": "node",
+      "family": "api",
+      "packages": [],
+      "difficulty": "medium",
+      "category": "backend",
+      "language": "javascript",
+      "tags": [
+        "node",
+        "api",
+        "database",
+        "medium"
+      ],
+      "path": "cases/js/tasks/backend/node/data/todo-store",
+      "framework": "node",
+      "topic": "data",
+      "slug": "todo-store",
+      "summary": "Medium Node case. Checks API behavior and the stored SQLite rows."
+    },
+    {
+      "id": "frontend-notes-board-react",
+      "runId": "frontend-notes-board-react",
+      "title": "Notes board in the browser",
+      "ecosystem": "js",
+      "starter": "react-js",
+      "base": "react-js",
+      "family": "frontend",
+      "packages": [],
+      "difficulty": "medium",
+      "category": "frontend",
+      "language": "javascript",
+      "tags": [
+        "react",
+        "browser",
+        "medium"
+      ],
+      "path": "cases/js/tasks/frontend/react/widgets/notes-board",
+      "framework": "react",
+      "topic": "widgets",
+      "slug": "notes-board",
+      "summary": "Medium React case checked in a real browser."
+    },
+    {
+      "id": "frontend-task-filter-react",
+      "runId": "frontend-task-filter-react",
+      "title": "Filter tasks by status",
+      "ecosystem": "js",
+      "starter": "react-js",
+      "base": "react-js",
+      "family": "frontend",
+      "packages": [],
+      "difficulty": "medium",
+      "category": "frontend",
+      "language": "javascript",
+      "tags": [
+        "react",
+        "state",
+        "medium"
+      ],
+      "path": "cases/js/tasks/frontend/react/state/task-filter",
+      "framework": "react",
+      "topic": "state",
+      "slug": "task-filter",
+      "summary": "Medium React state case. Checks filter buttons and the visible list."
+    },
+    {
+      "id": "frontend-todo-form-react",
+      "runId": "frontend-todo-form-react",
+      "title": "Todo form with validation",
+      "ecosystem": "js",
+      "starter": "react-js",
+      "base": "react-js",
+      "family": "frontend",
+      "packages": [],
+      "difficulty": "medium",
+      "category": "frontend",
+      "language": "javascript",
+      "tags": [
+        "react",
+        "forms",
+        "medium"
+      ],
+      "path": "cases/js/tasks/frontend/react/forms/todo-form",
+      "framework": "react",
+      "topic": "forms",
+      "slug": "todo-form",
+      "summary": "Medium React form case. Checks use labels, buttons, and list behavior."
+    },
+    {
+      "id": "fullstack-todo-board",
+      "runId": "fullstack-todo-board",
+      "title": "Todo board with API and database",
+      "ecosystem": "js",
+      "starter": "node",
+      "base": "node",
+      "family": "fullstack",
+      "packages": [],
+      "difficulty": "medium",
+      "category": "fullstack",
+      "language": "javascript",
+      "tags": [
+        "fullstack",
+        "browser",
+        "api",
+        "database",
+        "medium"
+      ],
+      "path": "cases/js/tasks/fullstack/todo-board",
+      "framework": null,
+      "topic": null,
+      "slug": "todo-board",
+      "summary": "Medium full-stack case. Checks the browser flow, the API, and the stored rows."
+    }
+  ]
+}
