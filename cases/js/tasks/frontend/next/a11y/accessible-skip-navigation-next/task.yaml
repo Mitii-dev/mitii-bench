@@ -1,0 +1,41 @@
+id: "frontend-accessible-skip-navigation-next"
+title: "Accessible Skip Navigation"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "skip-navigation"
+  - "a11y"
+  - "accessibility"
+  - "keyboard"
+  - "focus"
+  - "nextjs"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+  - ui:
+      engine: playwright
+      entry: app/page.jsx
+      steps:
+        - tab: true
+        - expect:
+            role: link
+            name: "Skip to main content"
+            focused: true
+        - visible:
+            role: link
+            name: "Skip to main content"
+        - click:
+            role: link
+            name: "Skip to main content"
+        - expect:
+            role: main
+            focused: true
