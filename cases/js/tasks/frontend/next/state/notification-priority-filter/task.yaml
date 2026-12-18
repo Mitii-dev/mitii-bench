@@ -1,0 +1,61 @@
+id: frontend-notification-priority-filter-next
+title: Notification Priority Filter
+ecosystem: js
+starter: next-js
+family: frontend
+difficulty: medium
+category: widgets
+language: javascript
+tags:
+  - next
+  - notifications
+  - priority-filter
+  - state-management
+timeoutSec: 120
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - expect: { testId: notification-list }
+        - expect: { testId: count-high, hasText: "2" }
+        - expect: { testId: count-medium, hasText: "2" }
+        - expect: { testId: count-low, hasText: "2" }
+
+        - click: { testId: set-high-notification-3 }
+        - expect: { testId: notification-3, hasText: "High" }
+        - expect: { testId: count-high, hasText: "3" }
+        - expect: { testId: count-medium, hasText: "1" }
+        - expect: { testId: count-low, hasText: "2" }
+
+        - click: { testId: filter-medium }
+        - expect: { testId: notification-4 }
+        - expectNot: { testId: notification-3 }
+        - expectNot: { testId: notification-1 }
+
+        - click: { testId: filter-high }
+        - expect: { testId: notification-1 }
+        - expect: { testId: notification-2 }
+        - expect: { testId: notification-3 }
+        - expectNot: { testId: notification-4 }
+
+        - click: { testId: filter-low }
+        - expect: { testId: notification-5 }
+        - expect: { testId: notification-6 }
+        - expectNot: { testId: notification-3 }
+
+        - click: { testId: set-high-notification-5 }
+        - expectNot: { testId: notification-5 }
+        - expect: { testId: count-high, hasText: "4" }
+        - expect: { testId: count-low, hasText: "1" }
+
+        - click: { testId: filter-all }
+        - expect: { testId: notification-1 }
+        - expect: { testId: notification-2 }
+        - expect: { testId: notification-3 }
+        - expect: { testId: notification-4 }
+        - expect: { testId: notification-5, hasText: "High" }
+        - expect: { testId: notification-6 }
