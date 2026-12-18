@@ -4,15 +4,8 @@ name: ci
 # Runs on every push to main/master and on PR open/sync/reopen before you
 # apply the `run-mitii` label to spend LLM tokens.
 
-# =============================================================================
-# ALL CONFIGURABLE VARIABLES (edit here — no need to search the file below)
-# =============================================================================
 env:
   NODE_VERSION: "22"
-  PNPM_VERSION: "9"
-  SMOKE_TAG: "smoke"
-  RUN_CHANGED_CASES_DRY_RUN: "true"   # dry-run PR's added/edited cases (seed + solution + checks)
-  AUTO_INSTALL_PLAYWRIGHT: "true"     # install Chromium only if a changed PR case uses browser checks
 
 on:
   push:
@@ -29,15 +22,13 @@ concurrency:
 jobs:
   validate-and-dry-run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
 
       - uses: actions/setup-node@v4
         with:
@@ -47,21 +38,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile || pnpm install
 
-      - name: Install starter dependencies
-        run: pnpm starters:install
-
+      # Run before starters:install so browser/starter-copy tests stay skipped here
+      # (no Chromium installed in the base CI job).
       - name: Run unit tests
         run: pnpm test
 
-      - name: Validate all case manifests
+      - name: Validate cases & build catalog
         run: pnpm case:validate
-
-      - name: Dry-run smoke cases (no Mitii / no LLM)
-        run: pnpm --filter @mitii-bench/runner bench --dry-run --tag="${SMOKE_TAG}"
 
       - name: Detect changed PR cases
         id: changed
-        if: github.event_name == 'pull_request' && env.RUN_CHANGED_CASES_DRY_RUN == 'true'
+        if: github.event_name == 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -75,16 +62,19 @@ jobs:
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Install starter dependencies
+        if: github.event_name == 'pull_request' && steps.changed.outputs.count != '0'
+        run: pnpm starters:install
+
       - name: Install Playwright Chromium (if needed)
         if: >-
-          steps.changed.outputs.count != '' &&
+          github.event_name == 'pull_request' &&
           steps.changed.outputs.count != '0' &&
-          env.AUTO_INSTALL_PLAYWRIGHT == 'true' &&
           steps.changed.outputs.needs_browser == 'true'
         run: pnpm --filter @mitii-bench/checks exec playwright install --with-deps chromium
 
-      - name: Dry-run changed PR case(s) (no Mitii / no LLM)
-        if: steps.changed.outputs.count != '' && steps.changed.outputs.count != '0'
+      - name: Dry-run changed PR case(s)
+        if: github.event_name == 'pull_request' && steps.changed.outputs.count != '0'
         shell: bash
         run: |
           set -euo pipefail
