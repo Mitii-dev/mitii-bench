@@ -1,0 +1,23 @@
+id: "frontend-accessible-heading-hierarchy-react"
+title: "Accessible Heading Hierarchy"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "a11y"
+  - "headings"
+  - "semantic-html"
+  - "react-tasks"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
