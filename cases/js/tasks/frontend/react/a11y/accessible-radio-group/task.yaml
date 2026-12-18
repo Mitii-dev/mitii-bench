@@ -1,0 +1,88 @@
+id: "frontend-accessible-radio-group-react"
+title: "Accessible Radio Group"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "a11y"
+  - "accessibility"
+  - "radio-group"
+  - "aria"
+  - "keyboard"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+
+  - ui:
+      engine: playwright
+      entry: "src/App.jsx"
+      steps:
+        - expect:
+            role: radiogroup
+            name: "Delivery speed"
+
+        - expect:
+            role: radio
+            name: "Standard"
+            checked: true
+
+        - expect:
+            role: radio
+            name: "Express"
+            checked: false
+
+        - expect:
+            role: radio
+            name: "Overnight"
+            checked: false
+
+        - click:
+            role: radio
+            name: "Express"
+
+        - expect:
+            role: radio
+            name: "Express"
+            checked: true
+
+        - expect:
+            role: radio
+            name: "Standard"
+            checked: false
+
+        - focus:
+            role: radio
+            name: "Express"
+
+        - press: "ArrowDown"
+
+        - expect:
+            role: radio
+            name: "Overnight"
+            checked: true
+            focused: true
+
+        - press: "ArrowDown"
+
+        - expect:
+            role: radio
+            name: "Standard"
+            checked: true
+            focused: true
+
+        - press: "ArrowUp"
+
+        - expect:
+            role: radio
+            name: "Overnight"
+            checked: true
+            focused: true
