@@ -1,0 +1,58 @@
+id: "frontend-server-action-form-errors-next"
+title: "Server Action Form Errors"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "nextjs"
+  - "forms"
+  - "server-actions"
+  - "validation"
+  - "form-errors"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+
+  - contains:
+      file: "app/actions.js"
+      text: '"use server"'
+
+  - start:
+      command: "npm run build && npm run start"
+      ready:
+        path: "/"
+        status: 200
+      timeoutMs: 180000
+
+  - browser:
+      path: "/"
+      timeoutMs: 60000
+      steps:
+        - expect: { label: Name }
+        - expect: { label: Email }
+        - expect: { role: button, name: "/submit/i" }
+
+        - click: { role: button, name: "/submit/i" }
+        - find: { text: "Name is required" }
+        - find: { text: "Email is required" }
+
+        - type: { label: Name, value: "Alex" }
+        - type: { label: Email, value: "not-an-email" }
+        - click: { role: button, name: "/submit/i" }
+        - find: { text: "Enter a valid email address" }
+        - expectNot: { text: "Name is required" }
+
+        - type: { label: Name, value: "Alex" }
+        - type: { label: Email, value: "alex@example.com" }
+        - click: { role: button, name: "/submit/i" }
+        - find: { text: "Form submitted successfully" }
+
+  - stop: true
