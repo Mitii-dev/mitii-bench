@@ -74,7 +74,8 @@ export async function runMitiiAgent({
       invocation,
     });
     const command = bin.endsWith(".js") ? process.execPath : bin;
-    const finalArgs = bin.endsWith(".js") ? args : args.slice(1);
+    // buildMitiiArgs already omits `bin` when it does not end in ".js".
+    const finalArgs = args;
 
     if (stream) {
       process.stderr.write(
