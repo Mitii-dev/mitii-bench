@@ -1,0 +1,399 @@
+name: PR Mitii Eval
+
+# Evaluates ONLY the test case(s) added/modified by a PR using the published
+# @mitii/cli package from npm, running on GitHub's ephemeral merge commit.
+#
+# Required repository Secrets (Settings -> Secrets and variables -> Actions):
+#   - MITII_API_KEY       (or OPENAI_API_KEY) — API key for your provider
+#
+# Optional repository Variables (or Secrets) overriding the defaults below:
+#   - MITII_BASE_URL      — OpenAI-compatible endpoint (e.g. https://api.openai.com/v1)
+#   - MITII_MODEL         — model id (e.g. gpt-4.1-mini)
+#   - MITII_VERSION       — default @mitii/cli version to install (default: latest)
+
+# =============================================================================
+# ALL CONFIGURABLE VARIABLES (edit here — no need to search the file below)
+# =============================================================================
+env:
+  # --- Mitii CLI / npm -------------------------------------------------------
+  MITII_PACKAGE: "@mitii/cli"
+  DEFAULT_MITII_VERSION: ${{ vars.MITII_VERSION || 'latest' }}
+
+  # --- Provider configuration ------------------------------------------------
+  MITII_PROVIDER: "openai-compatible"
+  DEFAULT_MITII_BASE_URL: ${{ vars.MITII_BASE_URL || 'https://api.openai.com/v1' }}
+  DEFAULT_MITII_MODEL: ${{ vars.MITII_MODEL || 'gpt-4.1-mini' }}
+
+  # --- PR labels & comment ---------------------------------------------------
+  # NOTE: GitHub Actions does not allow `env.*` inside `jobs.eval.if`.
+  # If you change TRIGGER_LABEL here, also update `jobs.eval.if` below.
+  TRIGGER_LABEL: "run-mitii"
+  PASS_LABEL: "mitii:passed"
+  FAIL_LABEL: "mitii:failed"
+  READY_LABEL: "ready-to-merge"
+  REMOVE_TRIGGER_LABEL: "true"
+  MARK_DRAFT_READY: "false"          # set "true" to also convert Draft PRs via `gh pr ready`
+  COMMENT_MARKER: "<!-- mitii-bench-pr-eval -->"
+
+  # --- Execution & tooling ---------------------------------------------------
+  RUN_DRY_RUN_FIRST: "true"          # verify seed + solution + checks before calling the LLM
+  AUTO_INSTALL_PLAYWRIGHT: "true"    # installs Chromium only when a changed case uses browser checks
+  FAIL_IF_NO_CASES: "true"           # fail if the PR touched no files under cases/
+  NODE_VERSION: "22"
+  PNPM_VERSION: "9"
+  REPORT_RETENTION_DAYS: "14"
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to evaluate"
+        required: true
+        type: string
+      mitii_version:
+        description: "npm version/tag of @mitii/cli (blank = DEFAULT_MITII_VERSION)"
+        required: false
+        default: ""
+        type: string
+      dry_run_only:
+        description: "Run dry-run validation only (skip live Mitii LLM run)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pr-mitii-eval-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    name: mitii-pr-eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Must match TRIGGER_LABEL in the top-level env block above.
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-mitii'
+
+    # Secrets are bound here (GitHub Actions disallows `secrets.*` in top-level `env:`).
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MITII_API_KEY: ${{ secrets.MITII_API_KEY || secrets.OPENAI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY || secrets.MITII_API_KEY }}
+      SECRET_MITII_BASE_URL: ${{ secrets.MITII_BASE_URL }}
+      SECRET_MITII_MODEL: ${{ secrets.MITII_MODEL }}
+
+    steps:
+      - name: Resolve PR metadata
+        id: pr
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            PR_NUMBER="${{ github.event.pull_request.number }}"
+            BASE_REF="${{ github.event.pull_request.base.ref }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+            IS_DRAFT="${{ github.event.pull_request.draft }}"
+            REQ_VERSION="${DEFAULT_MITII_VERSION}"
+            DRY_RUN_ONLY="false"
+          else
+            PR_NUMBER="${{ inputs.pr_number }}"
+            INFO="$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json baseRefName,headRefOid,isDraft,mergeStateStatus)"
+            BASE_REF="$(echo "$INFO" | jq -r '.baseRefName')"
+            HEAD_SHA="$(echo "$INFO" | jq -r '.headRefOid')"
+            IS_DRAFT="$(echo "$INFO" | jq -r '.isDraft')"
+            MERGE_STATE="$(echo "$INFO" | jq -r '.mergeStateStatus')"
+            if [ "$MERGE_STATE" = "DIRTY" ]; then
+              echo "::error::PR #${PR_NUMBER} has merge conflicts and cannot be merged onto ${BASE_REF}."
+              exit 1
+            fi
+            REQ_VERSION="${{ inputs.mitii_version }}"
+            REQ_VERSION="${REQ_VERSION:-$DEFAULT_MITII_VERSION}"
+            DRY_RUN_ONLY="${{ inputs.dry_run_only }}"
+          fi
+          {
+            echo "number=${PR_NUMBER}"
+            echo "base_ref=${BASE_REF}"
+            echo "head_sha=${HEAD_SHA}"
+            echo "is_draft=${IS_DRAFT}"
+            echo "mitii_version=${REQ_VERSION}"
+            echo "dry_run_only=${DRY_RUN_ONLY}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "MITII_BASE_URL=${SECRET_MITII_BASE_URL:-$DEFAULT_MITII_BASE_URL}"
+            echo "MITII_MODEL=${SECRET_MITII_MODEL:-$DEFAULT_MITII_MODEL}"
+          } >> "$GITHUB_ENV"
+          echo "PR #${PR_NUMBER} (base=${BASE_REF}, head=${HEAD_SHA:0:12}, mitii=${REQ_VERSION}, dry_run_only=${DRY_RUN_ONLY})"
+
+      - name: Checkout ephemeral PR merge commit
+        uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ steps.pr.outputs.number }}/merge
+          fetch-depth: 0
+
+      - name: Fetch base branch for diff
+        run: git fetch origin "${{ steps.pr.outputs.base_ref }}" --depth=50 || true
+
+      - name: Detect changed test cases
+        id: changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE_REF="${{ steps.pr.outputs.base_ref }}"
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ -n "${{ github.event.pull_request.base.sha }}" ]; then
+            DIFF_BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            DIFF_BASE="origin/${BASE_REF}"
+          fi
+          JSON="$(git diff --name-only "${DIFF_BASE}...HEAD" | node scripts/pr-eval-cases.mjs)"
+          echo "Detected: ${JSON}"
+          COUNT="$(echo "$JSON" | jq '.cases | length')"
+          IDS="$(echo "$JSON" | jq -r '[.cases[].id] | join("\n")')"
+          IDS_CSV="$(echo "$JSON" | jq -r '[.cases[].id] | join(", ")')"
+          NEEDS_BROWSER="$(echo "$JSON" | jq -r '.needsBrowser')"
+          {
+            echo "count=${COUNT}"
+            echo "ids_csv=${IDS_CSV}"
+            echo "needs_browser=${NEEDS_BROWSER}"
+            echo "ids<<EOF"
+            echo "${IDS}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+          if [ "$COUNT" -eq 0 ] && [ "$FAIL_IF_NO_CASES" = "true" ]; then
+            echo "::error::No test cases found under cases/ in PR #${{ steps.pr.outputs.number }}."
+            exit 1
+          fi
+
+      - name: Setup pnpm
+        if: steps.changed.outputs.count != '0'
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        if: steps.changed.outputs.count != '0'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install native build tools (for better-sqlite3)
+        if: steps.changed.outputs.count != '0' && steps.pr.outputs.dry_run_only != 'true'
+        run: sudo apt-get update && sudo apt-get install -y build-essential python3
+
+      - name: Install mitii-bench dependencies and starters
+        if: steps.changed.outputs.count != '0'
+        run: |
+          pnpm install --frozen-lockfile || pnpm install
+          pnpm starters:install
+          pnpm case:validate
+
+      - name: Install Playwright Chromium (if needed)
+        if: >-
+          steps.changed.outputs.count != '0' &&
+          env.AUTO_INSTALL_PLAYWRIGHT == 'true' &&
+          steps.changed.outputs.needs_browser == 'true'
+        run: pnpm --filter @mitii-bench/checks exec playwright install --with-deps chromium
+
+      - name: Install @mitii/cli from npm
+        id: mitii
+        if: steps.changed.outputs.count != '0' && steps.pr.outputs.dry_run_only != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          SPEC="${MITII_PACKAGE}@${{ steps.pr.outputs.mitii_version }}"
+          echo "Installing ${SPEC}..."
+          npm install -g "${SPEC}"
+          INSTALLED_VERSION="$(mitii --version | head -n 1 | tr -d '\r')"
+          echo "version=${INSTALLED_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Installed mitii version: ${INSTALLED_VERSION}"
+
+      - name: Configure Mitii CLI (non-interactive)
+        if: steps.changed.outputs.count != '0' && steps.pr.outputs.dry_run_only != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${MITII_API_KEY:-}" ]; then
+            echo "::error::Missing MITII_API_KEY (or OPENAI_API_KEY) secret."
+            exit 1
+          fi
+          mitii setup \
+            --provider "${MITII_PROVIDER}" \
+            --base-url "${MITII_BASE_URL}" \
+            --model "${MITII_MODEL}" \
+            --yes \
+            --global
+          mitii setup --show
+          pnpm preflight
+
+      - name: Evaluate PR test case(s)
+        id: run
+        if: steps.changed.outputs.count != '0'
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p /tmp/mitii-eval
+          RESULTS_FILE="/tmp/mitii-eval/results.md"
+          : > "$RESULTS_FILE"
+
+          OVERALL="passed"
+          PASSED_COUNT=0
+          FAILED_COUNT=0
+
+          while IFS= read -r CASE_ID; do
+            [ -z "$CASE_ID" ] && continue
+            SAFE_ID="${CASE_ID//[^a-zA-Z0-9._-]/_}"
+            echo "::group::Case: ${CASE_ID}"
+            DRY_STATUS="skipped"
+            AGENT_STATUS="skipped"
+            CASE_OUTCOME="PASS"
+            START_TS="$(date +%s)"
+
+            if [ "$RUN_DRY_RUN_FIRST" = "true" ] || [ "${{ steps.pr.outputs.dry_run_only }}" = "true" ]; then
+              if pnpm --filter @mitii-bench/runner bench --dry-run "$CASE_ID" > "/tmp/mitii-eval/${SAFE_ID}.dry.log" 2>&1; then
+                DRY_STATUS="pass"
+              else
+                DRY_STATUS="FAIL"
+                CASE_OUTCOME="FAIL"
+              fi
+              cat "/tmp/mitii-eval/${SAFE_ID}.dry.log"
+            fi
+
+            if [ "${{ steps.pr.outputs.dry_run_only }}" != "true" ] && [ "$CASE_OUTCOME" = "PASS" ]; then
+              if pnpm --filter @mitii-bench/runner bench "$CASE_ID" > "/tmp/mitii-eval/${SAFE_ID}.agent.log" 2>&1; then
+                AGENT_STATUS="pass"
+              else
+                AGENT_STATUS="FAIL"
+                CASE_OUTCOME="FAIL"
+              fi
+              cat "/tmp/mitii-eval/${SAFE_ID}.agent.log"
+            fi
+
+            END_TS="$(date +%s)"
+            ELAPSED="$((END_TS - START_TS))s"
+
+            if [ "$CASE_OUTCOME" = "PASS" ]; then
+              PASSED_COUNT="$((PASSED_COUNT + 1))"
+              ICON="PASS"
+            else
+              FAILED_COUNT="$((FAILED_COUNT + 1))"
+              OVERALL="failed"
+              ICON="FAIL"
+            fi
+
+            echo "| \`${CASE_ID}\` | **${ICON}** | ${DRY_STATUS} | ${AGENT_STATUS} | ${ELAPSED} |" >> "$RESULTS_FILE"
+            echo "::endgroup::"
+          done <<< "${{ steps.changed.outputs.ids }}"
+
+          {
+            echo "status=${OVERALL}"
+            echo "passed=${PASSED_COUNT}"
+            echo "failed=${FAILED_COUNT}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload evaluation reports and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mitii-pr-${{ steps.pr.outputs.number || 'unknown' }}-reports
+          retention-days: ${{ env.REPORT_RETENTION_DAYS }}
+          path: |
+            reports/
+            /tmp/mitii-eval/
+          if-no-files-found: ignore
+
+      - name: Update PR comment and labels
+        if: always() && steps.pr.outputs.number != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          PR_NUMBER="${{ steps.pr.outputs.number }}"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          MITII_VER="${{ steps.mitii.outputs.version }}"
+          if [ "${{ steps.pr.outputs.dry_run_only }}" = "true" ]; then
+            MITII_VER="dry-run only (not invoked)"
+          elif [ -z "$MITII_VER" ]; then
+            MITII_VER="unavailable (failed before install)"
+          fi
+
+          RUN_STATUS="${{ steps.run.outputs.status }}"
+          if [ "${{ steps.changed.outputs.count }}" = "0" ]; then
+            VERDICT="FAIL"
+            HEADLINE="No test cases found under \`cases/\` in this PR."
+          elif [ "$RUN_STATUS" = "passed" ]; then
+            VERDICT="PASS"
+            HEADLINE="All PR test case(s) passed (${{ steps.run.outputs.passed }}/${{ steps.changed.outputs.count }})."
+          else
+            VERDICT="FAIL"
+            HEADLINE="Evaluation failed (passed: ${{ steps.run.outputs.passed || '0' }}, failed: ${{ steps.run.outputs.failed || '?' }})."
+          fi
+
+          BODY_FILE="/tmp/mitii-eval/comment.md"
+          mkdir -p /tmp/mitii-eval
+          {
+            echo "${COMMENT_MARKER}"
+            echo "### Mitii Bench PR Evaluation: ${VERDICT}"
+            echo ""
+            echo "${HEADLINE}"
+            echo ""
+            echo "- **Mitii CLI:** \`${MITII_VER}\`"
+            echo "- **Provider / Model:** \`${MITII_PROVIDER}\` / \`${MITII_MODEL}\`"
+            echo "- **Commit:** \`${{ steps.pr.outputs.head_sha }}\`"
+            echo "- **Workflow run:** ${RUN_URL}"
+            echo ""
+            if [ -s /tmp/mitii-eval/results.md ]; then
+              echo "| Case ID | Result | Dry-run | Mitii | Duration |"
+              echo "|---|---|---|---|---|"
+              cat /tmp/mitii-eval/results.md
+            else
+              echo "_No case results recorded (workflow failed during setup or detection). Check the workflow run logs._"
+            fi
+          } > "$BODY_FILE"
+
+          # Ensure labels exist before applying.
+          ensure_label() {
+            gh label create "$1" --color "$2" --repo "${{ github.repository }}" 2>/dev/null || true
+          }
+          ensure_label "$PASS_LABEL" "0e8a16"
+          ensure_label "$FAIL_LABEL" "d93f0b"
+          ensure_label "$READY_LABEL" "1d76db"
+
+          # Upsert sticky comment on PR.
+          EXISTING_ID="$(gh api --paginate "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" \
+            --jq ".[] | select(.body | contains(\"${COMMENT_MARKER}\")) | .id" | head -n 1 || true)"
+          if [ -n "$EXISTING_ID" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/${EXISTING_ID}" \
+              -F "body=@${BODY_FILE}" > /dev/null
+          else
+            gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body-file "$BODY_FILE"
+          fi
+
+          # Update PR labels (separate calls so removing an absent label never blocks adding).
+          if [ "$VERDICT" = "PASS" ] && [ "${{ steps.pr.outputs.dry_run_only }}" != "true" ]; then
+            gh pr edit "$PR_NUMBER" --repo "${{ github.repository }}" --add-label "$PASS_LABEL" || true
+            gh pr edit "$PR_NUMBER" --repo "${{ github.repository }}" --add-label "$READY_LABEL" || true
+            gh pr edit "$PR_NUMBER" --repo "${{ github.repository }}" --remove-label "$FAIL_LABEL" 2>/dev/null || true
+            if [ "$MARK_DRAFT_READY" = "true" ] && [ "${{ steps.pr.outputs.is_draft }}" = "true" ]; then
+              gh pr ready "$PR_NUMBER" --repo "${{ github.repository }}" 2>/dev/null || true
+            fi
+          elif [ "$VERDICT" = "FAIL" ]; then
+            gh pr edit "$PR_NUMBER" --repo "${{ github.repository }}" --add-label "$FAIL_LABEL" || true
+            gh pr edit "$PR_NUMBER" --repo "${{ github.repository }}" --remove-label "$PASS_LABEL" 2>/dev/null || true
+            gh pr edit "$PR_NUMBER" --repo "${{ github.repository }}" --remove-label "$READY_LABEL" 2>/dev/null || true
+          fi
+
+          if [ "$REMOVE_TRIGGER_LABEL" = "true" ] && [ "${{ github.event_name }}" = "pull_request" ]; then
+            gh pr edit "$PR_NUMBER" --repo "${{ github.repository }}" \
+              --remove-label "$TRIGGER_LABEL" 2>/dev/null || true
+          fi
+
+      - name: Fail job if evaluation failed
+        if: steps.changed.outputs.count != '0' && steps.run.outputs.status != 'passed'
+        run: |
+          echo "::error::One or more Mitii bench test cases failed."
+          exit 1
