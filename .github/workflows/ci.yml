@@ -9,7 +9,6 @@ name: ci
 # =============================================================================
 env:
   NODE_VERSION: "22"
-  PNPM_VERSION: "9"
   SMOKE_TAG: "smoke"
   RUN_CHANGED_CASES_DRY_RUN: "true"   # dry-run PR's added/edited cases (seed + solution + checks)
   AUTO_INSTALL_PLAYWRIGHT: "true"     # install Chromium only if a changed PR case uses browser checks
@@ -36,8 +35,6 @@ jobs:
           fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
 
       - uses: actions/setup-node@v4
         with:
