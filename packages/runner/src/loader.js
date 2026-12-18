@@ -66,6 +66,7 @@ export function loadTaskDir(caseDir, root) {
   if (!existsSync(join(caseDir, readmeFile))) {
     throw new Error(`Missing ${readmeFile} (required case explanation)`);
   }
+  const hasSteps = Array.isArray(task.steps) && task.steps.length > 0;
   let prompt = task.prompt ?? "";
   if (!prompt) {
     const promptPath = join(caseDir, promptFile);
@@ -74,7 +75,7 @@ export function loadTaskDir(caseDir, root) {
       prompt = readFileSync(promptPath, "utf8");
     } else if (existsSync(legacySpec)) {
       prompt = readFileSync(legacySpec, "utf8");
-    } else {
+    } else if (!hasSteps) {
       throw new Error(`Missing ${promptFile} (agent prompt) or inline prompt:`);
     }
   }
@@ -87,12 +88,45 @@ export function loadTaskDir(caseDir, root) {
   }
 
   const checkItems = Array.isArray(task.checks) ? task.checks : [];
-  if (checkItems.length === 0) {
+  if (checkItems.length === 0 && !hasSteps) {
     throw new Error(`No checks for ${task.id} — add checks: in task.yaml`);
   }
-  const checks = compileChecks(checkItems, {
-    agentMode: task.agent?.mode ?? "agent",
-  });
+  const checks =
+    checkItems.length > 0
+      ? compileChecks(checkItems, { agentMode: task.agent?.mode ?? "agent" })
+      : [];
+
+  let steps;
+  if (hasSteps) {
+    const seenStepIds = new Set();
+    steps = task.steps.map((step, index) => {
+      const stepId = step.id ?? `step-${index + 1}`;
+      if (seenStepIds.has(stepId)) {
+        throw new Error(`Duplicate step id "${stepId}" in ${caseDir}`);
+      }
+      seenStepIds.add(stepId);
+      let stepPrompt = step.prompt ?? "";
+      if (!stepPrompt && step.promptFile) {
+        const sp = join(caseDir, step.promptFile);
+        if (!existsSync(sp)) {
+          throw new Error(`Missing step promptFile ${step.promptFile} in ${caseDir}`);
+        }
+        stepPrompt = readFileSync(sp, "utf8");
+      }
+      const stepMode = step.mode ?? task.agent?.mode ?? "agent";
+      return {
+        ...step,
+        id: stepId,
+        prompt: stepPrompt,
+        mode: stepMode,
+        checkItems: step.checks,
+        checks: compileChecks(step.checks, { agentMode: stepMode }),
+      };
+    });
+    if (!prompt) {
+      prompt = steps.map((s) => s.prompt.trim()).filter(Boolean).join("\n\n");
+    }
+  }
 
   const seedDir = resolveSeedDir(caseDir);
   const solutionDir = resolveSolutionDir(caseDir);
@@ -115,10 +149,12 @@ export function loadTaskDir(caseDir, root) {
     checks,
     checkItems,
     gradeItems: checkItems,
+    ...(steps ? { steps } : {}),
     seedDir,
     seedPatch: join(caseDir, "seed.patch"),
     solutionDir,
     solutionPatch: join(caseDir, "solution.patch"),
+    solutionScriptPath: join(caseDir, "solution.sh"),
     testsDir,
   };
 }

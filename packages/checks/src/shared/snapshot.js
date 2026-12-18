@@ -5,6 +5,7 @@ import { join, relative } from "node:path";
 const DEFAULT_IGNORED = new Set([
   "node_modules",
   ".git",
+  ".mitii",
   ".workspaces",
   "dist",
   "build",

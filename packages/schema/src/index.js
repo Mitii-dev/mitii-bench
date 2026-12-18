@@ -1,5 +1,6 @@
 export {
   TaskSchema,
+  TaskStepSchema,
   ManifestSchema,
   CheckItemSchema,
   GradeItemSchema,

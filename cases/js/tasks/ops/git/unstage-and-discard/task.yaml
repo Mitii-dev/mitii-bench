@@ -1,0 +1,71 @@
+id: ops-git-unstage-and-discard-node
+title: "Unstage all staged files, then discard all git changes"
+ecosystem: js
+starter: node
+family: repair
+difficulty: easy
+category: ops
+tags: [git, continuation, multi-step]
+timeoutSec: 180
+setup:
+  git: true
+  script: |
+    set -e
+    git rev-parse HEAD > .git/bench-head
+    printf '\nexport const stagedEdit = true;\n' >> src/staged.js
+    git add src/staged.js
+    printf 'export const newStaged = true;\n' > src/new-staged.js
+    git add src/new-staged.js
+    printf '\nexport const unstagedEdit = true;\n' >> src/unstaged.js
+    printf 'temporary untracked notes\n' > notes-untracked.txt
+steps:
+  - id: unstage
+    title: "Unstage all staged changes"
+    prompt: >-
+      Unstage all currently staged git changes without discarding any
+      working-tree edits or deleting untracked files. Do not create a commit.
+    solutionScript: "git reset HEAD"
+    checks:
+      - workspace_unchanged: true
+      - command:
+          label: no-staged-files
+          run: 'test -z "$(git diff --cached --name-only)"'
+      - command:
+          label: staged-still-modified
+          run: "git diff --name-only | grep -qx 'src/staged.js'"
+      - command:
+          label: unstaged-still-modified
+          run: "git diff --name-only | grep -qx 'src/unstaged.js'"
+      - command:
+          label: new-staged-now-untracked
+          run: "git ls-files --others --exclude-standard | grep -qx 'src/new-staged.js'"
+      - command:
+          label: untracked-preserved
+          run: "test -f notes-untracked.txt"
+      - command:
+          label: head-unchanged
+          run: 'test "$(git rev-parse HEAD)" = "$(cat .git/bench-head)"'
+  - id: discard
+    title: "Remove all git changes"
+    prompt: >-
+      Remove all git changes in this repository, including modified tracked
+      files and untracked files, so the working tree is completely clean at
+      HEAD. Do not create a commit.
+    solutionScript: "git checkout -- . && git clean -fd"
+    checks:
+      - command:
+          label: clean-working-tree
+          run: 'test -z "$(git status --porcelain)"'
+      - notContains:
+          file: src/staged.js
+          text: stagedEdit
+      - notContains:
+          file: src/unstaged.js
+          text: unstagedEdit
+      - notExists:
+          file: src/new-staged.js
+      - notExists:
+          file: notes-untracked.txt
+      - command:
+          label: head-unchanged
+          run: 'test "$(git rev-parse HEAD)" = "$(cat .git/bench-head)"'
