@@ -1,0 +1,36 @@
+id: frontend-not-found-route-react
+title: Not Found Route
+ecosystem: js
+starter: react-js
+family: frontend
+difficulty: easy
+category: frontend
+language: javascript
+tags:
+  - react
+  - routing
+  - not-found
+timeoutSec: 180
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - start:
+      command: "npm run dev -- --host 127.0.0.1 --port {port} --strictPort"
+      ready:
+        path: /
+        status: 200
+      timeoutMs: 30000
+
+  - browser:
+      path: /unknown-page
+      steps:
+        - expect: { testId: not-found-page }
+        - expect: { testId: home-link }
+        - click: { testId: home-link }
+        - find: { testId: home-page }
+        - expectNot: { testId: not-found-page }
+
+  - stop: true
