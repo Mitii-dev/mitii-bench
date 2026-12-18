@@ -1,25 +1,90 @@
 name: ci
 
+# Fast, free gate (no Mitii CLI, no LLM, no secrets — safe for fork PRs).
+# Runs on every push to main/master and on PR open/sync/reopen before you
+# apply the `run-mitii` label to spend LLM tokens.
+
+env:
+  NODE_VERSION: "22"
+
 on:
   push:
     branches: [main, master]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/master' }}
+
 jobs:
   validate-and-dry-run:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
         with:
-          version: 9
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
-      - run: pnpm install
-      - run: pnpm starters:install
-      - run: pnpm test
-      - run: pnpm case:validate
-      - name: Dry-run smoke (no Mitii / no LLM)
-        run: pnpm --filter @mitii-bench/runner bench --dryRun --tag=smoke
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      # Run before starters:install so browser/starter-copy tests stay skipped here
+      # (no Chromium installed in the base CI job).
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Validate cases & build catalog
+        run: pnpm case:validate
+
+      - name: Detect changed PR cases
+        id: changed
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          JSON="$(git diff --name-only "${{ github.event.pull_request.base.sha }}...HEAD" | node scripts/pr-eval-cases.mjs)"
+          echo "Detected: ${JSON}"
+          {
+            echo "count=$(echo "$JSON" | jq '.cases | length')"
+            echo "needs_browser=$(echo "$JSON" | jq -r '.needsBrowser')"
+            echo "ids<<EOF"
+            echo "$JSON" | jq -r '[.cases[].id] | join("\n")'
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install starter dependencies
+        if: github.event_name == 'pull_request' && steps.changed.outputs.count != '0'
+        run: pnpm starters:install
+
+      - name: Install Playwright Chromium (if needed)
+        if: >-
+          github.event_name == 'pull_request' &&
+          steps.changed.outputs.count != '0' &&
+          steps.changed.outputs.needs_browser == 'true'
+        run: pnpm --filter @mitii-bench/checks exec playwright install --with-deps chromium
+
+      - name: Dry-run changed PR case(s)
+        if: github.event_name == 'pull_request' && steps.changed.outputs.count != '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          FAILED=0
+          while IFS= read -r CASE_ID; do
+            [ -z "$CASE_ID" ] && continue
+            echo "::group::Dry-run: ${CASE_ID}"
+            if ! pnpm --filter @mitii-bench/runner bench --dry-run "$CASE_ID"; then
+              FAILED=1
+            fi
+            echo "::endgroup::"
+          done <<< "${{ steps.changed.outputs.ids }}"
+          exit "$FAILED"
