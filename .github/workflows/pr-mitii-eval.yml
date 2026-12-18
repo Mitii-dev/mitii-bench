@@ -120,6 +120,13 @@ jobs:
     timeout-minutes: 60
     # Must match TRIGGER_LABEL in the top-level env block above.
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-mitii'
+    outputs:
+      pr_number: ${{ steps.pr.outputs.number }}
+      base_ref: ${{ steps.pr.outputs.base_ref }}
+      status: ${{ steps.run.outputs.status }}
+      mitii_version: ${{ steps.mitii.outputs.version }}
+      case_ids: ${{ steps.changed.outputs.ids_csv }}
+      failed_ids: ${{ steps.run.outputs.failed_ids_csv }}
 
     # Secrets are bound here (GitHub Actions disallows `secrets.*` in top-level `env:`).
     env:
@@ -307,6 +314,7 @@ jobs:
           OVERALL="passed"
           PASSED_COUNT=0
           FAILED_COUNT=0
+          FAILED_IDS=()
 
           while IFS= read -r CASE_ID; do
             [ -z "$CASE_ID" ] && continue
@@ -345,6 +353,7 @@ jobs:
               ICON="PASS"
             else
               FAILED_COUNT="$((FAILED_COUNT + 1))"
+              FAILED_IDS+=("${CASE_ID}")
               OVERALL="failed"
               ICON="FAIL"
             fi
@@ -353,10 +362,15 @@ jobs:
             echo "::endgroup::"
           done <<< "${{ steps.changed.outputs.ids }}"
 
+          mkdir -p reports/logs
+          cp -f /tmp/mitii-eval/*.log reports/logs/ 2>/dev/null || true
+
+          FAILED_IDS_CSV="$(IFS=,; echo "${FAILED_IDS[*]}")"
           {
             echo "status=${OVERALL}"
             echo "passed=${PASSED_COUNT}"
             echo "failed=${FAILED_COUNT}"
+            echo "failed_ids_csv=${FAILED_IDS_CSV}"
           } >> "$GITHUB_OUTPUT"
 
       - name: Upload evaluation reports and logs
@@ -365,9 +379,7 @@ jobs:
         with:
           name: mitii-pr-${{ steps.pr.outputs.number || 'unknown' }}-reports
           retention-days: ${{ env.REPORT_RETENTION_DAYS }}
-          path: |
-            reports/
-            /tmp/mitii-eval/
+          path: reports/
           if-no-files-found: ignore
 
       - name: Update PR comment and labels
@@ -460,3 +472,95 @@ jobs:
         run: |
           echo "::error::One or more Mitii bench test cases failed."
           exit 1
+
+  triage:
+    name: mitii-pr-triage
+    needs: eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >-
+      always() &&
+      needs.eval.outputs.status == 'failed' &&
+      needs.eval.outputs.failed_ids != '' &&
+      needs.eval.outputs.pr_number != ''
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ENABLE_LLM_TRIAGE: ${{ vars.ENABLE_LLM_TRIAGE || 'true' }}
+      JUDGE_API_KEY: ${{ secrets.JUDGE_API_KEY || secrets.MITII_API_KEY || secrets.OPENAI_API_KEY }}
+      JUDGE_BASE_URL: ${{ secrets.JUDGE_BASE_URL || vars.JUDGE_BASE_URL || secrets.MITII_BASE_URL || vars.MITII_BASE_URL || 'https://api.openai.com/v1' }}
+      JUDGE_MODEL: ${{ secrets.JUDGE_MODEL || vars.JUDGE_MODEL || secrets.MITII_MODEL || vars.MITII_MODEL || 'gpt-4.1-mini' }}
+      EVAL_MODEL: ${{ secrets.MITII_MODEL || vars.MITII_MODEL || 'gpt-4.1-mini' }}
+    steps:
+      - name: Checkout base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.eval.outputs.base_ref }}
+          fetch-depth: 1
+
+      - name: Fetch PR head case files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin "pull/${{ needs.eval.outputs.pr_number }}/head:pr-head" --depth=1
+          git checkout pr-head -- cases/ 2>/dev/null || true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Download evaluation reports artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: mitii-pr-${{ needs.eval.outputs.pr_number }}-reports
+          path: /tmp/triage-reports
+
+      - name: Run 2-stage failure triage
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/triage-out
+          printf '%s\n' "${{ needs.eval.outputs.case_ids }}" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$' > /tmp/triage-out/cases.txt
+          printf '%s\n' "${{ needs.eval.outputs.failed_ids }}" | tr ',' '\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$' > /tmp/triage-out/failed.txt
+
+          node scripts/triage-failure.mjs \
+            --root "${{ github.workspace }}" \
+            --reports /tmp/triage-reports \
+            --recipe recipes/triage-failure.md \
+            --cases-file /tmp/triage-out/cases.txt \
+            --failed-file /tmp/triage-out/failed.txt \
+            --enable-llm "${ENABLE_LLM_TRIAGE}" \
+            --pr-number "${{ needs.eval.outputs.pr_number }}" \
+            --mitii-version "${{ needs.eval.outputs.mitii_version }}" \
+            --eval-model "${EVAL_MODEL}" \
+            --out-json /tmp/triage-out/triage.json \
+            --out-md /tmp/triage-out/triage.md \
+            >> "$GITHUB_STEP_SUMMARY"
+
+          cat /tmp/triage-out/triage.md
+
+      - name: Upload triage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mitii-pr-${{ needs.eval.outputs.pr_number }}-triage
+          retention-days: ${{ env.REPORT_RETENTION_DAYS }}
+          path: /tmp/triage-out/
+          if-no-files-found: ignore
+
+      - name: Post or update triage comment on PR
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ -s /tmp/triage-out/triage.md ] || exit 0
+          PR_NUMBER="${{ needs.eval.outputs.pr_number }}"
+          MARKER="<!-- mitii-bench-pr-triage -->"
+          EXISTING_ID="$(gh api --paginate "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" \
+            --jq ".[] | select(.body | contains(\"${MARKER}\")) | .id" | head -n 1 || true)"
+          if [ -n "$EXISTING_ID" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/${EXISTING_ID}" \
+              -F "body=@/tmp/triage-out/triage.md" > /dev/null
+          else
+            gh pr comment "$PR_NUMBER" --repo "${{ github.repository }}" --body-file /tmp/triage-out/triage.md
+          fi
