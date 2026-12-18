@@ -1,0 +1,76 @@
+id: "frontend-accessible-carousel-react"
+title: "Accessible Carousel"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "medium"
+category: "frontend"
+language: "javascript"
+tags:
+  - "a11y"
+  - "accessibility"
+  - "carousel"
+  - "aria"
+  - "keyboard"
+  - "live-region"
+  - "react"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - expect:
+            role: region
+            name: "Featured products"
+
+        - expect:
+            role: group
+            name: "Slide 1 of 3"
+
+        - expect:
+            role: button
+            name: "Previous slide"
+
+        - expect:
+            role: button
+            name: "Next slide"
+
+        - expect:
+            role: status
+            hasText: "Slide 1 of 3"
+
+        - focus:
+            role: button
+            name: "Next slide"
+
+        - press: "Enter"
+
+        - expect:
+            role: group
+            name: "Slide 2 of 3"
+
+        - expect:
+            role: status
+            hasText: "Slide 2 of 3"
+
+        - click:
+            role: button
+            name: "Previous slide"
+
+        - expect:
+            role: group
+            name: "Slide 1 of 3"
+
+        - expect:
+            role: status
+            hasText: "Slide 1 of 3"
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
