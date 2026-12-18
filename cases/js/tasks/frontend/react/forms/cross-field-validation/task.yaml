@@ -1,0 +1,40 @@
+id: "frontend-cross-field-validation-react"
+title: "Cross-field Validation"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "forms"
+  - "validation"
+  - "cross-field-validation"
+  - "react-tasks"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - type: { label: "Password", value: "password123" }
+        - type: { label: "Confirm password", value: "different123" }
+        - click: { role: button, name: "Create account" }
+        - find: { role: alert }
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - type: { label: "Password", value: "password123" }
+        - type: { label: "Confirm password", value: "password123" }
+        - click: { role: button, name: "Create account" }
+        - find: { role: status }
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - type: { label: "Password", value: "password123" }
+        - type: { label: "Confirm password", value: "password123" }
+        - type: { label: "Password", value: "newpassword123" }
+        - click: { role: button, name: "Create account" }
+        - find: { role: alert }
