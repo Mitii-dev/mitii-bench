@@ -1,0 +1,58 @@
+id: "frontend-form-validation-after-navigation-next"
+title: "Form Validation After Navigation"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "nextjs"
+  - "forms"
+  - "validation"
+  - "form-persistence"
+  - "session-storage"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+
+  - start:
+      command: "npm run start"
+      ready:
+        path: "/"
+        status: 200
+      timeoutMs: 60000
+
+  - browser:
+      path: "/"
+      timeoutMs: 60000
+      steps:
+        - expect: { label: Name }
+        - expect: { label: Email }
+
+        - click: { role: button, name: Submit }
+        - find: { text: "/name.*required/i" }
+        - find: { text: "/email.*required/i" }
+
+        - type: { label: Name, value: "Alex" }
+        - type: { label: Email, value: "invalid-email" }
+        - click: { role: button, name: Submit }
+        - find: { text: "/valid email/i" }
+
+        - click: { role: link, name: About }
+        - find: { role: heading, name: About }
+        - click: { role: link, name: "Back to form" }
+
+        - expect: { label: Name, value: "Alex" }
+        - expect: { label: Email, value: "invalid-email" }
+        - find: { text: "/valid email/i" }
+
+        - type: { label: Email, value: "alex@example.com" }
+        - expectNot: { text: "/valid email/i" }
+
+  - stop: true
