@@ -1,10 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   buildMitiiArgs,
   detectMitiiApiKeyEnv,
   resolveMitiiBin,
+  runMitiiAgent,
 } from "../src/index.js";
 
 test("resolveMitiiBin is callable without env", () => {
@@ -51,6 +55,34 @@ test("buildMitiiArgs can fall back to agent --autonomy apply", () => {
   assert.equal(args[1], "agent");
   assert.ok(args.includes("--autonomy"));
   assert.ok(args.includes("apply"));
+});
+
+test("runMitiiAgent preserves subcommand verb for non-.js binaries", async () => {
+  if (process.platform === "win32") return;
+  const dir = mkdtempSync(join(tmpdir(), "mitii-stub-"));
+  const outFile = join(dir, "argv.json");
+  const stub = join(dir, "mitii");
+  try {
+    writeFileSync(
+      stub,
+      `#!${process.execPath}\nconst fs = require("node:fs");\nfs.writeFileSync(${JSON.stringify(outFile)}, JSON.stringify(process.argv.slice(2)));\n`,
+      "utf8",
+    );
+    chmodSync(stub, 0o755);
+    const res = await runMitiiAgent({
+      mitiiBin: stub,
+      workspace: dir,
+      prompt: "hello",
+      mode: "agent",
+      initWorkspace: false,
+      stream: false,
+    });
+    assert.equal(res.exitCode, 0);
+    const argv = JSON.parse(readFileSync(outFile, "utf8"));
+    assert.deepEqual(argv.slice(0, 3), ["run", "--auto", "--cwd"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("detectMitiiApiKeyEnv reports missing keys", () => {
