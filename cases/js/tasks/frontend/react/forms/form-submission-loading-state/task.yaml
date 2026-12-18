@@ -1,0 +1,33 @@
+id: "frontend-form-submission-loading-state-react"
+title: "Form Submission Loading State"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "forms"
+  - "loading-state"
+  - "form-submission"
+  - "react-tasks"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+  - ui:
+      entry: src/App.jsx
+      timeoutMs: 10000
+      steps:
+        - expect: { label: Message }
+        - expect: { role: button, name: Submit, enabled: true }
+        - expectNot: { text: "Submission complete" }
+        - type: { label: Message, value: "Hello there" }
+        - click: { role: button, name: Submit }
+        - find: { role: button, name: "Submitting..." }
+        - expect: { role: button, name: "Submitting...", disabled: true }
+        - click: { role: button, name: "Submitting..." }
+        - find: { text: "Submission complete" }
+        - expect: { role: button, name: Submit, enabled: true }
