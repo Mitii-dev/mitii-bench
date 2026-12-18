@@ -16,7 +16,9 @@ const ID_RE = /^\s*id\s*:\s*(?:"([^"]+)"|'([^']+)'|([^\s#]+))/m;
 
 function findEnclosingTaskYaml(repoRoot, relPath) {
   const normalized = relPath.replaceAll('\\', '/').replace(/^\.\//, '').trim();
-  if (!normalized || !normalized.startsWith('cases/')) return null;
+  if (!normalized || !normalized.startsWith('cases/') || normalized.startsWith('cases/legacy/')) {
+    return null;
+  }
 
   let dir = dirname(normalized);
 
