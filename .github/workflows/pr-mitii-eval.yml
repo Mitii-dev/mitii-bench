@@ -129,14 +129,23 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "PR #${PR_NUMBER} (base=${BASE_REF}, head=${HEAD_SHA:0:12}, mitii=${REQ_VERSION}, dry_run_only=${DRY_RUN_ONLY})"
 
-      - name: Checkout ephemeral PR merge commit
+      - name: Checkout latest base branch
         uses: actions/checkout@v4
         with:
-          ref: refs/pull/${{ steps.pr.outputs.number }}/merge
+          ref: ${{ steps.pr.outputs.base_ref }}
           fetch-depth: 0
 
-      - name: Fetch base branch for diff
-        run: git fetch origin "${{ steps.pr.outputs.base_ref }}" --depth=50 || true
+      - name: Merge PR head onto latest base
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin "pull/${{ steps.pr.outputs.number }}/head:pr-head"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git merge --no-edit pr-head; then
+            echo "::error::PR #${{ steps.pr.outputs.number }} has merge conflicts against ${{ steps.pr.outputs.base_ref }}."
+            exit 1
+          fi
 
       - name: Detect changed test cases
         id: changed
@@ -144,12 +153,7 @@ jobs:
         run: |
           set -euo pipefail
           BASE_REF="${{ steps.pr.outputs.base_ref }}"
-          if [ "${{ github.event_name }}" = "pull_request" ] && [ -n "${{ github.event.pull_request.base.sha }}" ]; then
-            DIFF_BASE="${{ github.event.pull_request.base.sha }}"
-          else
-            DIFF_BASE="origin/${BASE_REF}"
-          fi
-          JSON="$(git diff --name-only "${DIFF_BASE}...HEAD" | node scripts/pr-eval-cases.mjs)"
+          JSON="$(git diff --name-only "origin/${BASE_REF}...HEAD" | node scripts/pr-eval-cases.mjs)"
           echo "Detected: ${JSON}"
           COUNT="$(echo "$JSON" | jq '.cases | length')"
           IDS="$(echo "$JSON" | jq -r '[.cases[].id] | join("\n")')"
