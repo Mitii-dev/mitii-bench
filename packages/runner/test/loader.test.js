@@ -4,7 +4,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { normalizeStarterId } from "@mitii-bench/schema";
-import { parseTaskRef } from "../src/loader.js";
+import { discoverTasks, parseTaskRef } from "../src/loader.js";
+import { resolveChangedCases } from "../../../scripts/pr-eval-cases.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -23,4 +24,26 @@ test("parseTaskRef returns id", () => {
 
 test("cases root exists", () => {
   assert.ok(existsSync(join(root, "cases")), "expected cases/");
+});
+
+test("discoverTasks skips cases/legacy/", () => {
+  const tasks = discoverTasks(root);
+  assert.ok(tasks.length > 0, "expected active tasks");
+  for (const t of tasks) {
+    assert.ok(
+      !t.relativeDir.replaceAll("\\", "/").startsWith("cases/legacy/"),
+      `unexpected legacy task: ${t.relativeDir}`,
+    );
+  }
+});
+
+test("resolveChangedCases skips cases/legacy/", () => {
+  const result = resolveChangedCases(root, [
+    "cases/legacy/js/tasks/frontend/next/widgets/star-rating/task.yaml",
+    "cases/js/tasks/fullstack/todo-board/prompt.md",
+  ]);
+  assert.deepEqual(
+    result.cases.map((c) => c.id),
+    ["fullstack-todo-board"],
+  );
 });
