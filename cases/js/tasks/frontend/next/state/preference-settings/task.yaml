@@ -1,0 +1,57 @@
+id: frontend-preference-settings-next
+title: Preference Settings
+ecosystem: js
+starter: next-js
+family: frontend
+packages: []
+difficulty: easy
+category: frontend
+language: javascript
+tags:
+  - preferences
+  - toggles
+  - settings
+  - state-management
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+  - ui:
+      entry: app/page.jsx
+      steps:
+        # Initial preference states
+        - expect: { testId: preference-email, checked: true }
+        - expect: { testId: preference-push, checked: true }
+        - expect: { testId: preference-sms, checked: false }
+        - expect: { testId: enabled-count, hasText: "2" }
+
+        # Toggle email off
+        - click: { testId: preference-email }
+        - expect: { testId: preference-email, checked: false }
+        - expect: { testId: enabled-count, hasText: "1" }
+
+        # Toggle SMS on
+        - click: { testId: preference-sms }
+        - expect: { testId: preference-sms, checked: true }
+        - expect: { testId: enabled-count, hasText: "2" }
+
+        # Enable all preferences
+        - click: { testId: enable-all }
+        - expect: { testId: preference-email, checked: true }
+        - expect: { testId: preference-push, checked: true }
+        - expect: { testId: preference-sms, checked: true }
+        - expect: { testId: enabled-count, hasText: "3" }
+
+        # Disable all preferences
+        - click: { testId: disable-all }
+        - expect: { testId: preference-email, checked: false }
+        - expect: { testId: preference-push, checked: false }
+        - expect: { testId: preference-sms, checked: false }
+        - expect: { testId: enabled-count, hasText: "0" }
+
+        # Toggle an individual preference again
+        - click: { testId: preference-push }
+        - expect: { testId: preference-push, checked: true }
+        - expect: { testId: enabled-count, hasText: "1" }
