@@ -182,6 +182,7 @@ export function discoverProjects(root) {
   if (!existsSync(suites)) return [];
   const projects = [];
   for (const eco of readdirSync(suites)) {
+    if (eco === "legacy") continue;
     const projectsRoot = join(suites, eco, "projects");
     if (!existsSync(projectsRoot) || !statSync(projectsRoot).isDirectory()) continue;
     for (const entry of readdirSync(projectsRoot)) {
@@ -264,11 +265,12 @@ function matchesFilters(task, filters) {
   return true;
 }
 
-function walk(dir, onDir) {
+function walk(dir, onDir, rootDir = dir) {
   if (!existsSync(dir)) return;
   onDir(dir);
   for (const entry of readdirSync(dir)) {
     if (
+      (dir === rootDir && entry === "legacy") ||
       entry === "node_modules" ||
       entry === "resources" ||
       entry === "grade" ||
@@ -279,7 +281,7 @@ function walk(dir, onDir) {
       continue;
     }
     const abs = join(dir, entry);
-    if (statSync(abs).isDirectory()) walk(abs, onDir);
+    if (statSync(abs).isDirectory()) walk(abs, onDir, rootDir);
   }
 }
 
