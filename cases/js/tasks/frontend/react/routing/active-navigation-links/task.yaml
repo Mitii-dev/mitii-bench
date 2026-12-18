@@ -1,0 +1,45 @@
+id: frontend-active-navigation-links-react
+title: Active Navigation Links
+ecosystem: js
+starter: react-js
+family: frontend
+packages:
+  - react-router-dom
+difficulty: easy
+category: routing
+language: javascript
+tags:
+  - react
+  - routing
+  - navigation
+timeoutSec: 180
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - start:
+      command: "npm run dev -- --host 127.0.0.1 --port {port} --strictPort"
+      ready:
+        path: /
+        status: 200
+      timeoutMs: 30000
+
+  - browser:
+      path: /
+      steps:
+        - expect: { testId: home-page }
+        - expect: { testId: home-link }
+        - click: { testId: dashboard-link }
+        - find: { testId: dashboard-page }
+        - expectNot: { testId: home-page }
+        - click: { testId: home-link }
+        - find: { testId: home-page }
+        - expectNot: { testId: dashboard-page }
+
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
+
+  - stop: true
