@@ -1,0 +1,341 @@
+name: Run Full Benchmark
+
+# Manually runs all active mitii-bench test cases (cases/legacy/ is excluded)
+# and publishes the results + static dashboard to the `gh-pages` branch.
+# Works on both GitHub Actions and Gitea Actions (Gitea reads .github/workflows/).
+#
+# Required repository Secret (for live agent runs):
+#   - MITII_API_KEY (or OPENAI_API_KEY)
+#
+# Optional repository Variables / Secrets:
+#   - MITII_BASE_URL  (default: https://api.openai.com/v1)
+#   - MITII_MODEL     (default: gpt-4.1-mini)
+#   - MITII_VERSION   (default: latest)
+#   - PUBLISH_REPO    (optional full git URL, e.g. https://github.com/org/mitii-bench.git —
+#                      set this on Gitea if you want Gitea runs pushed to GitHub's gh-pages)
+#   - PUBLISH_TOKEN   (optional PAT with contents:write for PUBLISH_REPO; defaults to github.token)
+
+env:
+  NODE_VERSION: "22"
+  MITII_PACKAGE: "@mitii/cli"
+  MITII_PROVIDER: "openai-compatible"
+  DEFAULT_MITII_VERSION: ${{ vars.MITII_VERSION || 'latest' }}
+  DEFAULT_MITII_BASE_URL: ${{ vars.MITII_BASE_URL || 'https://api.openai.com/v1' }}
+  DEFAULT_MITII_MODEL: ${{ vars.MITII_MODEL || 'gpt-4.1-mini' }}
+  PAGES_BRANCH: "gh-pages"
+  ARTIFACT_RETENTION_DAYS: "30"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mitii_version:
+        description: "npm version/tag of @mitii/cli (blank = default)"
+        required: false
+        default: ""
+        type: string
+      model:
+        description: "Model ID override (blank = default MITII_MODEL)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Run solution dry-run only (no Mitii / no LLM tokens)"
+        required: false
+        default: false
+        type: boolean
+      tag:
+        description: "Optional tag filter (blank = all active cases)"
+        required: false
+        default: ""
+        type: string
+      note:
+        description: "Optional short label shown in the dashboard"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: run-bench
+  cancel-in-progress: false
+
+jobs:
+  choose-runner:
+    name: choose-runner
+    runs-on: ubuntu-latest
+    outputs:
+      runner: ${{ steps.pick.outputs.runner }}
+    steps:
+      - name: Pick self-hosted runner or fall back to ubuntu-latest
+        id: pick
+        env:
+          RUNNER_LABEL: ${{ vars.RUNNER_LABEL }}
+          CHECK_TOKEN: ${{ secrets.RUNNERS_CHECK_TOKEN || secrets.PUBLISH_TOKEN || github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITEA_ACTIONS:-}" = "true" ]; then
+            RUNNER="${RUNNER_LABEL:-ubuntu-latest}"
+          elif [ -n "${RUNNER_LABEL:-}" ] && [ "${RUNNER_LABEL}" != "auto" ]; then
+            RUNNER="${RUNNER_LABEL}"
+          else
+            HTTP_CODE="$(curl -sS -o /tmp/runners.json -w '%{http_code}' \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${CHECK_TOKEN}" \
+              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runners" || echo "000")"
+            if [ "${HTTP_CODE}" = "200" ]; then
+              IDLE="$(jq '[.runners[] | select(.status == "online" and .busy == false and any(.labels[]; .name == "self-hosted"))] | length' /tmp/runners.json)"
+              if [ "${IDLE}" -gt 0 ]; then
+                RUNNER="self-hosted"
+                echo "Found ${IDLE} online idle self-hosted runner(s)."
+              else
+                RUNNER="ubuntu-latest"
+                echo "No idle self-hosted runner online; falling back to ubuntu-latest."
+              fi
+            else
+              RUNNER="ubuntu-latest"
+              echo "::notice::Could not query self-hosted runners (HTTP ${HTTP_CODE}). Add RUNNERS_CHECK_TOKEN secret (repo administration:read) for auto-detection, or set RUNNER_LABEL=self-hosted. Falling back to ubuntu-latest."
+            fi
+          fi
+          echo "Selected runner: ${RUNNER}"
+          echo "runner=${RUNNER}" >> "$GITHUB_OUTPUT"
+
+  benchmark:
+    needs: choose-runner
+    runs-on: ${{ needs.choose-runner.outputs.runner }}
+    timeout-minutes: 180
+    env:
+      MITII_API_KEY: ${{ secrets.MITII_API_KEY || secrets.OPENAI_API_KEY }}
+      SECRET_MITII_BASE_URL: ${{ secrets.MITII_BASE_URL }}
+      SECRET_MITII_MODEL: ${{ secrets.MITII_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Resolve run metadata
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODE="${{ inputs.dry_run && 'dry-run' || 'agent' }}"
+          TS="$(date -u +%Y-%m-%dT%H-%M-%SZ)"
+          HOST_TAG="ci"
+          if [ "${GITEA_ACTIONS:-}" = "true" ]; then
+            HOST_TAG="gitea"
+          elif [[ "${GITHUB_SERVER_URL:-}" == *github.com* ]]; then
+            HOST_TAG="gh"
+          fi
+          RUN_ID="${TS}-${HOST_TAG}-${GITHUB_RUN_NUMBER}"
+          REQ_VERSION="${{ inputs.mitii_version }}"
+          REQ_VERSION="${REQ_VERSION:-$DEFAULT_MITII_VERSION}"
+          MODEL="${{ inputs.model }}"
+          MODEL="${MODEL:-${SECRET_MITII_MODEL:-$DEFAULT_MITII_MODEL}}"
+          BASE_URL="${SECRET_MITII_BASE_URL:-$DEFAULT_MITII_BASE_URL}"
+          {
+            echo "mode=${MODE}"
+            echo "run_id=${RUN_ID}"
+            echo "mitii_version=${REQ_VERSION}"
+            echo "workflow_url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "MITII_BASE_URL=${BASE_URL}"
+            echo "MITII_MODEL=${MODEL}"
+          } >> "$GITHUB_ENV"
+
+      - name: Install dependencies & build catalog
+        run: |
+          pnpm install --frozen-lockfile || pnpm install
+          pnpm case:validate
+
+      - name: Select active cases
+        id: cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/mitii-bench
+          node -e '
+            import fs from "node:fs";
+            const tag = process.env.TAG_FILTER || "";
+            const cat = JSON.parse(fs.readFileSync(".generated/catalog/catalog.json", "utf8"));
+            const tasks = cat.tasks.filter(t => !tag || (t.tags || []).includes(tag));
+            fs.writeFileSync("/tmp/mitii-bench/case-ids.txt", tasks.map(t => t.id).join("\n") + (tasks.length ? "\n" : ""));
+            const browserRe = /^\s*(?:-\s*)?(?:browser|a11y|visual|screenshot)\s*:/m;
+            const needsBrowser = tasks.some(t => {
+              if ((t.tags || []).includes("browser")) return true;
+              try { return browserRe.test(fs.readFileSync(`${t.path}/task.yaml`, "utf8")); }
+              catch { return false; }
+            });
+            console.log(`Selected ${tasks.length} active case(s) (needsBrowser=${needsBrowser})`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `count=${tasks.length}\nneeds_browser=${needsBrowser}\n`);
+          '
+        env:
+          TAG_FILTER: ${{ inputs.tag }}
+
+      - name: Fail if no cases matched
+        if: steps.cases.outputs.count == '0'
+        run: |
+          echo "::error::No active cases matched the filter."
+          exit 1
+
+      - name: Install native build tools
+        if: inputs.dry_run != true
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v make >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
+            if command -v apt-get >/dev/null 2>&1; then
+              if [ "$(id -u)" -eq 0 ]; then
+                apt-get update && apt-get install -y build-essential python3
+              elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+                sudo apt-get update && sudo apt-get install -y build-essential python3
+              else
+                echo "::warning::Missing build-essential/python3 and no passwordless sudo; assuming prebuilt native modules."
+              fi
+            fi
+          fi
+
+      - name: Install starter dependencies
+        run: pnpm starters:install
+
+      - name: Install Playwright Chromium (if needed)
+        if: steps.cases.outputs.needs_browser == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$(id -u)" -eq 0 ] || (command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null); then
+            pnpm --filter @mitii-bench/checks exec playwright install --with-deps chromium
+          else
+            pnpm --filter @mitii-bench/checks exec playwright install chromium
+          fi
+
+      - name: Install @mitii/cli from npm
+        id: mitii
+        if: inputs.dry_run != true
+        shell: bash
+        run: |
+          set -euo pipefail
+          SPEC="${MITII_PACKAGE}@${{ steps.meta.outputs.mitii_version }}"
+          echo "Installing ${SPEC}..."
+          npm install -g "${SPEC}"
+          INSTALLED="$(mitii --version | head -n 1 | tr -d '\r')"
+          echo "version=${INSTALLED}" >> "$GITHUB_OUTPUT"
+          echo "Installed: ${INSTALLED}"
+
+      - name: Configure Mitii CLI
+        if: inputs.dry_run != true
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${MITII_API_KEY:-}" ]; then
+            echo "::error::Missing MITII_API_KEY (or OPENAI_API_KEY) secret."
+            exit 1
+          fi
+          mitii setup \
+            --provider "${MITII_PROVIDER}" \
+            --base-url "${MITII_BASE_URL}" \
+            --model "${MITII_MODEL}" \
+            --yes \
+            --global
+          mitii setup --show
+          pnpm preflight
+
+      - name: Run benchmark cases
+        id: run
+        shell: bash
+        run: |
+          set -uo pipefail
+          rm -rf reports/runs
+          mkdir -p /tmp/mitii-bench/logs
+          START_ALL="$(date +%s)"
+
+          while IFS= read -r CASE_ID; do
+            [ -z "$CASE_ID" ] && continue
+            SAFE_ID="${CASE_ID//[^a-zA-Z0-9._-]/_}"
+            echo "::group::Case: ${CASE_ID}"
+            if [ "${{ steps.meta.outputs.mode }}" = "dry-run" ]; then
+              pnpm --filter @mitii-bench/runner bench --dry-run "$CASE_ID" > "/tmp/mitii-bench/logs/${SAFE_ID}.log" 2>&1 || true
+            else
+              pnpm --filter @mitii-bench/runner bench "$CASE_ID" > "/tmp/mitii-bench/logs/${SAFE_ID}.log" 2>&1 || true
+            fi
+            cat "/tmp/mitii-bench/logs/${SAFE_ID}.log"
+            echo "::endgroup::"
+          done < /tmp/mitii-bench/case-ids.txt
+
+          END_ALL="$(date +%s)"
+          echo "elapsed_sec=$((END_ALL - START_ALL))" >> "$GITHUB_OUTPUT"
+
+      - name: Publish results to gh-pages
+        if: steps.run.outcome == 'success' || steps.run.outcome == 'failure'
+        env:
+          PUBLISH_REPO: ${{ vars.PUBLISH_REPO || secrets.PUBLISH_REPO }}
+          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN || github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE_URL="${PUBLISH_REPO:-${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git}"
+          SCHEME="${BASE_URL%%://*}"
+          REST="${BASE_URL#*://}"
+          REMOTE_URL="${SCHEME}://x-access-token:${PUBLISH_TOKEN}@${REST}"
+
+          rm -rf /tmp/gh-pages
+          if git ls-remote --exit-code --heads "${REMOTE_URL}" "${PAGES_BRANCH}" >/dev/null 2>&1; then
+            git clone --depth 1 --branch "${PAGES_BRANCH}" "${REMOTE_URL}" /tmp/gh-pages
+          else
+            mkdir -p /tmp/gh-pages
+            git -C /tmp/gh-pages init -b "${PAGES_BRANCH}"
+            git -C /tmp/gh-pages remote add origin "${REMOTE_URL}"
+          fi
+
+          SUMMARY_MD="/tmp/mitii-bench/summary.md"
+          node scripts/collect-bench-run.mjs \
+            --out /tmp/gh-pages \
+            --run-id "${{ steps.meta.outputs.run_id }}" \
+            --mode "${{ steps.meta.outputs.mode }}" \
+            --mitii-version "${{ steps.mitii.outputs.version }}" \
+            --model "${{ steps.meta.outputs.mode == 'agent' && env.MITII_MODEL || '' }}" \
+            --provider "${{ steps.meta.outputs.mode == 'agent' && env.MITII_PROVIDER || '' }}" \
+            --bench-sha "${{ github.sha }}" \
+            --bench-ref "${{ github.ref_name }}" \
+            --workflow-url "${{ steps.meta.outputs.workflow_url }}" \
+            --tag "${{ inputs.tag }}" \
+            --note "${{ inputs.note }}" \
+            --cases-file /tmp/mitii-bench/case-ids.txt \
+            --elapsed-sec "${{ steps.run.outputs.elapsed_sec || '0' }}" \
+            > "${SUMMARY_MD}"
+
+          cat "${SUMMARY_MD}"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            cat "${SUMMARY_MD}" >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+          cp site/index.html /tmp/gh-pages/index.html
+          touch /tmp/gh-pages/.nojekyll
+
+          cd /tmp/gh-pages
+          git config user.name "mitii-bench-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "bench: ${{ steps.meta.outputs.run_id }} (${{ steps.meta.outputs.mode }})"
+            git push origin "${PAGES_BRANCH}"
+          fi
+
+      - name: Upload raw reports and logs
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: mitii-bench-${{ steps.meta.outputs.run_id }}
+          retention-days: ${{ env.ARTIFACT_RETENTION_DAYS }}
+          path: |
+            reports/
+            /tmp/mitii-bench/logs/
+          if-no-files-found: ignore
