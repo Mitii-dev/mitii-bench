@@ -72,9 +72,51 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  choose-runner:
+    name: choose-runner
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-mitii'
+    outputs:
+      runner: ${{ steps.pick.outputs.runner }}
+    steps:
+      - name: Pick self-hosted runner or fall back to ubuntu-latest
+        id: pick
+        env:
+          RUNNER_LABEL: ${{ vars.RUNNER_LABEL }}
+          CHECK_TOKEN: ${{ secrets.RUNNERS_CHECK_TOKEN || secrets.PUBLISH_TOKEN || github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITEA_ACTIONS:-}" = "true" ]; then
+            RUNNER="${RUNNER_LABEL:-ubuntu-latest}"
+          elif [ -n "${RUNNER_LABEL:-}" ] && [ "${RUNNER_LABEL}" != "auto" ]; then
+            RUNNER="${RUNNER_LABEL}"
+          else
+            HTTP_CODE="$(curl -sS -o /tmp/runners.json -w '%{http_code}' \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${CHECK_TOKEN}" \
+              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runners" || echo "000")"
+            if [ "${HTTP_CODE}" = "200" ]; then
+              IDLE="$(jq '[.runners[] | select(.status == "online" and .busy == false and any(.labels[]; .name == "self-hosted"))] | length' /tmp/runners.json)"
+              if [ "${IDLE}" -gt 0 ]; then
+                RUNNER="self-hosted"
+                echo "Found ${IDLE} online idle self-hosted runner(s)."
+              else
+                RUNNER="ubuntu-latest"
+                echo "No idle self-hosted runner online; falling back to ubuntu-latest."
+              fi
+            else
+              RUNNER="ubuntu-latest"
+              echo "::notice::Could not query self-hosted runners (HTTP ${HTTP_CODE}). Add RUNNERS_CHECK_TOKEN secret (repo administration:read) for auto-detection, or set RUNNER_LABEL=self-hosted. Falling back to ubuntu-latest."
+            fi
+          fi
+          echo "Selected runner: ${RUNNER}"
+          echo "runner=${RUNNER}" >> "$GITHUB_OUTPUT"
+
   eval:
     name: mitii-pr-eval
-    runs-on: ubuntu-latest
+    needs: choose-runner
+    runs-on: ${{ needs.choose-runner.outputs.runner }}
     timeout-minutes: 60
     # Must match TRIGGER_LABEL in the top-level env block above.
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-mitii'
@@ -185,7 +227,20 @@ jobs:
 
       - name: Install native build tools (for better-sqlite3)
         if: steps.changed.outputs.count != '0' && steps.pr.outputs.dry_run_only != 'true'
-        run: sudo apt-get update && sudo apt-get install -y build-essential python3
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v make >/dev/null 2>&1 || ! command -v g++ >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
+            if command -v apt-get >/dev/null 2>&1; then
+              if [ "$(id -u)" -eq 0 ]; then
+                apt-get update && apt-get install -y build-essential python3
+              elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+                sudo apt-get update && sudo apt-get install -y build-essential python3
+              else
+                echo "::warning::Missing build-essential/python3 and no passwordless sudo; assuming prebuilt native modules."
+              fi
+            fi
+          fi
 
       - name: Install mitii-bench dependencies and starters
         if: steps.changed.outputs.count != '0'
@@ -199,7 +254,14 @@ jobs:
           steps.changed.outputs.count != '0' &&
           env.AUTO_INSTALL_PLAYWRIGHT == 'true' &&
           steps.changed.outputs.needs_browser == 'true'
-        run: pnpm --filter @mitii-bench/checks exec playwright install --with-deps chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$(id -u)" -eq 0 ] || (command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null); then
+            pnpm --filter @mitii-bench/checks exec playwright install --with-deps chromium
+          else
+            pnpm --filter @mitii-bench/checks exec playwright install chromium
+          fi
 
       - name: Install @mitii/cli from npm
         id: mitii
