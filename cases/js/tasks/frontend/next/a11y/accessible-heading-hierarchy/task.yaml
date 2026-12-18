@@ -1,0 +1,23 @@
+id: "frontend-accessible-heading-hierarchy-next"
+title: "Accessible Heading Hierarchy"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "a11y"
+  - "headings"
+  - "semantic-html"
+  - "next-js"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
