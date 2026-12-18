@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>mitii-bench — Results &amp; Cases</title>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --surface: #ffffff;
+      --surface-alt: #f1ece3;
+      --border: #dfd8cc;
+      --text: #14213d;
+      --muted: #5c6578;
+      --accent: #1d4ed8;
+      --pass: #15803d;
+      --pass-bg: #dcfce7;
+      --fail: #b91c1c;
+      --fail-bg: #fee2e2;
+      --warn: #a16207;
+      --warn-bg: #fef9c3;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.01em; }
+    .brand p { margin: 0.15rem 0 0; font-size: 0.88rem; color: var(--muted); }
+    nav { display: flex; gap: 0.5rem; }
+    nav button {
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    nav button.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 1.5rem; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+    .card .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .card .value { font-size: 1.45rem; font-weight: 600; margin-top: 0.2rem; }
+    .card .sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    input, select {
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 0.42rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover td { background: #faf7f2; }
+    code { font-family: var(--mono); font-size: 0.84em; }
+    .badge {
+      display: inline-block;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .badge.pass { background: var(--pass-bg); color: var(--pass); }
+    .badge.fail { background: var(--fail-bg); color: var(--fail); }
+    .badge.dry { background: var(--warn-bg); color: var(--warn); }
+    .badge.neutral { background: var(--surface-alt); color: var(--muted); }
+    .bar {
+      width: 96px;
+      height: 8px;
+      background: var(--fail-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 0.45rem;
+    }
+    .bar > span { display: block; height: 100%; background: var(--pass); }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .tag {
+      font-size: 0.73rem;
+      background: var(--surface-alt);
+      color: var(--muted);
+      padding: 0.08rem 0.4rem;
+      border-radius: 4px;
+    }
+    .back-btn {
+      font: inherit;
+      font-size: 0.88rem;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.7rem;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .checks-box {
+      background: #faf8f4;
+      padding: 0.65rem 0.9rem;
+      border-top: 1px dashed var(--border);
+    }
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding: 0.28rem 0;
+      font-size: 0.84rem;
+    }
+    pre.details {
+      margin: 0.3rem 0 0.4rem 1.2rem;
+      padding: 0.55rem 0.7rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 260px;
+      overflow: auto;
+    }
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .run-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .run-header h2 { margin: 0; font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>mitii-bench</h1>
+      <p id="subtitle">Loading benchmark catalog &amp; runs…</p>
+    </div>
+    <nav>
+      <button id="nav-runs" onclick="navigate('#runs')">Runs</button>
+      <button id="nav-cases" onclick="navigate('#cases')">Test Cases</button>
+    </nav>
+  </header>
+  <main id="app"><div class="empty">Loading…</div></main>
+
+  <script>
+    const state = {
+      catalog: null,
+      runs: [],
+      runCache: new Map(),
+      latestByCase: new Map(),
+      modeFilter: "all",
+      caseQuery: "",
+      caseCategory: "all",
+      detailStatus: "all",
+      expandedCases: new Set(),
+    };
+
+    const esc = (s) =>
+      String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+
+    function fmtDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function fmtDuration(ms) {
+      if (typeof ms !== "number" || !Number.isFinite(ms)) return "—";
+      if (ms < 1000) return `${ms}ms`;
+      const s = Math.round(ms / 1000);
+      if (s < 60) return `${s}s`;
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}m ${r}s`;
+    }
+
+    function fmtNum(n) {
+      return typeof n === "number" ? n.toLocaleString() : "—";
+    }
+
+    function navigate(hash) {
+      if (location.hash === hash) render();
+      else location.hash = hash;
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`${url} (${res.status})`);
+      return res.json();
+    }
+
+    async function loadRun(runId) {
+      if (state.runCache.has(runId)) return state.runCache.get(runId);
+      const data = await fetchJson(`./runs/${encodeURIComponent(runId)}.json`);
+      state.runCache.set(runId, data);
+      return data;
+    }
+
+    async function init() {
+      try {
+        const [catalog, index] = await Promise.all([
+          fetchJson("./catalog.json").catch(() => ({ tasks: [], version: null })),
+          fetchJson("./runs/index.json").catch(() => ({ runs: [] })),
+        ]);
+        state.catalog = catalog;
+        state.runs = Array.isArray(index.runs) ? index.runs : [];
+
+        const latestAgent = state.runs.find((r) => r.mode === "agent") ?? state.runs[0];
+        if (latestAgent) {
+          const full = await loadRun(latestAgent.runId).catch(() => null);
+          if (full && Array.isArray(full.cases)) {
+            for (const c of full.cases) {
+              state.latestByCase.set(c.id, { passed: c.passed, mode: latestAgent.mode, runId: latestAgent.runId });
+            }
+          }
+        }
+
+        const count = catalog.tasks?.length ?? 0;
+        const ver = catalog.version ? `v${catalog.version}` : "";
+        document.getElementById("subtitle").textContent =
+          `${count} active test case${count === 1 ? "" : "s"} ${ver ? "· " + ver + " " : ""}· ${state.runs.length} recorded run${state.runs.length === 1 ? "" : "s"}`;
+        render();
+      } catch (err) {
+        document.getElementById("app").innerHTML = `<div class="empty">Failed to load data: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderRuns() {
+      const app = document.getElementById("app");
+      const agentRuns = state.runs.filter((r) => r.mode === "agent");
+      const latest = agentRuns[0] ?? state.runs[0] ?? null;
+      const filtered = state.runs.filter((r) => state.modeFilter === "all" || r.mode === state.modeFilter);
+
+      const cards = `
+        <div class="cards">
+          <div class="card">
+            <div class="label">Active Cases</div>
+            <div class="value">${state.catalog?.tasks?.length ?? 0}</div>
+            <div class="sub">${state.catalog?.version ? "catalog v" + esc(state.catalog.version) : ""}</div>
+          </div>
+          <div class="card">
+            <div class="label">Total Runs</div>
+            <div class="value">${state.runs.length}</div>
+            <div class="sub">${agentRuns.length} agent · ${state.runs.length - agentRuns.length} dry-run</div>
+          </div>
+          <div class="card">
+            <div class="label">Latest Score</div>
+            <div class="value">${latest ? `${latest.passed}/${latest.total}` : "—"}</div>
+            <div class="sub">${latest ? `${latest.passRate}% (${esc(latest.mode)})` : "No runs yet"}</div>
+          </div>
+          <div class="card">
+            <div class="label">Latest Mitii</div>
+            <div class="value" style="font-size:1.1rem">${latest?.mitiiVersion ? esc(latest.mitiiVersion) : "—"}</div>
+            <div class="sub">${latest?.model ? esc(latest.model) : ""}</div>
+          </div>
+        </div>
+      `;
+
+      const toolbar = `
+        <div class="toolbar">
+          <select onchange="state.modeFilter=this.value;renderRuns()">
+            <option value="all" ${state.modeFilter === "all" ? "selected" : ""}>All modes</option>
+            <option value="agent" ${state.modeFilter === "agent" ? "selected" : ""}>Agent runs</option>
+            <option value="dry-run" ${state.modeFilter === "dry-run" ? "selected" : ""}>Dry-runs</option>
+          </select>
+        </div>
+      `;
+
+      if (filtered.length === 0) {
+        app.innerHTML = `${cards}${toolbar}<div class="panel"><div class="empty">No runs recorded yet. Trigger the <code>Run Full Benchmark</code> workflow in GitHub Actions to publish the first run.</div></div>`;
+        return;
+      }
+
+      const rows = filtered
+        .map((r) => `
+          <tr class="clickable" onclick="navigate('#run=${encodeURIComponent(r.runId)}')">
+            <td>
+              <code>${esc(r.runId)}</code>
+              ${r.note ? `<div class="muted">${esc(r.note)}</div>` : ""}
+            </td>
+            <td><span class="badge ${r.mode === "dry-run" ? "dry" : "neutral"}">${esc(r.mode)}</span></td>
+            <td>
+              <span class="bar"><span style="width:${r.passRate}%"></span></span>
+              <strong>${r.passed}/${r.total}</strong> <span class="muted">(${r.passRate}%)</span>
+            </td>
+            <td><code>${esc(r.mitiiVersion || "—")}</code></td>
+            <td><code>${esc(r.model || "—")}</code></td>
+            <td>${fmtDuration(r.durationMs)}</td>
+            <td>${fmtNum(r.totalTokens)}</td>
+            <td class="muted">${fmtDate(r.timestamp)}</td>
+          </tr>
+        `)
+        .join("");
+
+      app.innerHTML = `
+        ${cards}
+        ${toolbar}
+        <div class="panel">
+          <table>
+            <thead>
+              <tr>
+                <th>Run</th>
+                <th>Mode</th>
+                <th>Score</th>
+                <th>Mitii</th>
+                <th>Model</th>
+                <th>Duration</th>
+                <th>Tokens</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function renderRunDetail(runId) {
+      const app = document.getElementById("app");
+      app.innerHTML = `<div class="empty">Loading run <code>${esc(runId)}</code>…</div>`;
+      let run;
+      try {
+        run = await loadRun(runId);
+      } catch (err) {
+        app.innerHTML = `<div class="empty">Could not load run: ${esc(err.message)}<br><br><button class="back-btn" onclick="navigate('#runs')">Back to runs</button></div>`;
+        return;
+      }
+
+      const draw = () => {
+        const cases = (run.cases ?? []).filter((c) => {
+          if (state.detailStatus === "pass") return c.passed;
+          if (state.detailStatus === "fail") return !c.passed;
+          return true;
+        });
+
+        const rows = cases
+          .map((c) => {
+            const expanded = state.expandedCases.has(c.id);
+            const passedChecks = (c.checks ?? []).filter((x) => x.passed).length;
+            const totalChecks = (c.checks ?? []).length;
+            const mainRow = `
+              <tr class="clickable" onclick="toggleCase('${esc(c.id)}', '${esc(runId)}')">
+                <td>
+                  <code>${esc(c.id)}</code>
+                  <div class="muted">${esc(c.title)}</div>
+                </td>
+                <td><code>${esc(c.starter || "—")}</code></td>
+                <td><span class="badge ${c.passed ? "pass" : "fail"}">${c.passed ? "PASS" : "FAIL"}</span></td>
+                <td>${c.error ? '<span class="muted">error</span>' : `${passedChecks}/${totalChecks}`}</td>
+                <td>${fmtDuration(c.durationMs)}</td>
+                <td>${fmtNum(c.agent?.totalTokens)}</td>
+                <td>${c.agent?.toolCalls != null ? c.agent.toolCalls : "—"}</td>
+              </tr>
+            `;
+            if (!expanded) return mainRow;
+            const checksHtml = c.error
+              ? `<div class="check-row"><span class="badge fail">ERROR</span> ${esc(c.error)}</div>`
+              : (c.checks ?? [])
+                  .map((ch) => `
+                    <div class="check-row">
+                      <span class="badge ${ch.passed ? "pass" : "fail"}">${ch.passed ? "PASS" : "FAIL"}</span>
+                      <strong>${esc(ch.label || ch.type)}</strong>
+                      <span class="muted">${fmtDuration(ch.durationMs)}</span>
+                    </div>
+                    ${ch.details && !ch.passed ? `<pre class="details">${esc(ch.details)}</pre>` : ""}
+                  `)
+                  .join("");
+            return `${mainRow}<tr><td colspan="7" style="padding:0"><div class="checks-box">${checksHtml || '<span class="muted">No checks recorded.</span>'}</div></td></tr>`;
+          })
+          .join("");
+
+        app.innerHTML = `
+          <div class="run-header">
+            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
+              <button class="back-btn" onclick="navigate('#runs')">← Runs</button>
+              <h2><code>${esc(run.runId)}</code></h2>
+              <span class="badge ${run.mode === "dry-run" ? "dry" : "neutral"}">${esc(run.mode)}</span>
+            </div>
+            <div class="muted">
+              ${fmtDate(run.timestamp)}
+              ${run.workflowUrl ? ` · <a href="${esc(run.workflowUrl)}" target="_blank" rel="noreferrer">GitHub Actions logs ↗</a>` : ""}
+            </div>
+          </div>
+          ${run.note ? `<p class="muted" style="margin-top:0">${esc(run.note)}</p>` : ""}
+          <div class="cards">
+            <div class="card"><div class="label">Score</div><div class="value">${run.passed}/${run.total}</div><div class="sub">${run.passRate}%</div></div>
+            <div class="card"><div class="label">Mitii</div><div class="value" style="font-size:1.05rem">${esc(run.mitiiVersion || "—")}</div><div class="sub">${esc(run.provider || "")}</div></div>
+            <div class="card"><div class="label">Model</div><div class="value" style="font-size:1rem">${esc(run.model || "—")}</div><div class="sub">${run.benchSha ? "sha " + esc(run.benchSha) : ""}</div></div>
+            <div class="card"><div class="label">Duration</div><div class="value">${fmtDuration(run.durationMs)}</div><div class="sub">wall time</div></div>
+            <div class="card"><div class="label">Total Tokens</div><div class="value">${fmtNum(run.totalTokens)}</div><div class="sub">all cases</div></div>
+          </div>
+          <div class="toolbar">
+            <select onchange="state.detailStatus=this.value;renderRunDetail('${esc(runId)}')">
+              <option value="all" ${state.detailStatus === "all" ? "selected" : ""}>All cases (${run.total})</option>
+              <option value="fail" ${state.detailStatus === "fail" ? "selected" : ""}>Failed (${run.failed})</option>
+              <option value="pass" ${state.detailStatus === "pass" ? "selected" : ""}>Passed (${run.passed})</option>
+            </select>
+            <span class="muted">Click any case row to expand check results.</span>
+          </div>
+          <div class="panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>Case</th>
+                  <th>Starter</th>
+                  <th>Result</th>
+                  <th>Checks</th>
+                  <th>Duration</th>
+                  <th>Tokens</th>
+                  <th>Tool Calls</th>
+                </tr>
+              </thead>
+              <tbody>${rows || '<tr><td colspan="7" class="empty">No matching cases.</td></tr>'}</tbody>
+            </table>
+          </div>
+        `;
+      };
+
+      draw();
+    }
+
+    function toggleCase(id, runId) {
+      if (state.expandedCases.has(id)) state.expandedCases.delete(id);
+      else state.expandedCases.add(id);
+      renderRunDetail(runId);
+    }
+
+    function renderCases() {
+      const app = document.getElementById("app");
+      const tasks = state.catalog?.tasks ?? [];
+      const categories = [...new Set(tasks.map((t) => t.category).filter(Boolean))].sort();
+
+      app.innerHTML = `
+        <div class="toolbar">
+          <input id="case-search" type="search" placeholder="Filter cases…" value="${esc(state.caseQuery)}" />
+          <select id="case-cat">
+            <option value="all" ${state.caseCategory === "all" ? "selected" : ""}>All categories</option>
+            ${categories.map((c) => `<option value="${esc(c)}" ${state.caseCategory === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+          </select>
+          <span id="cases-count" class="muted"></span>
+        </div>
+        <div class="panel">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Starter</th>
+                <th>Category</th>
+                <th>Difficulty</th>
+                <th>Tags</th>
+                <th>Latest</th>
+              </tr>
+            </thead>
+            <tbody id="cases-tbody"></tbody>
+          </table>
+        </div>
+      `;
+
+      const updateRows = () => {
+        const q = state.caseQuery.trim().toLowerCase();
+        const filtered = tasks.filter((t) => {
+          if (state.caseCategory !== "all" && t.category !== state.caseCategory) return false;
+          if (!q) return true;
+          const hay = `${t.id} ${t.title} ${t.starter} ${t.category} ${(t.tags ?? []).join(" ")}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        document.getElementById("cases-count").textContent = `${filtered.length} of ${tasks.length}`;
+        document.getElementById("cases-tbody").innerHTML =
+          filtered
+            .map((t) => {
+              const latest = state.latestByCase.get(t.id);
+              const badge = latest
+                ? `<a href="#run=${encodeURIComponent(latest.runId)}"><span class="badge ${latest.passed ? "pass" : "fail"}">${latest.passed ? "PASS" : "FAIL"}</span></a>`
+                : `<span class="badge neutral">—</span>`;
+              return `
+                <tr>
+                  <td>
+                    <code>${esc(t.id)}</code>
+                    ${t.summary ? `<div class="muted">${esc(t.summary)}</div>` : ""}
+                  </td>
+                  <td>${esc(t.title)}</td>
+                  <td><code>${esc(t.starter || "—")}</code></td>
+                  <td>${esc(t.category || "—")}</td>
+                  <td>${esc(t.difficulty || "—")}</td>
+                  <td><div class="tags">${(t.tags ?? []).map((g) => `<span class="tag">${esc(g)}</span>`).join("")}</div></td>
+                  <td>${badge}</td>
+                </tr>
+              `;
+            })
+            .join("") || '<tr><td colspan="7" class="empty">No matching cases.</td></tr>';
+      };
+
+      document.getElementById("case-search").addEventListener("input", (e) => {
+        state.caseQuery = e.target.value;
+        updateRows();
+      });
+      document.getElementById("case-cat").addEventListener("change", (e) => {
+        state.caseCategory = e.target.value;
+        updateRows();
+      });
+      updateRows();
+    }
+
+    function render() {
+      const hash = location.hash || "#runs";
+      const isCases = hash === "#cases";
+      const runMatch = hash.match(/^#run=(.+)$/);
+
+      document.getElementById("nav-runs").classList.toggle("active", !isCases);
+      document.getElementById("nav-cases").classList.toggle("active", isCases);
+
+      if (runMatch) {
+        renderRunDetail(decodeURIComponent(runMatch[1]));
+      } else if (isCases) {
+        renderCases();
+      } else {
+        state.expandedCases.clear();
+        state.detailStatus = "all";
+        renderRuns();
+      }
+    }
+
+    window.addEventListener("hashchange", render);
+    init();
+  </script>
+</body>
+</html>
