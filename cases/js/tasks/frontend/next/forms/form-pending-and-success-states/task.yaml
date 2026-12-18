@@ -1,0 +1,49 @@
+id: "frontend-form-pending-and-success-states-next"
+title: "Form Pending and Success States"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "nextjs"
+  - "forms"
+  - "server-actions"
+  - "pending-state"
+  - "success-state"
+  - "error-state"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+
+  - start:
+      command: "npm run start"
+      ready:
+        path: "/"
+        status: 200
+      timeoutMs: 60000
+
+  - browser:
+      path: "/"
+      timeoutMs: 60000
+      steps:
+        - expect: { label: Email }
+        - expect: { role: button, name: Submit }
+
+        - type: { label: Email, value: "alex@example.com" }
+        - click: { role: button, name: Submit }
+        - find: { role: button, name: "Submitting...", disabled: true }
+        - find: { text: "Submission successful" }
+
+        - type: { label: Email, value: "fail@example.com" }
+        - click: { role: button, name: Submit }
+        - find: { role: button, name: "Submitting...", disabled: true }
+        - find: { text: "Something went wrong. Please try again." }
+
+  - stop: true
