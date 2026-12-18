@@ -1,0 +1,41 @@
+id: "frontend-form-initial-values-update-react"
+title: "Form Initial Values Update"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "react"
+  - "forms"
+  - "initial-values"
+  - "form-state"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - expect: { label: Name, value: "Alex Smith" }
+        - expect: { label: Email, value: "alex@example.com" }
+        - expect: { label: Phone, value: "9876543210" }
+        - expect: { role: button, name: "Load next contact" }
+        - type: { label: Name, value: "Edited Name" }
+        - type: { label: Email, value: "edited@example.com" }
+        - type: { label: Phone, value: "0000000000" }
+        - click: { role: button, name: "Load next contact" }
+        - find: { label: Name, value: "Jordan Lee" }
+        - expect: { label: Email, value: "jordan@example.com" }
+        - expect: { label: Phone, value: "9123456780" }
+        - type: { label: Name, value: "Taylor" }
+        - expect: { label: Name, value: "Taylor" }
+        - click: { role: button, name: "Load next contact" }
+        - find: { label: Name, value: "Alex Smith" }
+        - expect: { label: Email, value: "alex@example.com" }
+        - expect: { label: Phone, value: "9876543210" }
