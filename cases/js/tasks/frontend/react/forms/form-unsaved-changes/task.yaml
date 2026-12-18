@@ -1,0 +1,55 @@
+id: "frontend-form-unsaved-changes-react"
+title: "Form Unsaved Changes Warning"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "forms"
+  - "navigation"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+checks:
+  - build: true
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - expect: { label: Name }
+        - expect: { label: Email }
+        - click: { role: link, name: "Other page" }
+        - find: { role: heading, name: "Other page" }
+        - expectNot: { role: dialog }
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - type: { label: Name, value: "Alice" }
+        - click: { role: link, name: "Other page" }
+        - find: { role: dialog }
+        - click: { role: button, name: "Stay" }
+        - expect: { label: Name, value: "Alice" }
+        - expectNot: { role: dialog }
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - type: { label: Name, value: "Alice" }
+        - click: { role: link, name: "Other page" }
+        - find: { role: dialog }
+        - click: { role: button, name: "Leave" }
+        - find: { role: heading, name: "Other page" }
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - type: { label: Name, value: "Alice" }
+        - click: { role: button, name: "Save" }
+        - click: { role: link, name: "Other page" }
+        - find: { role: heading, name: "Other page" }
+        - expectNot: { role: dialog }
+  - test:
+      command: "npm test -- tests/ui.test.jsx"
+      timeoutMs: 60000
