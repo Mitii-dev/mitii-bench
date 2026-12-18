@@ -1,0 +1,25 @@
+[
+    {
+        "time": "2026-10-28T19:02:08.000Z",
+        "eventType": "contact",
+        "category": "Carpenter",
+        "name": "Asha Rao",
+        "success": true
+    },
+    {
+        "time": "2026-10-28T19:02:19.028Z",
+        "eventType": "contact",
+        "category": "Electrician",
+        "name": "Ravi Kumar",
+        "success": false,
+        "error": "No contact found after save"
+    },
+    {
+        "time": "2026-10-28T19:05:02.441Z",
+        "eventType": "contact",
+        "category": "Electrician",
+        "name": "Dev Shah",
+        "success": false,
+        "error": "No contact found after save"
+    }
+]
