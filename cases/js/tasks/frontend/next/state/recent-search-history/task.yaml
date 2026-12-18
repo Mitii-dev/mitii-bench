@@ -1,0 +1,85 @@
+id: "frontend-recent-search-history-next"
+title: "Recent Search History"
+ecosystem: "js"
+starter: "next-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "search"
+  - "history"
+  - "duplicates"
+  - "widgets"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - type:
+            testId: "search-input"
+            value: "React"
+
+        - click:
+            testId: "add-search"
+
+        - expect:
+            testId: "recent-search-react"
+
+        - type:
+            testId: "search-input"
+            value: "React"
+
+        - click:
+            testId: "add-search"
+
+        - expect:
+            testId: "recent-search-react"
+            count: 1
+
+        - type:
+            testId: "search-input"
+            value: "Next JS"
+
+        - click:
+            testId: "add-search"
+
+        - expect:
+            testId: "recent-search-next-js"
+
+        - type:
+            testId: "search-input"
+            value: "Vue"
+
+        - click:
+            testId: "add-search"
+
+        - expect:
+            testId: "recent-search-vue"
+
+        - click:
+            testId: "remove-search-next-js"
+
+        - expectNot:
+            testId: "recent-search-next-js"
+
+        - expect:
+            testId: "recent-search-react"
+
+        - expect:
+            testId: "recent-search-vue"
+
+        - click:
+            testId: "clear-history"
+
+        - expectNot:
+            testId: "recent-search-react"
+
+        - expectNot:
+            testId: "recent-search-vue"
