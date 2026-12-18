@@ -1,0 +1,65 @@
+id: "frontend-form-currency-calculation-react"
+title: "Form Currency Calculation"
+ecosystem: "js"
+starter: "react-js"
+family: "frontend"
+packages: []
+difficulty: "easy"
+category: "frontend"
+language: "javascript"
+tags:
+  - "react"
+  - "forms"
+  - "currency"
+  - "calculations"
+  - "tax"
+  - "discount"
+  - "react-tasks"
+  - "vanilla"
+timeoutSec: 300
+promptFile: "prompt.md"
+readmeFile: "README.md"
+
+checks:
+  - build: true
+
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - expect: { label: "Unit Price" }
+        - expect: { label: Quantity }
+        - expect: { label: "Tax Rate (%)" }
+        - expect: { label: "Discount Rate (%)" }
+        - expect: { text: "Subtotal: 0.00" }
+        - expect: { text: "Discount: 0.00" }
+        - expect: { text: "Tax: 0.00" }
+        - expect: { text: "Final Total: 0.00" }
+
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - type: { label: "Unit Price", value: "100" }
+        - type: { label: Quantity, value: "2" }
+        - type: { label: "Discount Rate (%)", value: "10" }
+        - type: { label: "Tax Rate (%)", value: "8" }
+        - find: { text: "Subtotal: 200.00" }
+        - find: { text: "Discount: 20.00" }
+        - find: { text: "Tax: 14.40" }
+        - find: { text: "Final Total: 194.40" }
+
+  - ui:
+      entry: "src/App.jsx"
+      steps:
+        - type: { label: "Unit Price", value: "100" }
+        - type: { label: Quantity, value: "2" }
+        - type: { label: "Discount Rate (%)", value: "10" }
+        - type: { label: "Tax Rate (%)", value: "8" }
+        - type: { label: Quantity, value: "3" }
+        - find: { text: "Subtotal: 300.00" }
+        - find: { text: "Discount: 30.00" }
+        - find: { text: "Tax: 21.60" }
+        - find: { text: "Final Total: 291.60" }
+        - type: { label: "Discount Rate (%)", value: "20" }
+        - find: { text: "Discount: 60.00" }
+        - find: { text: "Tax: 19.20" }
+        - find: { text: "Final Total: 259.20" }
