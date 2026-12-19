@@ -1,0 +1,106 @@
+id: ops-folder-restructure-ts-lib
+title: "Restructure a 35-file TypeScript library"
+ecosystem: js
+starter: ts-lib
+family: repair
+difficulty: hard
+category: ops
+language: typescript
+tags: [typescript, repair, restructure, multi-file]
+timeoutSec: 900
+promptFile: prompt.md
+checks:
+  - typecheck: true
+  - build: true
+  - exists: { file: src/index.ts }
+  - exists: { file: src/cli/main.ts }
+  - exists: { file: src/config/env.ts }
+  - exists: { file: src/config/defaults.ts }
+  - exists: { file: src/domain/money.ts }
+  - exists: { file: src/domain/product.ts }
+  - exists: { file: src/domain/order.ts }
+  - exists: { file: src/domain/customer.ts }
+  - exists: { file: src/domain/inventory.ts }
+  - exists: { file: src/services/catalog.ts }
+  - exists: { file: src/services/pricing.ts }
+  - exists: { file: src/services/orders.ts }
+  - exists: { file: src/services/customers.ts }
+  - exists: { file: src/services/stock.ts }
+  - exists: { file: src/services/shipping.ts }
+  - exists: { file: src/services/payments.ts }
+  - exists: { file: src/services/notifications.ts }
+  - exists: { file: src/repos/productRepo.ts }
+  - exists: { file: src/repos/orderRepo.ts }
+  - exists: { file: src/repos/customerRepo.ts }
+  - exists: { file: src/http/router.ts }
+  - exists: { file: src/http/handlers.ts }
+  - exists: { file: src/http/errors.ts }
+  - exists: { file: src/utils/assert.ts }
+  - exists: { file: src/utils/dates.ts }
+  - exists: { file: src/utils/ids.ts }
+  - exists: { file: src/utils/strings.ts }
+  - exists: { file: src/utils/parse.ts }
+  - exists: { file: src/jobs/reconcile.ts }
+  - exists: { file: src/jobs/report.ts }
+  - exists: { file: src/types/api.ts }
+  - exists: { file: src/types/events.ts }
+  - exists: { file: src/shared/greet.ts }
+  - exists: { file: src/shared/legacyMoney.ts }
+  - exists: { file: src/shared/slug.ts }
+  - notExists: { file: src/greet.ts }
+  - notExists: { file: src/money.ts }
+  - notExists: { file: src/product.ts }
+  - notExists: { file: src/order.ts }
+  - notExists: { file: src/customer.ts }
+  - notExists: { file: src/inventory.ts }
+  - notExists: { file: src/catalog.ts }
+  - notExists: { file: src/pricing.ts }
+  - notExists: { file: src/orders.ts }
+  - notExists: { file: src/customers.ts }
+  - notExists: { file: src/stock.ts }
+  - notExists: { file: src/shipping.ts }
+  - notExists: { file: src/payments.ts }
+  - notExists: { file: src/notifications.ts }
+  - notExists: { file: src/productRepo.ts }
+  - notExists: { file: src/orderRepo.ts }
+  - notExists: { file: src/customerRepo.ts }
+  - notExists: { file: src/router.ts }
+  - notExists: { file: src/handlers.ts }
+  - notExists: { file: src/errors.ts }
+  - notExists: { file: src/env.ts }
+  - notExists: { file: src/defaults.ts }
+  - notExists: { file: src/assert.ts }
+  - notExists: { file: src/dates.ts }
+  - notExists: { file: src/ids.ts }
+  - notExists: { file: src/strings.ts }
+  - notExists: { file: src/parse.ts }
+  - notExists: { file: src/reconcile.ts }
+  - notExists: { file: src/report.ts }
+  - notExists: { file: src/api.ts }
+  - notExists: { file: src/events.ts }
+  - notExists: { file: src/main.ts }
+  - notExists: { file: lib/legacyMoney.ts }
+  - notExists: { file: helpers/slug.ts }
+  - contains:
+      file: src/index.ts
+      text: "./shared/greet.js"
+  - contains:
+      file: tsconfig.json
+      text: '"strict": true'
+  - contains:
+      file: tsconfig.json
+      text: '"src/**/*.ts"'
+  - notContains:
+      file: tsconfig.json
+      text: "lib/**/*.ts"
+  - notContains:
+      file: tsconfig.json
+      text: "helpers/**/*.ts"
+  - command:
+      label: leftover-folders-removed
+      run: node -e "const fs=require('fs'); if (fs.existsSync('lib') || fs.existsSync('helpers')) process.exit(1);"
+  - command:
+      label: at-least-30-ts-files
+      run: node -e "const fs=require('fs');const path=require('path');function walk(d){return fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);}const n=walk('src').filter(f=>f.endsWith('.ts')).length;if(n<30){console.error(n);process.exit(1);}console.log(n);"
+  - test:
+      command: node --test tests/restructure.test.js
