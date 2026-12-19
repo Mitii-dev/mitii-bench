@@ -53,33 +53,44 @@ export async function startVite(workspace) {
     throw new Error("browser checks require Vite in the workspace");
   }
   const port = await getFreePort();
-  const child = spawn(
-    viteBin,
-    ["--host", "127.0.0.1", "--port", String(port), "--strictPort"],
-    {
-      cwd: workspace,
-      stdio: ["ignore", "pipe", "pipe"],
-      detached: process.platform !== "win32",
-      env: { ...process.env, CI: "1" },
-    },
-  );
+  const args = [
+    "--host",
+    "127.0.0.1",
+    "--port",
+    String(port),
+    "--strictPort",
+  ];
+  const child = spawn(viteBin, args, {
+    cwd: workspace,
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: process.platform !== "win32",
+    shell: process.platform === "win32",
+    env: { ...process.env, CI: "1" },
+  });
   const url = `http://127.0.0.1:${port}`;
   const deadline = Date.now() + 20000;
   let lastError = "";
+  child.on("error", (error) => {
+    lastError = error.message;
+  });
   while (Date.now() < deadline) {
     if (child.exitCode != null) {
       throw new Error(`Vite exited before it was ready (${child.exitCode})`);
     }
     try {
       const response = await fetch(url);
-      if (response.ok || response.status === 404) return { child, url, port };
+      if (response.ok || response.status === 404) {
+        return { child, url, port };
+      }
     } catch (error) {
       lastError = error.message;
     }
     await new Promise((resolve) => setTimeout(resolve, 150));
   }
   stopChild(child);
-  throw new Error(`Vite server did not start${lastError ? `: ${lastError}` : ""}`);
+  throw new Error(
+    `Vite server did not start${lastError ? `: ${lastError}` : ""}`,
+  );
 }
 
 export async function openEntryPage(workspace, entry, viewport, timeoutMs = 30000) {
