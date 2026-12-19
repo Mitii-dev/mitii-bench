@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -17,13 +18,47 @@ import {
   parseTaskRef,
 } from "./loader.js";
 import { repoRoot, reportsDir, workspacesDir } from "./paths.js";
+import { runProcess } from "./process.js";
 import { diffSnapshots, snapshotTree } from "./snapshot.js";
 import {
   applyPatch,
   createWorkspace,
   ensureWorkspacePackages,
+  initGitWorkspace,
   linkFixtureNodeModules,
 } from "./workspace.js";
+
+function makeDryRunBeforeCheck(workspacePath, seededSnap) {
+  return async (check) => {
+    if (check.type === "agent_exit") {
+      return { type: "agent_exit", passed: true, details: "dry-run" };
+    }
+    if (check.type === "workspace_changed") {
+      const solvedSnap = snapshotTree(workspacePath);
+      const changed = diffSnapshots(seededSnap, solvedSnap).filter(
+        (p) =>
+          !p.startsWith("node_modules") &&
+          !p.startsWith("__bench__") &&
+          !p.startsWith("tests/") &&
+          !p.includes("/__bench__/") &&
+          !p.includes("oracle.test.js") &&
+          !p.includes(".test.") &&
+          !p.startsWith("package-lock.json"),
+      );
+      return {
+        type: "workspace_changed",
+        passed: changed.length > 0,
+        details: changed.join(", "),
+      };
+    }
+    return null;
+  };
+}
+
+function sumNullable(values) {
+  const nums = values.filter((v) => typeof v === "number" && Number.isFinite(v));
+  return nums.length > 0 ? nums.reduce((a, b) => a + b, 0) : null;
+}
 
 export async function dryRunTask(taskIdOrPath, options = {}) {
   const root = repoRoot();
@@ -39,8 +74,42 @@ export async function dryRunTask(taskIdOrPath, options = {}) {
   });
 
   try {
-    prepareSetup(ws.path, task);
-    await applySeed(ws.path, task);
+    await prepareWorkspace(ws.path, task);
+
+    if (task.steps?.length > 0) {
+      const stepReports = [];
+      const allChecks = [];
+      for (const step of task.steps) {
+        const before = snapshotTree(ws.path);
+        await applySolution(ws.path, task, step);
+        await ensureWorkspacePackages(ws.path, task, starterPath);
+        const after = snapshotTree(ws.path);
+        const results = await runCheckSuite(
+          step.checks,
+          { output: "dry-run", agentExitCode: 0, workspace: ws.path, before, after },
+          { beforeCheck: makeDryRunBeforeCheck(ws.path, before) },
+        );
+        const stepPassed = results.every((r) => r.passed);
+        stepReports.push({ id: step.id, passed: stepPassed, checks: results });
+        for (const r of results) allChecks.push({ ...r, step: step.id });
+        if (!stepPassed && step.stopOnFail !== false) break;
+      }
+      const passed =
+        stepReports.length === task.steps.length && stepReports.every((s) => s.passed);
+      const report = {
+        id: task.runId ?? task.id,
+        starter: task.starter,
+        base: task.starter,
+        mode: "dry-run",
+        passed,
+        workspace: ws.path,
+        steps: stepReports,
+        checks: allChecks,
+      };
+      writeCaseReport(root, runId, report);
+      return report;
+    }
+
     const seededSnap = snapshotTree(ws.path);
     await applySolution(ws.path, task);
     await ensureWorkspacePackages(ws.path, task, starterPath);
@@ -56,32 +125,7 @@ export async function dryRunTask(taskIdOrPath, options = {}) {
         before,
         after,
       },
-      {
-        beforeCheck: async (check) => {
-          if (check.type === "agent_exit") {
-            return { type: "agent_exit", passed: true, details: "dry-run" };
-          }
-          if (check.type === "workspace_changed") {
-            const solvedSnap = snapshotTree(ws.path);
-            const changed = diffSnapshots(seededSnap, solvedSnap).filter(
-              (p) =>
-                !p.startsWith("node_modules") &&
-                !p.startsWith("__bench__") &&
-                !p.startsWith("tests/") &&
-                !p.includes("/__bench__/") &&
-                !p.includes("oracle.test.js") &&
-                !p.includes(".test.") &&
-                !p.startsWith("package-lock.json"),
-            );
-            return {
-              type: "workspace_changed",
-              passed: changed.length > 0,
-              details: changed.join(", "),
-            };
-          }
-          return null;
-        },
-      },
+      { beforeCheck: makeDryRunBeforeCheck(ws.path, seededSnap) },
     );
     const passed = results.every((r) => r.passed);
     const report = {
@@ -114,8 +158,85 @@ export async function runTask(taskIdOrPath, options = {}) {
     keep: options.keep ?? config.keepWorkspaces,
   });
 
-  prepareSetup(ws.path, task);
-  await applySeed(ws.path, task);
+  await prepareWorkspace(ws.path, task);
+
+  if (task.steps?.length > 0) {
+    const stepReports = [];
+    const allChecks = [];
+    const sessions = [];
+    let lastAgent = { exitCode: 0, stdout: "", stderr: "", durationMs: 0, timedOut: false, skipped: false };
+
+    for (let i = 0; i < task.steps.length; i += 1) {
+      const step = task.steps[i];
+      const before = snapshotTree(ws.path);
+      let agentResult = { exitCode: 0, stdout: "", stderr: "", durationMs: 0, timedOut: false, skipped: false };
+
+      if (!options.skipAgent) {
+        agentResult = await runMitiiAgent({
+          workspace: ws.path,
+          prompt: step.prompt,
+          mode: step.mode ?? task.agent?.mode ?? "agent",
+          timeoutSec: step.timeoutSec ?? task.timeoutSec ?? config.timeoutSec ?? 300,
+          mitiiBin: config.mitiiBin,
+          env: config.env ?? {},
+          initWorkspace: i === 0,
+        });
+        lastAgent = agentResult;
+        const session = readMitiiSessionMetrics(ws.path);
+        if (session) sessions.push(session);
+      }
+
+      const after = snapshotTree(ws.path);
+      await ensureWorkspacePackages(ws.path, task, starterPath);
+      const results = await runCheckSuite(step.checks, {
+        output: `${agentResult.stdout}\n${agentResult.stderr}`,
+        agentExitCode: agentResult.exitCode,
+        workspace: ws.path,
+        before,
+        after,
+      });
+      const stepPassed = results.every((r) => r.passed);
+      stepReports.push({
+        id: step.id,
+        passed: stepPassed,
+        exitCode: agentResult.exitCode,
+        durationMs: agentResult.durationMs,
+        checks: results,
+      });
+      for (const r of results) allChecks.push({ ...r, step: step.id });
+      if (!stepPassed && step.stopOnFail !== false) break;
+    }
+
+    const passed =
+      stepReports.length === task.steps.length && stepReports.every((s) => s.passed);
+    const report = {
+      id: task.runId ?? task.id,
+      starter: task.starter,
+      base: task.starter,
+      mode: options.skipAgent ? "grade-only" : "agent",
+      passed,
+      agent: {
+        exitCode: lastAgent.exitCode,
+        durationMs: stepReports.reduce((a, s) => a + (s.durationMs ?? 0), 0),
+        timedOut: Boolean(lastAgent.timedOut),
+        skipped: Boolean(lastAgent.skipped),
+        model: sessions.at(-1)?.model ?? null,
+        startTime: sessions[0]?.startTime ?? null,
+        endTime: sessions.at(-1)?.endTime ?? null,
+        inputTokens: sumNullable(sessions.map((s) => s.inputTokens)),
+        outputTokens: sumNullable(sessions.map((s) => s.outputTokens)),
+        totalTokens: sumNullable(sessions.map((s) => s.totalTokens)),
+        modelCalls: sumNullable(sessions.map((s) => s.modelCalls)),
+        toolCalls: sumNullable(sessions.map((s) => s.toolCalls)),
+      },
+      workspace: ws.path,
+      steps: stepReports,
+      checks: allChecks,
+    };
+    writeCaseReport(root, runId, report);
+    return report;
+  }
+
   const before = snapshotTree(ws.path);
   let agentResult = { exitCode: 0, stdout: "", stderr: "", durationMs: 0, skipped: false };
 
@@ -300,6 +421,36 @@ export async function validateAll(root = repoRoot()) {
   return { ok: errors.length === 0, count: ids.size, errors };
 }
 
+async function prepareWorkspace(workspace, task) {
+  prepareSetup(workspace, task);
+  await applySeed(workspace, task);
+  if (task.setup?.git) {
+    await initGitWorkspace(workspace);
+  }
+  if (task.setup?.script) {
+    await runShellScript(workspace, task.setup.script, task.setup.env, "setup.script");
+  }
+}
+
+async function runShellScript(workspace, script, extraEnv = {}, label = "script") {
+  const env = { ...process.env, CI: "1", ...extraEnv };
+  delete env.GIT_DIR;
+  delete env.GIT_WORK_TREE;
+  const res = await runProcess({
+    command: script,
+    cwd: workspace,
+    timeoutMs: 120000,
+    shell: true,
+    env,
+  });
+  if (res.exitCode !== 0) {
+    throw new Error(
+      `${label} failed (exit ${res.exitCode}): ${String(res.stderr || res.stdout).trim().slice(0, 800)}`,
+    );
+  }
+  return res;
+}
+
 function prepareSetup(workspace, task) {
   const mock = task.setup?.mock;
   if (!mock) return;
@@ -337,7 +488,21 @@ async function applySeed(workspace, task) {
   return { method: "noop" };
 }
 
-async function applySolution(workspace, task) {
+async function applySolution(workspace, task, step = null) {
+  if (step?.solutionScript) {
+    await runShellScript(workspace, step.solutionScript, task.setup?.env, `step:${step.id}:solutionScript`);
+    return { method: "step-solution-script" };
+  }
+  if (!step && task.solutionScript) {
+    await runShellScript(workspace, task.solutionScript, task.setup?.env, "solutionScript");
+    return { method: "solution-script" };
+  }
+  if (!step && task.solutionScriptPath && existsSync(task.solutionScriptPath)) {
+    const script = readFileSync(task.solutionScriptPath, "utf8");
+    await runShellScript(workspace, script, task.setup?.env, "solution.sh");
+    return { method: "solution-sh" };
+  }
+
   const solutionDir = task.solutionDir ?? join(task.caseDir, "solution");
   const legacyPerStarter = join(task.caseDir, "resources", "solution", task.starter);
   const legacyPerBase = join(task.caseDir, "resources", "solution", `base-${task.starter}`);
@@ -440,6 +605,22 @@ function writeCaseReport(root, runId, report) {
   mkdirSync(dir, { recursive: true });
   const name = report.id ?? `step-${report.step}`;
   writeFileSync(join(dir, `${name}.json`), `${JSON.stringify(report, null, 2)}\n`);
+  const checkLines =
+    Array.isArray(report.steps) && report.steps.length > 0
+      ? report.steps.flatMap((s) => [
+          `### Step: \`${s.id}\` (${s.passed ? "PASS" : "FAIL"})`,
+          "",
+          ...(s.checks ?? []).map(
+            (c) => `- ${c.passed ? "PASS" : "FAIL"} \`${c.type}\`${c.details ? ` — ${c.details}` : ""}`,
+          ),
+          "",
+        ])
+      : [
+          ...(report.checks ?? []).map(
+            (c) => `- ${c.passed ? "PASS" : "FAIL"} \`${c.type}\`${c.details ? ` — ${c.details}` : ""}`,
+          ),
+          "",
+        ];
   const lines = [
     `# ${name}`,
     "",
@@ -448,10 +629,7 @@ function writeCaseReport(root, runId, report) {
     ...formatAgentMarkdown(report.agent),
     "## Checks",
     "",
-    ...(report.checks ?? []).map(
-      (c) => `- ${c.passed ? "PASS" : "FAIL"} \`${c.type}\`${c.details ? ` — ${c.details}` : ""}`,
-    ),
-    "",
+    ...checkLines,
   ];
   writeFileSync(join(dir, `${name}.md`), lines.join("\n"));
 }

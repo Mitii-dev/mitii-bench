@@ -239,6 +239,8 @@ Use `contains` for a marker the prompt requires, such as a `data-testid`. Do not
 | `workspace_changed: false` | No file may change. |
 | `workspace_unchanged: true` | Same as `workspace_changed: false`. |
 
+On a multi-step case, set `expectWorkspaceChanged: false` on a step when the prompt only changes git index state and should not auto-inject `workspace_changed`.
+
 ```yaml
 agent:
   mode: agent

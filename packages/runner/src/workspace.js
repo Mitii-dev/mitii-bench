@@ -49,6 +49,62 @@ export function linkFixtureNodeModules(fixturePath, workspacePath) {
   }
 }
 
+/**
+ * Initialize an isolated git repo inside a benchmark workspace and create a
+ * clean baseline commit of the starter + seed tree.
+ *
+ * Excludes `.mitii/` and `node_modules/` via `.git/info/exclude` (instead of
+ * `.gitignore`) so the working tree stays clean and `git clean -fd` preserves
+ * Mitii session logs needed for metrics.
+ */
+export async function initGitWorkspace(workspacePath) {
+  const env = { ...process.env };
+  delete env.GIT_DIR;
+  delete env.GIT_WORK_TREE;
+
+  const git = async (args) => {
+    const res = await runProcess({
+      command: "git",
+      args,
+      cwd: workspacePath,
+      timeoutMs: 30000,
+      env,
+    });
+    if (res.exitCode !== 0) {
+      throw new Error(
+        `git ${args.join(" ")} failed (exit ${res.exitCode}): ${String(res.stderr || res.stdout).trim()}`,
+      );
+    }
+    return res;
+  };
+
+  const initRes = await runProcess({
+    command: "git",
+    args: ["init", "-b", "main"],
+    cwd: workspacePath,
+    timeoutMs: 30000,
+    env,
+  });
+  if (initRes.exitCode !== 0) {
+    await git(["init"]);
+  }
+
+  await git(["config", "user.name", "mitii-bench"]);
+  await git(["config", "user.email", "bench@mitii.local"]);
+  await git(["config", "commit.gpgsign", "false"]);
+
+  const excludePath = join(workspacePath, ".git", "info", "exclude");
+  mkdirSync(dirname(excludePath), { recursive: true });
+  const existing = existsSync(excludePath) ? readFileSync(excludePath, "utf8") : "";
+  const lines = new Set(existing.split(/\r?\n/).filter(Boolean));
+  lines.add(".mitii/");
+  lines.add("node_modules/");
+  writeFileSync(excludePath, `${[...lines].join("\n")}\n`, "utf8");
+
+  await git(["add", "-A"]);
+  await git(["commit", "--allow-empty", "-m", "chore: initial baseline"]);
+}
+
 function packageResolves(root, name) {
   return existsSync(join(root, "node_modules", name)) || existsSync(join(root, "node_modules", name.split("/")[0]));
 }
