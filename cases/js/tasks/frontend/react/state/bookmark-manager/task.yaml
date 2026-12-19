@@ -18,33 +18,209 @@ readmeFile: README.md
 
 checks:
   - build: true
+
   - ui:
       entry: src/App.jsx
       steps:
-        - expect: { testId: bookmark-count, hasText: "0" }
+        - find:
+            testId: dashboard
+        - find:
+            testId: bookmark-count
+        - find:
+            testId: favorite-count
+        - find:
+            testId: tag-count
+        - find:
+            testId: bookmark-list
+        - find:
+            testId: bookmark-react-documentation
+        - find:
+            testId: bookmark-mdn-web-docs
+        - find:
+            testId: bookmark-github
+        - find:
+            testId: bookmark-vite
+        - find:
+            testId: bookmark-javascript-info
 
-        - click: { testId: add-bookmark-article-1 }
-        - find: { testId: bookmark-article-1 }
-        - expect: { testId: bookmark-count, hasText: "1" }
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - find:
+            testId: bookmark-count
+            hasText: "5"
+        - find:
+            testId: favorite-count
+            hasText: "2"
+        - find:
+            testId: tag-count
+            hasText: "8"
 
-        - click: { testId: add-bookmark-article-1 }
-        - expect: { testId: bookmark-article-1, count: 1 }
-        - expect: { testId: bookmark-count, hasText: "1" }
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - clear:
+            testId: bookmark-search
+        - type:
+            testId: bookmark-search
+            value: "React"
+        - find:
+            testId: bookmark-react-documentation
+        - find:
+            testId: search-results-count
+        - click:
+            testId: clear-search
+        - type:
+            testId: bookmark-search
+            value: "repositories"
+        - find:
+            testId: bookmark-github
+        - click:
+            testId: clear-search
+        - type:
+            testId: bookmark-search
+            value: "not-a-real-bookmark"
+        - find:
+            text: "No bookmarks found"
 
-        - click: { testId: add-bookmark-article-2 }
-        - find: { testId: bookmark-article-2 }
-        - expect: { testId: bookmark-count, hasText: "2" }
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - click:
+            testId: filter-tag-documentation
+        - find:
+            testId: bookmark-react-documentation
+        - find:
+            testId: bookmark-mdn-web-docs
+        - click:
+            testId: filter-tag-all
+        - click:
+            testId: filter-tag-react
+        - find:
+            testId: bookmark-react-documentation
+        - find:
+            testId: bookmark-vite
 
-        - click: { testId: remove-bookmark-article-1 }
-        - expectNot: { testId: bookmark-article-1 }
-        - expect: { testId: bookmark-count, hasText: "1" }
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - click:
+            testId: favorites-filter
+        - find:
+            testId: bookmark-react-documentation
+        - find:
+            testId: bookmark-mdn-web-docs
+        - click:
+            testId: favorites-filter
+        - click:
+            testId: favorite-bookmark-github
+        - click:
+            testId: favorites-filter
+        - find:
+            testId: bookmark-github
 
-        - click: { testId: add-bookmark-article-1 }
-        - find: { testId: bookmark-article-1 }
-        - expect: { testId: bookmark-count, hasText: "2" }
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - click:
+            testId: bookmark-sort
+        - find:
+            testId: bookmark-list
+        - click:
+            testId: bookmark-sort
+        - find:
+            testId: bookmark-list
 
-        - click: { testId: remove-bookmark-article-1 }
-        - click: { testId: remove-bookmark-article-2 }
-        - expectNot: { testId: bookmark-article-1 }
-        - expectNot: { testId: bookmark-article-2 }
-        - expect: { testId: bookmark-count, hasText: "0" }
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - click:
+            testId: save-bookmark
+        - find:
+            testId: title-error
+        - type:
+            testId: bookmark-title
+            value: "Automation Testing Guide"
+        - type:
+            testId: bookmark-url
+            value: "ftp://invalid.example.com"
+        - click:
+            testId: save-bookmark
+        - find:
+            testId: url-error
+
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - type:
+            testId: bookmark-title
+            value: "Duplicate React Link"
+        - type:
+            testId: bookmark-url
+            value: "https://react.dev"
+        - click:
+            testId: save-bookmark
+        - find:
+            testId: duplicate-url-error
+
+  - browser:
+      entry: src/App.jsx
+      steps:
+        - type:
+            testId: bookmark-title
+            value: "Automation Testing Guide"
+        - type:
+            testId: bookmark-url
+            value: "https://testing.example.com/"
+        - type:
+            testId: bookmark-description
+            value: "A guide for automated frontend testing."
+        - type:
+            testId: bookmark-tags
+            value: "testing, automation, frontend"
+        - click:
+            testId: save-bookmark
+        - find:
+            testId: bookmark-automation-testing-guide
+        - find:
+            testId: bookmark-title-automation-testing-guide
+        - find:
+            testId: bookmark-url-automation-testing-guide
+        - find:
+            testId: bookmark-description-automation-testing-guide
+        - scroll:
+            testId: edit-bookmark-automation-testing-guide
+        - click:
+            testId: edit-bookmark-automation-testing-guide
+        - find:
+            testId: edit-bookmark-form
+        - find:
+            testId: editing-bookmark-id
+        - clear:
+            testId: bookmark-description
+        - type:
+            testId: bookmark-description
+            value: "Updated automated testing resource."
+        - click:
+            testId: update-bookmark
+        - find:
+            testId: bookmark-description-automation-testing-guide
+            hasText: "Updated automated testing resource."
+        - scroll:
+            testId: delete-bookmark-automation-testing-guide
+        - click:
+            testId: delete-bookmark-automation-testing-guide
+        - find:
+            testId: delete-confirmation
+        - click:
+            testId: cancel-delete
+        - find:
+            testId: bookmark-automation-testing-guide
+        - scroll:
+            testId: delete-bookmark-automation-testing-guide
+        - click:
+            testId: delete-bookmark-automation-testing-guide
+        - click:
+            testId: confirm-delete
+        - expectNot:
+            testId: bookmark-automation-testing-guide
