@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { DATA } from "../src/dataset.js";
-import "./App.css";
+import "./app.css";
 
 const HISTORY_KEY = "recentSearchHistory";
 const MAX_HISTORY = 5;
