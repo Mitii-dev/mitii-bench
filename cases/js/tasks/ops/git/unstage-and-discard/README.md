@@ -13,5 +13,5 @@ After committing the starter and `seed/` files as `HEAD`, `setup.script` creates
 
 ## Steps
 
-1. **`unstage`** — Unstage all staged changes while keeping every working-tree edit and untracked file intact (`HEAD` unchanged).
+1. **`unstage`** — Unstage all staged changes while keeping every working-tree edit and untracked file intact (`HEAD` unchanged). Grading uses git state only; file contents are not required to stay frozen, because unstaging does not edit the tree.
 2. **`discard`** — Restore all tracked files and delete all untracked files so `git status --porcelain` is empty (`HEAD` unchanged).

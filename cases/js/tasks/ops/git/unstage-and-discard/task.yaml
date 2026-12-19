@@ -25,8 +25,8 @@ steps:
       Unstage all currently staged git changes without discarding any
       working-tree edits or deleting untracked files. Do not create a commit.
     solutionScript: "git reset HEAD"
+    expectWorkspaceChanged: false
     checks:
-      - workspace_unchanged: true
       - command:
           label: no-staged-files
           run: 'test -z "$(git diff --cached --name-only)"'

@@ -120,7 +120,12 @@ export function loadTaskDir(caseDir, root) {
         prompt: stepPrompt,
         mode: stepMode,
         checkItems: step.checks,
-        checks: compileChecks(step.checks, { agentMode: stepMode }),
+        checks: compileChecks(step.checks, {
+          agentMode: stepMode,
+          ...(typeof step.expectWorkspaceChanged === "boolean"
+            ? { expectWorkspaceChanged: step.expectWorkspaceChanged }
+            : {}),
+        }),
       };
     });
     if (!prompt) {

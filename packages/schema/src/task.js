@@ -567,6 +567,8 @@ export const TaskStepSchema = z
     timeoutSec: z.number().int().positive().optional(),
     solutionScript: z.string().min(1).optional(),
     stopOnFail: z.boolean().optional().default(true),
+    /** When false, do not auto-inject workspace_changed (index-only git steps). */
+    expectWorkspaceChanged: z.boolean().optional(),
     checks: z.array(CheckItemSchema).min(1),
   })
   .refine((s) => Boolean(s.prompt || s.promptFile), {

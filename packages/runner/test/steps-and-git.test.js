@@ -57,6 +57,9 @@ test("loadTaskDir loads multi-step git case without top-level prompt.md", () => 
     ["unstage", "discard"],
   );
   assert.ok(task.prompt.includes("Unstage"));
+  assert.equal(task.steps[0].expectWorkspaceChanged, false);
+  assert.ok(!task.steps[0].checks.some((c) => c.type === "workspace_unchanged"));
+  assert.ok(!task.steps[0].checks.some((c) => c.type === "workspace_changed"));
 });
 
 test("dryRunTask executes multi-step git continuation case in one workspace", async () => {
