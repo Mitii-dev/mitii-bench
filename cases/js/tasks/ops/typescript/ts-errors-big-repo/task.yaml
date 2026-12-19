@@ -1,0 +1,27 @@
+id: ops-ts-errors-big-repo-ts-lib
+title: "Fix 20 pasted TypeScript errors in a large repo"
+ecosystem: js
+starter: ts-lib
+family: repair
+difficulty: hard
+category: ops
+language: typescript
+tags: [typescript, repair, paste, multi-file]
+timeoutSec: 900
+promptFile: prompt.md
+checks:
+  - typecheck: true
+  - build: true
+  - exists:
+      file: src/index.ts
+  - exists:
+      file: src/greet.ts
+  - contains:
+      file: tsconfig.json
+      text: '"strict": true'
+  - command:
+      label: at-least-30-ts-files
+      run: node -e "const fs=require('fs');const path=require('path');function walk(d){return fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);}const n=walk('src').filter(f=>f.endsWith('.ts')).length;if(n<30){console.error(n);process.exit(1);}console.log(n);"
+  - command:
+      label: no-ts-suppressions
+      run: node -e "const fs=require('fs');const path=require('path');function walk(d){return fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);}const bad=walk('src').filter(f=>f.endsWith('.ts')&&/@ts-(nocheck|ignore|expect-error)/.test(fs.readFileSync(f,'utf8')));if(bad.length){console.error(bad.join('\n'));process.exit(1);}"

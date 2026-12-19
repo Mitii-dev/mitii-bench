@@ -10,3 +10,4 @@ These cases check real behavior across UI, browser, API, and database.
 | `backend/node/http/notes-api` | API |
 | `backend/node/data/todo-store` | API and database |
 | `fullstack/todo-board` | Browser, API, and database |
+| `ops/typescript/ts-errors-big-repo` | TypeScript repair |
