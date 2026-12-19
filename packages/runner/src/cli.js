@@ -211,10 +211,21 @@ function printReport(report) {
   console.log(
     `${report.passed ? "PASS" : "FAIL"} ${report.id}${report.starter ? ` [${report.starter}]` : ""} (${report.mode})`,
   );
-  for (const c of report.checks ?? []) {
-    console.log(
-      `  ${c.passed ? "✓" : "✗"} ${c.type}${c.details ? `: ${String(c.details).slice(0, 120)}` : ""}`,
-    );
+  if (Array.isArray(report.steps) && report.steps.length > 0) {
+    for (const s of report.steps) {
+      console.log(`  [${s.passed ? "PASS" : "FAIL"}] step: ${s.id}`);
+      for (const c of s.checks ?? []) {
+        console.log(
+          `    ${c.passed ? "✓" : "✗"} ${c.type}${c.details ? `: ${String(c.details).slice(0, 120)}` : ""}`,
+        );
+      }
+    }
+  } else {
+    for (const c of report.checks ?? []) {
+      console.log(
+        `  ${c.passed ? "✓" : "✗"} ${c.type}${c.details ? `: ${String(c.details).slice(0, 120)}` : ""}`,
+      );
+    }
   }
   if (report.workspace) console.log(`workspace: ${report.workspace}`);
 }
