@@ -1,8 +1,8 @@
-# Product Comparison Selection
+# Product Comparison App
 
-## Goal
+## Summary
 
-Allow users to select and manage products in a comparison list with duplicate prevention and a maximum selection limit.
+Tests product catalog discovery, search and category filtering, dynamic dashboard state, product comparison, selection limits, removal, clearing, and specification difference highlighting.
 
 ## Starter
 
@@ -10,18 +10,25 @@ Allow users to select and manage products in a comparison list with duplicate pr
 
 ## Packages
 
-_None beyond the starter._
+None beyond the starter.
 
 ## How we check
 
 - Project build.
-- Initial empty comparison list.
-- Adding products to the comparison list.
-- Preventing duplicate selections.
-- Enforcing the maximum of three selected products.
-- Removing a selected product.
-- Selecting another product after removing an existing selection.
-- Keeping the selection count synchronized.
+- Initial dashboard and catalog state.
+- Product cards displaying name, brand, category, price, and rating.
+- Search by product name or brand, including case-insensitive partial matching.
+- Clear search and restore catalog.
+- Filter products by category and combine filters.
+- Display no-results state.
+- Add products to comparison and update dashboard.
+- Prevent duplicate selections.
+- Enforce maximum of three selected products.
+- Display comparison table for at least two selected products.
+- Compare brand, category, price, rating, processor, RAM, storage, display, and battery.
+- Highlight differing specification values.
+- Remove individual products and update comparison.
+- Clear all selected products.
 
 ## Local verify
 

@@ -1,5 +1,6 @@
 id: "frontend-product-comparison-selection-next"
-title: "Product Comparison Selection"
+title: "Product Comparison App"
+description: "Tests product catalog discovery, search and category filtering, dynamic dashboard state, product comparison, selection limits, removal, clearing, and specification difference highlighting."
 ecosystem: "js"
 starter: "next-js"
 family: "frontend"
@@ -8,78 +9,139 @@ difficulty: "medium"
 category: "frontend"
 language: "javascript"
 tags:
-  - "products"
+  - "patterns"
+  - "state"
+  - "data"
   - "comparison"
-  - "selection"
-  - "widgets"
+  - "next-tasks"
 timeoutSec: 300
 promptFile: "prompt.md"
 readmeFile: "README.md"
 
 checks:
   - build: true
+
   - ui:
-      entry: app/page.jsx
+      entry: "app/page.jsx"
       steps:
-        # Verify initial state.
-        - expect:
-            testId: comparison-count
-            hasText: "0"
+        - expect: { testId: "comparison-dashboard" }
+        - expect: { testId: "total-products" }
+        - expect: { testId: "selected-products-count" }
+        - expect: { testId: "available-comparison-slots" }
+        - expect: { testId: "product-catalog" }
+        - expect: { testId: "comparison-section" }
+        - expect: { testId: "empty-comparison" }
+        - expect: { testId: "comparison-empty-state" }
 
-        # Select Product 1.
-        - click:
-            testId: product-option-1
-        - expect:
-            testId: comparison-count
-            hasText: "1"
-        - expect:
-            testId: comparison-item-1
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - find: { testId: "product-card-macbook-air-m4" }
+        - find: { testId: "product-name-macbook-air-m4" }
+        - find: { testId: "product-brand-macbook-air-m4" }
+        - find: { testId: "product-category-macbook-air-m4" }
+        - find: { testId: "product-price-macbook-air-m4" }
+        - find: { testId: "product-rating-macbook-air-m4" }
+        - find: { testId: "add-to-compare-macbook-air-m4" }
 
-        # Attempt duplicate selection.
-        - click:
-            testId: product-option-1
-        - expect:
-            testId: comparison-count
-            hasText: "1"
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - type: { testId: "product-search", value: "Galaxy" }
+        - find: { text: "Galaxy S25" }
+        - find: { testId: "search-results" }
 
-        # Select Products 2 and 3.
-        - click:
-            testId: product-option-2
-        - click:
-            testId: product-option-3
-        - expect:
-            testId: comparison-count
-            hasText: "3"
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - type: { testId: "product-search", value: "sam" }
+        - find: { text: "Samsung" }
+        - find: { testId: "search-results" }
 
-        # Attempt to exceed the selection limit.
-        - click:
-            testId: product-option-4
-        - expect:
-            testId: comparison-count
-            hasText: "3"
-        - expect:
-            testId: comparison-item-1
-        - expect:
-            testId: comparison-item-2
-        - expect:
-            testId: comparison-item-3
-        - expectNot:
-            testId: comparison-item-4
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - type: { testId: "product-search", value: "Galaxy" }
+        - click: { testId: "clear-search" }
+        - find: { testId: "product-card-macbook-air-m4" }
 
-        # Remove Product 2.
-        - click:
-            testId: remove-product-2
-        - expect:
-            testId: comparison-count
-            hasText: "2"
-        - expectNot:
-            testId: comparison-item-2
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - click: { testId: "category-filter" }
+        - click: { testId: "category-option-phone" }
+        - find: { testId: "active-category" }
+        - find: { testId: "product-card-galaxy-s25" }
 
-        # Select Product 4 after removal.
-        - click:
-            testId: product-option-4
-        - expect:
-            testId: comparison-count
-            hasText: "3"
-        - expect:
-            testId: comparison-item-4
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - type: { testId: "product-search", value: "NoMatchingProduct" }
+        - find: { testId: "no-search-results" }
+
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - click: { testId: "add-to-compare-macbook-air-m4" }
+        - find: { testId: "comparison-item-macbook-air-m4" }
+        - find: { testId: "selected-products-count" }
+        - find: { testId: "available-comparison-slots" }
+
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - click: { testId: "add-to-compare-macbook-air-m4" }
+        - click: { testId: "add-to-compare-galaxy-s25" }
+        - find: { testId: "comparison-table" }
+        - find: { testId: "comparison-header-macbook-air-m4" }
+        - find: { testId: "comparison-header-galaxy-s25" }
+        - find: { testId: "specification-row-brand" }
+        - find: { testId: "specification-row-category" }
+        - find: { testId: "specification-row-price" }
+        - find: { testId: "specification-row-rating" }
+        - find: { testId: "specification-row-processor" }
+        - find: { testId: "specification-row-ram" }
+        - find: { testId: "specification-row-storage" }
+        - find: { testId: "specification-row-display" }
+        - find: { testId: "specification-row-battery" }
+
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - click: { testId: "add-to-compare-macbook-air-m4" }
+        - click: { testId: "add-to-compare-galaxy-s25" }
+        - find: { testId: "specification-different-processor" }
+        - find: { testId: "specification-different-ram" }
+        - find: { testId: "specification-different-storage" }
+        - find: { testId: "specification-different-display" }
+        - find: { testId: "specification-different-battery" }
+
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - click: { testId: "add-to-compare-macbook-air-m4" }
+        - click: { testId: "add-to-compare-galaxy-s25" }
+        - click: { testId: "add-to-compare-ipad-air-m3" }
+        - find: { testId: "comparison-limit-message" }
+        - find: { testId: "selected-products-count" }
+        - find: { testId: "available-comparison-slots" }
+
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - click: { testId: "add-to-compare-macbook-air-m4" }
+        - click: { testId: "add-to-compare-galaxy-s25" }
+        - click: { testId: "remove-product-macbook-air-m4" }
+        - find: { testId: "comparison-item-galaxy-s25" }
+        - expectNot: { testId: "comparison-table" }
+        - find: { testId: "comparison-empty-state" }
+
+  - ui:
+      entry: "app/page.jsx"
+      steps:
+        - click: { testId: "add-to-compare-macbook-air-m4" }
+        - click: { testId: "add-to-compare-galaxy-s25" }
+        - click: { testId: "clear-comparison" }
+        - find: { testId: "empty-comparison" }
+        - find: { testId: "comparison-cleared-message" }
+        - find: { testId: "available-comparison-slots" }
