@@ -1,0 +1,241 @@
+id: frontend-preference-settings-react
+title: Preference Settings
+ecosystem: js
+starter: react-js
+family: frontend
+packages: []
+difficulty: easy
+category: frontend
+language: javascript
+tags:
+  - preferences
+  - toggles
+  - settings
+  - state-management
+timeoutSec: 300
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - ui:
+      entry: src/App.jsx
+      steps:
+        # Initial dashboard metrics
+        - expect: { testId: notification-dashboard }
+        - expect: { testId: total-channels, hasText: "18" }
+        - expect: { testId: enabled-count, hasText: "11" }
+        - expect: { testId: enabled-percentage, hasText: "61%" }
+        - expect: { testId: delivery-frequency-summary, hasText: "Instant" }
+        - expect: { testId: save-status, hasText: "All changes saved" }
+
+        # Channel summaries
+        - expect: { testId: channel-summary-email, hasText: "5 / 6" }
+        - expect: { testId: channel-summary-push, hasText: "4 / 6" }
+        - expect: { testId: channel-summary-sms, hasText: "2 / 6" }
+
+  - ui:
+      entry: src/App.jsx
+      steps:
+        # Preference list and initial channel states
+        - click: { testId: nav-notifications }
+        - expect: { testId: preference-list }
+        - expect: { testId: preference-product-updates }
+        - expect: { testId: preference-security-alerts }
+        - expect: { testId: preference-billing-payments }
+        - expect: { testId: preference-weekly-reports }
+        - expect: { testId: preference-tips-recommendations }
+        - expect: { testId: preference-system-maintenance }
+
+        - expect: { testId: product-updates-email, checked: true }
+        - expect: { testId: product-updates-push, checked: true }
+        - expect: { testId: product-updates-sms, checked: false }
+        - expect: { testId: security-alerts-sms, checked: true }
+        - expect: { testId: billing-payments-push, checked: false }
+
+        # Individual preference toggle
+        - click: { testId: product-updates-email }
+        - expect: { testId: product-updates-email, checked: false }
+        - expect: { testId: save-status, hasText: "Unsaved changes" }
+
+        # Verify dashboard metrics after individual toggle
+        - click: { testId: nav-overview }
+        - expect: { testId: enabled-count, hasText: "10" }
+        - expect: { testId: enabled-percentage, hasText: "56%" }
+        - expect: { testId: save-status, hasText: "Unsaved changes" }
+
+        # Enable all channels
+        - click: { testId: nav-notifications }
+        - click: { testId: enable-all }
+        - expect: { testId: product-updates-email, checked: true }
+        - expect: { testId: product-updates-push, checked: true }
+        - expect: { testId: product-updates-sms, checked: true }
+        - expect: { testId: enable-all, disabled: true }
+        - expect: { testId: disable-all, disabled: false }
+
+        - click: { testId: nav-overview }
+        - expect: { testId: enabled-count, hasText: "18" }
+        - expect: { testId: enabled-percentage, hasText: "100%" }
+
+        # Disable all channels
+        - click: { testId: nav-notifications }
+        - click: { testId: disable-all }
+        - expect: { testId: product-updates-email, checked: false }
+        - expect: { testId: product-updates-push, checked: false }
+        - expect: { testId: product-updates-sms, checked: false }
+        - expect: { testId: disable-all, disabled: true }
+        - expect: { testId: enable-all, disabled: false }
+
+        - click: { testId: nav-overview }
+        - expect: { testId: enabled-count, hasText: "0" }
+        - expect: { testId: enabled-percentage, hasText: "0%" }
+
+        # Individual toggle after bulk disable
+        - click: { testId: nav-notifications }
+        - click: { testId: product-updates-push }
+        - expect: { testId: product-updates-push, checked: true }
+
+        - click: { testId: nav-overview }
+        - expect: { testId: enabled-count, hasText: "1" }
+
+  - ui:
+      entry: src/App.jsx
+      steps:
+        # Search by preference title
+        - click: { testId: nav-notifications }
+        - type: { testId: preference-search, value: "Security" }
+        - expect: { testId: preference-security-alerts }
+        - expectNot: { testId: preference-product-updates }
+
+        # Search by description
+        - type: { testId: preference-search, value: "suspicious activity" }
+        - expect: { testId: preference-security-alerts }
+
+        # Search empty state
+        - type: { testId: preference-search, value: "no matching preference" }
+        - find: { testId: empty-state }
+        - click: { testId: clear-filters }
+        - expect: { testId: preference-product-updates }
+        - expect: { testId: preference-security-alerts }
+
+        # Enabled filter
+        - click: { testId: weekly-reports-email }
+        - focus: { testId: preference-filter }
+        - press: Home
+        - press: ArrowDown
+        - press: Enter
+        - expect: { testId: preference-product-updates }
+
+        # Disabled filter
+        - focus: { testId: preference-filter }
+        - press: Home
+        - press: ArrowDown
+        - press: ArrowDown
+        - press: Enter
+        - expect: { testId: preference-weekly-reports }
+
+        # Return to all preferences
+        - focus: { testId: preference-filter }
+        - press: Home
+        - press: Enter
+        - expect: { testId: preference-product-updates }
+        - expect: { testId: preference-security-alerts }
+
+  - ui:
+      entry: src/App.jsx
+      steps:
+        # Delivery frequency changes
+        - click: { testId: nav-delivery }
+        - expect: { testId: delivery-frequency }
+        - focus: { testId: delivery-frequency }
+        - press: Home
+        - press: ArrowDown
+        - press: Enter
+        - click: { testId: nav-overview }
+        - expect: { testId: delivery-frequency-summary }
+
+        - click: { testId: nav-delivery }
+        - focus: { testId: delivery-frequency }
+        - press: Home
+        - press: ArrowDown
+        - press: ArrowDown
+        - press: Enter
+        - click: { testId: nav-overview }
+        - expect: { testId: delivery-frequency-summary }
+
+        # Quiet hours default and toggle
+        - click: { testId: nav-delivery }
+        - expect: { testId: quiet-hours-toggle, checked: false }
+        - expect: { testId: quiet-hours-start, disabled: true }
+        - expect: { testId: quiet-hours-end, disabled: true }
+
+        - click: { testId: quiet-hours-toggle }
+        - expect: { testId: quiet-hours-toggle, checked: true }
+        - expect: { testId: quiet-hours-start, disabled: false }
+        - expect: { testId: quiet-hours-end, disabled: false }
+
+        # Update quiet hours
+        - type: { testId: quiet-hours-start, value: "23:00" }
+        - type: { testId: quiet-hours-end, value: "07:00" }
+        - expect: { testId: quiet-hours-start, value: "23:00" }
+        - expect: { testId: quiet-hours-end, value: "07:00" }
+
+        # Turn quiet hours off
+        - click: { testId: quiet-hours-toggle }
+        - expect: { testId: quiet-hours-toggle, checked: false }
+        - expect: { testId: quiet-hours-start, disabled: true }
+        - expect: { testId: quiet-hours-end, disabled: true }
+
+  - ui:
+      entry: src/App.jsx
+      steps:
+        # Save and discard button states
+        - click: { testId: nav-notifications }
+        - expect: { testId: save-changes, disabled: true }
+        - expect: { testId: reset-changes, disabled: true }
+
+        # Save an individual change
+        - click: { testId: product-updates-email }
+        - expect: { testId: save-status, hasText: "Unsaved changes" }
+        - expect: { testId: save-changes, disabled: false }
+        - expect: { testId: reset-changes, disabled: false }
+
+        - click: { testId: save-changes }
+        - expect: { testId: save-status, hasText: "All changes saved" }
+        - expect: { testId: save-changes, disabled: true }
+        - expect: { testId: reset-changes, disabled: true }
+        - find: { testId: toast }
+        - click: { testId: dismiss-toast }
+        - expectNot: { testId: toast }
+
+        # Discard unsaved changes and restore saved state
+        - click: { testId: product-updates-push }
+        - expect: { testId: save-status, hasText: "Unsaved changes" }
+        - click: { testId: reset-changes }
+        - expect: { testId: product-updates-email, checked: false }
+        - expect: { testId: product-updates-push, checked: true }
+        - expect: { testId: save-status, hasText: "All changes saved" }
+        - find: { testId: toast }
+        - click: { testId: dismiss-toast }
+        - expectNot: { testId: toast }
+
+  - ui:
+      entry: src/App.jsx
+      steps:
+        # Sidebar navigation
+        - click: { testId: nav-overview }
+        - expect: { testId: total-channels }
+        - expect: { testId: enabled-count }
+
+        - click: { testId: nav-notifications }
+        - expect: { testId: preference-list }
+
+        - click: { testId: nav-delivery }
+        - expect: { testId: delivery-frequency }
+        - expect: { testId: quiet-hours-toggle }
+
+        - click: { testId: nav-overview }
+        - expect: { testId: channel-summary-email }
+        - expect: { testId: channel-summary-push }
+        - expect: { testId: channel-summary-sms }
