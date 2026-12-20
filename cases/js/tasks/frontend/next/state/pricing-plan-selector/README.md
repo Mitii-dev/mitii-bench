@@ -2,7 +2,7 @@
 
 ## Goal
 
-Allow users to select pricing plans and switch between monthly and yearly billing.
+Build a functional subscription plan management app that allows users to browse and compare plans, select billing cycles, subscribe, and manage their subscriptions.
 
 ## Starter
 
@@ -15,13 +15,20 @@ _None beyond the starter._
 ## How we check
 
 - Project build.
-- Default Basic plan selection.
-- Monthly pricing for the selected plan.
-- Switching to yearly billing.
-- Correct yearly pricing.
+- Initial subscription dashboard and empty state.
+- Displaying Basic, Pro, and Premium plans with features and pricing.
+- Selecting a plan and updating the subscription summary.
+- Switching between monthly and yearly billing.
+- Correct yearly pricing, discounts, and annual savings.
 - Preserving the selected plan when billing changes.
-- Updating the price when selecting another plan.
-- Switching back to monthly billing.
+- Feature comparison across plans and highlighting the selected plan.
+- Subscription summary synchronization with selected plan and billing cycle.
+- Subscription confirmation and activation.
+- Preventing duplicate or invalid subscription actions.
+- Upgrading and downgrading subscriptions.
+- Cancelling and reactivating subscriptions.
+- Correct dashboard status and subscription details after management actions.
+- Disabling unavailable actions and handling invalid transitions.
 
 ## Local verify
 

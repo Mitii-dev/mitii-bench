@@ -18,62 +18,185 @@ readmeFile: "README.md"
 
 checks:
   - build: true
+
+  # Initial dashboard and empty subscription state.
   - ui:
       entry: app/page.jsx
       steps:
-        # Verify the default plan and monthly price.
-        - expect:
-            testId: selected-plan
-            hasText: "Basic"
-        - expect:
-            testId: plan-price
-            hasText: "$10"
-        - expect:
-            testId: billing-period
-            hasText: "month"
+        - expect: { testId: subscription-dashboard }
+        - expect: { testId: subscription-status, hasText: "No Subscription" }
+        - find: { text: "No active subscription" }
+        - expect: { testId: plan-catalog }
+        - expect: { testId: select-plan-basic }
+        - expect: { testId: select-plan-pro }
+        - expect: { testId: select-plan-premium }
+        - expect: { testId: subscription-summary }
+        - expect: { testId: subscription-management }
+        - expect: { testId: subscribe-button, enabled: true }
 
-        # Select Pro using monthly billing.
-        - click:
-            testId: plan-option-pro
-        - expect:
-            testId: selected-plan
-            hasText: "Pro"
-        - expect:
-            testId: plan-price
-            hasText: "$20"
+  # Plan selection and synchronized selection/summary.
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - click: { testId: select-plan-basic }
+        - expect: { testId: selected-plan, hasText: "Basic" }
+        - expect: { testId: selected-plan-indicator, hasText: "Selected Plan" }
+        - click: { testId: select-plan-pro }
+        - expect: { testId: selected-plan, hasText: "Pro" }
+        - click: { testId: select-plan-premium }
+        - expect: { testId: selected-plan, hasText: "Premium" }
 
-        # Switch to yearly billing.
-        - click:
-            testId: billing-yearly
-        - expect:
-            testId: selected-plan
-            hasText: "Pro"
-        - expect:
-            testId: plan-price
-            hasText: "$200"
-        - expect:
-            testId: billing-period
-            hasText: "year"
+  # Monthly/yearly billing, prices, discount, savings and synchronized summary.
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - click: { testId: select-plan-basic }
+        - click: { testId: billing-monthly }
+        - expect: { testId: selected-billing-cycle, hasText: "monthly" }
+        - expect: { testId: summary-price, hasText: "$10" }
+        - expect: { testId: summary-total, hasText: "$10" }
+        - click: { testId: billing-yearly }
+        - expect: { testId: selected-billing-cycle, hasText: "yearly" }
+        - expect: { testId: original-price, hasText: "$120" }
+        - expect: { testId: discounted-price, hasText: "$100" }
+        - expect: { testId: annual-savings, hasText: "$20" }
+        - expect: { testId: summary-discount, hasText: "$20" }
+        - expect: { testId: summary-price, hasText: "$100" }
+        - expect: { testId: summary-total, hasText: "$100" }
 
-        # Select Premium while yearly billing is active.
-        - click:
-            testId: plan-option-premium
-        - expect:
-            testId: selected-plan
-            hasText: "Premium"
-        - expect:
-            testId: plan-price
-            hasText: "$300"
+  # Pricing values across all plans and yearly discounts.
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - expect: { testId: plan-card-basic, hasText: "$10" }
+        - expect: { testId: plan-card-pro, hasText: "$20" }
+        - expect: { testId: plan-card-premium, hasText: "$30" }
+        - click: { testId: billing-yearly }
+        - expect: { testId: plan-card-basic, hasText: "$100" }
+        - expect: { testId: plan-card-pro, hasText: "$200" }
+        - expect: { testId: plan-card-premium, hasText: "$300" }
 
-        # Switch back to monthly billing.
-        - click:
-            testId: billing-monthly
+  # Plan features and comparison data.
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - expect: { testId: feature-comparison }
+        - expect: { testId: feature-row-storage }
+        - expect: { testId: feature-row-teamMembers }
+        - expect: { testId: feature-row-projects }
+        - expect: { testId: feature-row-premiumSupport }
+        - expect: { testId: feature-value-basic-storage, hasText: "10 GB" }
+        - expect: { testId: feature-value-pro-storage, hasText: "100 GB" }
+        - expect: { testId: feature-value-premium-storage, hasText: "1 TB" }
+        - expect: { testId: feature-value-basic-teamMembers, hasText: "1" }
+        - expect: { testId: feature-value-pro-teamMembers, hasText: "10" }
+        - expect: { testId: feature-value-premium-teamMembers, hasText: "100" }
+        - expect: { testId: feature-value-basic-projects, hasText: "3" }
+        - expect: { testId: feature-value-pro-projects, hasText: "25" }
         - expect:
-            testId: selected-plan
-            hasText: "Premium"
-        - expect:
-            testId: plan-price
-            hasText: "$30"
-        - expect:
-            testId: billing-period
-            hasText: "month"
+            { testId: feature-value-premium-projects, hasText: "Unlimited" }
+        - click: { testId: select-plan-pro }
+        - expect: { testId: selected-plan-column, hasText: "Pro" }
+
+  # Subscription confirmation: review details, then confirm activation.
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - click: { testId: select-plan-pro }
+        - click: { testId: billing-yearly }
+        - click: { testId: subscribe-button }
+        - expect: { testId: subscription-confirmation }
+        - expect: { role: dialog, hasText: "Pro" }
+        - expect: { role: dialog, hasText: "yearly" }
+        - expect: { role: dialog, hasText: "$200" }
+        - click: { testId: confirm-subscription }
+        - expect: { testId: subscription-status, hasText: "Active" }
+        - expect: { testId: current-plan, hasText: "Pro" }
+        - expect: { testId: current-billing-cycle, hasText: "yearly" }
+        - expect: { testId: current-subscription-price, hasText: "$200" }
+        - expect: { testId: next-billing-date }
+        - expect: { testId: subscribe-button, enabled: false }
+
+  # Closing or cancelling subscription confirmation must not activate.
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - click: { testId: select-plan-basic }
+        - click: { testId: subscribe-button }
+        - expect: { testId: subscription-confirmation }
+        - click: { testId: close-confirmation-dialog }
+        - expectNot: { testId: subscription-confirmation }
+        - expect: { testId: subscription-status, hasText: "No Subscription" }
+        - click: { testId: subscribe-button }
+        - click: { testId: cancel-subscription-action }
+        - expectNot: { testId: subscription-confirmation }
+        - expect: { testId: subscription-status, hasText: "No Subscription" }
+
+  # Upgrade and downgrade update the active subscription and dashboard.
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - click: { testId: select-plan-basic }
+        - click: { testId: subscribe-button }
+        - click: { testId: confirm-subscription }
+        - click: { testId: upgrade-plan }
+        - expect: { testId: current-plan, hasText: "Pro" }
+        - expect: { testId: current-subscription-price, hasText: "$20" }
+        - expect: { testId: selected-plan, hasText: "Pro" }
+        - click: { testId: upgrade-plan }
+        - expect: { testId: current-plan, hasText: "Premium" }
+        - expect: { testId: current-subscription-price, hasText: "$30" }
+        - click: { testId: downgrade-plan }
+        - expect: { testId: current-plan, hasText: "Pro" }
+        - click: { testId: downgrade-plan }
+        - expect: { testId: current-plan, hasText: "Basic" }
+        - expect: { testId: current-subscription-price, hasText: "$10" }
+
+  # Invalid boundary transitions are unavailable.
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - click: { testId: select-plan-basic }
+        - click: { testId: subscribe-button }
+        - click: { testId: confirm-subscription }
+        - expect: { testId: downgrade-plan, enabled: false }
+        - click: { testId: upgrade-plan }
+        - click: { testId: upgrade-plan }
+        - expect: { testId: upgrade-plan, enabled: false }
+        - expect: { testId: current-plan, hasText: "Premium" }
+
+  # Cancellation requires confirmation and changes subscription status.
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - click: { testId: select-plan-pro }
+        - click: { testId: subscribe-button }
+        - click: { testId: confirm-subscription }
+        - click: { testId: cancel-subscription }
+        - expect: { role: dialog, hasText: "cancel" }
+        - click: { testId: confirm-cancellation }
+        - expect: { testId: subscription-status, hasText: "Cancelled" }
+        - expect: { testId: current-plan, hasText: "Pro" }
+        - expect: { testId: current-billing-cycle, hasText: "monthly" }
+        - expect: { testId: current-subscription-price, hasText: "$20" }
+        - expect: { testId: cancel-subscription, enabled: false }
+        - expect: { testId: upgrade-plan, enabled: false }
+        - expect: { testId: downgrade-plan, enabled: false }
+        - expect: { testId: reactivate-subscription, enabled: true }
+
+  # Reactivation restores active status and management actions.
+  - ui:
+      entry: app/page.jsx
+      steps:
+        - click: { testId: select-plan-basic }
+        - click: { testId: subscribe-button }
+        - click: { testId: confirm-subscription }
+        - click: { testId: cancel-subscription }
+        - click: { testId: confirm-cancellation }
+        - click: { testId: reactivate-subscription }
+        - expect: { testId: subscription-status, hasText: "Active" }
+        - expect: { testId: current-plan, hasText: "Basic" }
+        - expect: { testId: current-subscription-price, hasText: "$10" }
+        - expect: { testId: cancel-subscription, enabled: true }
+        - expect: { testId: reactivate-subscription, enabled: false }
+        - expect: { testId: subscribe-button, enabled: false }
