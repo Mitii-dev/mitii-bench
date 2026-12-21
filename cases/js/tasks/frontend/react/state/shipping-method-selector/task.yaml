@@ -1,49 +1,107 @@
 id: frontend-shipping-method-selector-react
-title: Shipping Method Selector
+title: "Shipping & Checkout Configuration"
 ecosystem: js
 starter: react-js
 family: frontend
-packages: []
-difficulty: easy
+difficulty: medium
 category: frontend
 language: javascript
 tags:
-  - shipping
   - checkout
-  - order-total
-  - widgets
+  - shipping
+  - forms
 timeoutSec: 300
 promptFile: prompt.md
 readmeFile: README.md
 
 checks:
   - build: true
+
+  # Initial checkout state and order summary
   - ui:
       entry: src/App.jsx
       steps:
-        # Verify initial order summary
-        - expect: { testId: order-summary }
-        - expect: { testId: order-subtotal, hasText: "$50.00" }
-        - expect: { testId: shipping-cost, hasText: "$5.00" }
-        - expect: { testId: order-total, hasText: "$55.00" }
-
-        # Verify available shipping methods
         - expect: { testId: shipping-methods }
-        - expect: { testId: shipping-method-standard }
-        - expect: { testId: shipping-method-express }
-        - expect: { testId: shipping-method-pickup }
+        - expect: { testId: delivery-address }
+        - expect: { testId: delivery-scheduling }
+        - expect: { testId: order-summary }
+        - expect: { testId: order-subtotal }
+        - expect: { testId: shipping-cost }
+        - expect: { testId: discount-amount }
+        - expect: { testId: tax-amount }
+        - expect: { testId: order-total }
+        - expect: { testId: checkout-button }
 
-        # Select Express Shipping
+  # Shipping method selection updates checkout state
+  - ui:
+      entry: src/App.jsx
+      steps:
         - click: { testId: shipping-method-express }
-        - expect: { testId: shipping-cost, hasText: "$15.00" }
-        - expect: { testId: order-total, hasText: "$65.00" }
+        - expect: { testId: selected-shipping-method, hasText: "/Express/i" }
+        - expect: { testId: shipping-eligibility }
+        - expect: { testId: shipping-cost-express }
+        - expect: { testId: order-total }
 
-        # Select Store Pickup
+  # Pickup selection switches to pickup scheduling
+  - ui:
+      entry: src/App.jsx
+      steps:
         - click: { testId: shipping-method-pickup }
-        - expect: { testId: shipping-cost, hasText: "$0.00" }
-        - expect: { testId: order-total, hasText: "$50.00" }
+        - find: { text: "/Pickup Scheduling/i" }
+        - expect: { testId: selected-shipping-method, hasText: "/Pickup/i" }
+        - expect: { testId: shipping-cost-pickup }
 
-        # Switch back to Standard Shipping
+  # New address validation prevents checkout with incomplete details
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - click: { testId: address-selector }
+        - expect: { testId: address-full-name }
+        - expect: { testId: address-street }
+        - expect: { testId: address-city }
+        - expect: { testId: address-postal-code }
+        - expect: { testId: address-country }
+        - expect: { testId: checkout-button, disabled: true }
+
+  # Completing address fields updates validation
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - type: { testId: address-full-name, value: "Test Customer" }
+        - type: { testId: address-street, value: "10 Example Street" }
+        - type: { testId: address-city, value: "Bengaluru" }
+        - type: { testId: address-postal-code, value: "560001" }
+        - type: { testId: address-country, value: "India" }
+        - find: { testId: address-validation-message, hasText: "/valid/i" }
+
+  # Promo code feedback and discount state
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - type: { testId: promo-code-input, value: "INVALIDCODE" }
+        - click: { testId: apply-promo-code }
+        - find: { testId: promo-code-message, hasText: "/invalid/i" }
+
+  # Scheduling requires a selected date/time before checkout
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - expect: { testId: delivery-scheduling }
+        - expect: { testId: checkout-button, disabled: true }
+
+    # Delivery scheduling changes based on selected shipping method
+  - ui:
+      entry: src/App.jsx
+      steps:
         - click: { testId: shipping-method-standard }
-        - expect: { testId: shipping-cost, hasText: "$5.00" }
-        - expect: { testId: order-total, hasText: "$55.00" }
+        - expect: { testId: delivery-date }
+        - expect: { testId: delivery-time-slot }
+        - click: { testId: delivery-date }
+        - click: { testId: delivery-time-slot }
+        - click: { testId: shipping-method-express }
+        - expect: { testId: delivery-date }
+        - expect: { testId: delivery-time-slot }
+        - click: { testId: shipping-method-pickup }
+        - click: { testId: pickup-time-slot }
+        - press: { key: ArrowDown }
+        - press: { key: Enter }
