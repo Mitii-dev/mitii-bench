@@ -557,6 +557,24 @@ export function starterFromLegacy(task) {
   return null;
 }
 
+export const TaskStepSchema = z
+  .object({
+    id: z.string().min(1).optional(),
+    title: z.string().min(1).optional(),
+    prompt: z.string().optional(),
+    promptFile: z.string().min(1).optional(),
+    mode: z.enum(["agent", "ask", "plan"]).optional(),
+    timeoutSec: z.number().int().positive().optional(),
+    solutionScript: z.string().min(1).optional(),
+    stopOnFail: z.boolean().optional().default(true),
+    /** When false, do not auto-inject workspace_changed (index-only git steps). */
+    expectWorkspaceChanged: z.boolean().optional(),
+    checks: z.array(CheckItemSchema).min(1),
+  })
+  .refine((s) => Boolean(s.prompt || s.promptFile), {
+    message: "each step requires prompt or promptFile",
+  });
+
 export const TaskSchema = z
   .object({
     id: z.string().min(1),
@@ -579,13 +597,16 @@ export const TaskSchema = z
     promptFile: z.string().optional().default("prompt.md"),
     readmeFile: z.string().optional().default("README.md"),
     rationale: z.string().optional(),
+    solutionScript: z.string().min(1).optional(),
     setup: z
       .object({
+        git: z.boolean().optional(),
         script: z.string().optional(),
         mock: z.string().optional(),
         env: z.record(z.string()).optional(),
       })
       .optional(),
+    steps: z.array(TaskStepSchema).min(1).optional(),
     checks: z.array(CheckItemSchema).optional().default([]),
     agent: z
       .object({
