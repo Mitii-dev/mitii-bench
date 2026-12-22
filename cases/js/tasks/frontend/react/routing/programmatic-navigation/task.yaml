@@ -1,0 +1,41 @@
+id: frontend-programmatic-navigation-react
+title: Programmatic Navigation
+ecosystem: js
+starter: react-js
+family: frontend
+packages:
+  - react-router-dom
+difficulty: easy
+category: routing
+language: javascript
+tags:
+  - react
+  - routing
+  - navigation
+timeoutSec: 180
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - start:
+      command: "npm run dev -- --host 127.0.0.1 --port {port} --strictPort"
+      ready:
+        path: /
+        status: 200
+      timeoutMs: 30000
+
+  - browser:
+      path: /
+      steps:
+        - expect: { testId: home-page }
+        - click: { testId: open-dashboard }
+        - find: { testId: dashboard-page }
+        - click: { testId: complete-action }
+        - find: { testId: confirmation-page }
+        - click: { testId: go-back }
+        - find: { testId: dashboard-page }
+        - expectNot: { testId: confirmation-page }
+
+  - stop: true
