@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { discoverProjects, discoverTasks } from "./loader.js";
 import { buildCatalog } from "./catalog.js";
-import { caseNew } from "./case-new.js";
+import { CASE_NEW_HELP, caseNew } from "./case-new.js";
 import { generateCasesBrowser, openCasesBrowser } from "./cases-browser.js";
 import { importSolidBenchmark } from "./import-solid.js";
 import { dryRunTask, runProject, runTask, validateAll } from "./runner.js";
@@ -78,8 +78,13 @@ async function main() {
       break;
     }
     case "case:new": {
+      if (flags.help || flags.h) {
+        console.log(CASE_NEW_HELP);
+        break;
+      }
       const created = await caseNew({
         nonInteractive: Boolean(flags.yes || flags.nonInteractive),
+        stdinIsTTY: Boolean(process.stdin.isTTY),
         ecosystem: flags.ecosystem,
         category: flags.category,
         family: flags.family,
