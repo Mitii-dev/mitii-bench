@@ -73,13 +73,36 @@ function resolveCaseDir({ root, eco, category, starter, topic, slug }) {
   return join(base, category, slug);
 }
 
+export const CASE_NEW_HELP = `pnpm case:new [flags]
+
+Scaffold a new case folder. Asks questions only in an interactive terminal;
+without a TTY (CI, agents, pipes) or with --yes it uses flags and defaults.
+
+Flags:
+  --ecosystem=js|python      Language folder (default js)
+  --category=frontend|backend|api|fullstack|repair|migration
+  --slug=my-new-case         Folder name (kebab-case)
+  --starter=react-js         Starter project (alias --base / --fixture)
+  --topic=widgets            Frontend/backend topic folder
+  --difficulty=easy|medium|hard
+  --title= --prompt= --id=
+  --yes                      Never ask; use defaults for missing flags
+
+Example:
+  pnpm case:new --category=frontend --slug=persist-preferences --topic=state --yes`;
+
 export async function caseNew(flags = {}) {
   const root = repoRoot();
   const ecosystem =
     flags.ecosystem ??
     (flags.lang === "python" || flags.language === "python" ? "python" : "js");
   const starters = listStarters(root, ecosystem);
-  const interactive = !flags.nonInteractive && !flags.category && !flags.slug;
+  // Without a terminal (CI, agents, pipes) nobody can answer: use flags + defaults.
+  const interactive =
+    flags.stdinIsTTY !== false &&
+    !flags.nonInteractive &&
+    !flags.category &&
+    !flags.slug;
   const ask = interactive ? makeAsk() : null;
 
   const eco =
