@@ -32,6 +32,7 @@ export async function runMitiiAgent({
   stream = true,
   initWorkspace = true,
   invocation = "run-auto",
+  forcePlanningDepth,
 }) {
   const bin = resolveMitiiBin(mitiiBin);
   if (!bin) {
@@ -72,6 +73,9 @@ export async function runMitiiAgent({
       promptFile,
       mode,
       invocation,
+      timeoutSec,
+      forcePlanningDepth:
+        forcePlanningDepth ?? env.MITII_FORCE_PLANNING_DEPTH ?? process.env.MITII_FORCE_PLANNING_DEPTH,
     });
     const command = bin.endsWith(".js") ? process.execPath : bin;
     // buildMitiiArgs already omits `bin` when it does not end in ".js".
@@ -110,37 +114,48 @@ export function buildMitiiArgs({
   promptFile,
   mode = "agent",
   invocation = "run-auto",
+  timeoutSec,
+  forcePlanningDepth,
 }) {
   const prefix = bin.endsWith(".js") ? [bin] : [];
   const verb =
     mode === "plan" || mode === "agent" || mode === "ask" ? mode : "agent";
 
   // Preferred CI path for apply/agent benches.
-  if (verb === "agent" && invocation === "run-auto") {
-    return [
-      ...prefix,
-      "run",
-      "--auto",
-      "--cwd",
-      workspace,
-      "--prompt-file",
-      promptFile,
-    ];
-  }
+  const args =
+    verb === "agent" && invocation === "run-auto"
+      ? [
+          ...prefix,
+          "run",
+          "--auto",
+          "--cwd",
+          workspace,
+          "--prompt-file",
+          promptFile,
+        ]
+      : [
+          ...prefix,
+          verb,
+          "--cwd",
+          workspace,
+          "--prompt-file",
+          promptFile,
+          "--origin",
+          "automation",
+        ];
 
-  const args = [
-    ...prefix,
-    verb,
-    "--cwd",
-    workspace,
-    "--prompt-file",
-    promptFile,
-    "--origin",
-    "automation",
-  ];
-
-  if (verb === "agent") {
+  if (!(verb === "agent" && invocation === "run-auto") && verb === "agent") {
     args.push("--autonomy", "apply");
+  }
+  if (Number.isFinite(Number(timeoutSec)) && Number(timeoutSec) > 0) {
+    args.push("--timeout", String(Math.floor(Number(timeoutSec))));
+  }
+  if (
+    forcePlanningDepth === "none" ||
+    forcePlanningDepth === "internal" ||
+    forcePlanningDepth === "visible"
+  ) {
+    args.push("--force-planning-depth", forcePlanningDepth);
   }
 
   return args;
@@ -190,14 +205,29 @@ export function readMitiiSessionMetrics(workspace) {
   if (!start && !end) return null;
 
   const usage = end?.usage ?? {};
-  const inputTokens = Number(usage.inputTokens ?? 0);
-  const outputTokens = Number(usage.outputTokens ?? 0);
+  const terminals = rows.filter((r) => r.type === "terminal" && r.usage);
+  const usageRows = terminals.length > 1 ? terminals.map((r) => r.usage) : [usage];
+  const sumUsage = (key) =>
+    usageRows.reduce((total, row) => total + Number(row?.[key] ?? 0), 0);
+  const inputTokens = sumUsage("inputTokens");
+  const outputTokens = sumUsage("outputTokens");
   const startTime = start?.at ?? start?.ts ?? null;
   const endTime = end?.at ?? end?.ts ?? null;
   let durationMs = end?.durationMs ?? usage.durationMs;
-  if (durationMs == null && startTime && endTime) {
-    durationMs = Date.parse(endTime) - Date.parse(startTime);
+  const wallMs =
+    startTime && endTime ? Date.parse(endTime) - Date.parse(startTime) : NaN;
+  // Resume segments report only the last start. Prefer the full session wall.
+  if (
+    Number.isFinite(wallMs) &&
+    wallMs > 0 &&
+    (durationMs == null ||
+      Number(durationMs) === 0 ||
+      wallMs > Number(durationMs) + 1000)
+  ) {
+    durationMs = wallMs;
   }
+  const decisions = rows.filter((r) => r.type === "decision_made");
+  const lastDecision = decisions.at(-1);
 
   const model =
     start?.provider ??
@@ -220,11 +250,21 @@ export function readMitiiSessionMetrics(workspace) {
     inputTokens,
     outputTokens,
     totalTokens: inputTokens + outputTokens,
-    modelCalls: usage.modelCalls ?? null,
-    toolCalls: usage.toolCalls ?? null,
-    loopIterations: usage.loopIterations ?? null,
+    modelCalls: terminals.length > 1 ? sumUsage("modelCalls") : (usage.modelCalls ?? null),
+    toolCalls: terminals.length > 1 ? sumUsage("toolCalls") : (usage.toolCalls ?? null),
+    loopIterations:
+      terminals.length > 1 ? sumUsage("loopIterations") : (usage.loopIterations ?? null),
     exitCode: exitCode ?? null,
     status: end?.status ?? null,
+    route: end?.route ?? lastDecision?.route ?? null,
+    planningDepth: end?.planningDepth ?? lastDecision?.planningDepth ?? null,
+    plateId: end?.plateId ?? lastDecision?.plateId ?? null,
+    planGate: end?.planGate ?? lastDecision?.planGate ?? null,
+    taskBand: end?.taskBand ?? lastDecision?.taskBand ?? null,
+    taskSizeSource: end?.taskSizeSource ?? lastDecision?.taskSizeSource ?? null,
+    promotionHistory: end?.promotionHistory ?? null,
+    outcomeClass: end?.outcomeClass ?? null,
+    routes: decisions.map((d) => d.route).filter(Boolean),
   };
 }
 

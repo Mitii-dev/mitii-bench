@@ -1,0 +1,23 @@
+id: project-dummyjson-shop-08-wishlist
+title: "DummyJSON Shop 8/15: wishlist per user with guest merge"
+ecosystem: js
+starter: react-js
+family: frontend
+category: frontend
+difficulty: medium
+language: javascript
+tags:
+  - react
+  - context
+  - localStorage
+  - dummyjson
+  - project
+timeoutSec: 900
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/08-wishlist.test.jsx"
+      timeoutMs: 120000

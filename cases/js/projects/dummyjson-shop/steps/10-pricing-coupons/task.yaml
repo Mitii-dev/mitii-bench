@@ -1,0 +1,24 @@
+id: project-dummyjson-shop-10-pricing-coupons
+title: "DummyJSON Shop 10/15: order summary in cents and coupons"
+ecosystem: js
+starter: react-js
+family: frontend
+category: frontend
+difficulty: medium
+language: javascript
+tags:
+  - react
+  - money
+  - pure-functions
+  - localStorage
+  - dummyjson
+  - project
+timeoutSec: 900
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/10-pricing-coupons.test.jsx"
+      timeoutMs: 120000

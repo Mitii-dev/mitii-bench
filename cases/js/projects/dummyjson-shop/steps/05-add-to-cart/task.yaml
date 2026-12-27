@@ -1,0 +1,24 @@
+id: project-dummyjson-shop-05-add-to-cart
+title: "DummyJSON Shop 5/15: add to cart, quantities, remove, rollback"
+ecosystem: js
+starter: react-js
+family: frontend
+category: frontend
+difficulty: hard
+language: javascript
+tags:
+  - react
+  - axios
+  - cart
+  - optimistic-ui
+  - dummyjson
+  - project
+timeoutSec: 900
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/05-add-to-cart.test.jsx"
+      timeoutMs: 120000

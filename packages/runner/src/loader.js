@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { ManifestSchema, TaskSchema, normalizeStarterId } from "@mitii-bench/schema";
 import { compileChecks } from "@mitii-bench/checks";
@@ -260,7 +260,12 @@ export function loadProject(projectDir, root) {
     .sort((a, b) => a.step - b.step)
     .map((step) => {
       const caseDir = join(projectDir, step.caseDir);
-      const task = loadTaskDir(caseDir, root);
+      let task;
+      try {
+        task = loadTaskDir(caseDir, root);
+      } catch (error) {
+        throw new Error(`${relative(root, caseDir)}: ${error.message}`);
+      }
       if (projectStarter && task.starter !== projectStarter) {
         // Project pins a starter; case must match
       }
@@ -312,6 +317,8 @@ function walk(dir, onDir, rootDir = dir) {
   for (const entry of readdirSync(dir)) {
     if (
       (dir === rootDir && entry === "legacy") ||
+      // Project steps only run inside their project workspace (see discoverProjects).
+      (entry === "projects" && dirname(dir) === rootDir) ||
       entry === "node_modules" ||
       entry === "resources" ||
       entry === "grade" ||

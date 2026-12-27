@@ -1,0 +1,50 @@
+import { useCart } from "../cart/CartContext.jsx";
+import { formatPrice } from "../format.js";
+
+export function CartPage() {
+  const { status, cart, error, reload } = useCart();
+
+  return (
+    <section data-testid="cart-page">
+      <h1>Cart</h1>
+      {(status === "loading" || status === "idle") && (
+        <p className="muted" data-testid="cart-loading">
+          Loading your cart…
+        </p>
+      )}
+      {status === "error" && (
+        <div className="error" data-testid="cart-error" role="alert">
+          <p>{error}</p>
+          <button type="button" data-testid="cart-retry" onClick={reload}>
+            Retry
+          </button>
+        </div>
+      )}
+      {status === "ready" && (!cart || cart.products.length === 0) && (
+        <p className="muted" data-testid="cart-empty">
+          Your cart is empty. <a href="#/products">Browse products</a>
+        </p>
+      )}
+      {status === "ready" && cart?.products.length > 0 && (
+        <>
+          <ul className="cart-lines">
+            {cart.products.map((line) => (
+              <li key={line.id} className="cart-line" data-testid="cart-line">
+                <a href={`#/products/${line.id}`} data-testid="cart-line-title">
+                  {line.title}
+                </a>
+                <span>{formatPrice(line.price)}</span>
+                <span>
+                  × <span data-testid="cart-line-qty">{line.quantity}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="cart-summary">
+            Total: <strong data-testid="cart-total">{formatPrice(cart.discountedTotal)}</strong>
+          </p>
+        </>
+      )}
+    </section>
+  );
+}

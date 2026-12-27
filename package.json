@@ -1,6 +1,6 @@
 {
   "name": "mitii-bench",
-  "version": "0.0.9",
+  "version": "0.0.14",
   "private": true,
   "type": "module",
   "description": "Open-source Mitii coding-agent evaluation benchmark: folder-per-case tasks, YAML contribution UX, behavior-based grading.",
@@ -15,6 +15,8 @@
     "cases": "pnpm --filter @mitii-bench/runner cases",
     "cases:open": "pnpm --filter @mitii-bench/runner cases:open",
     "bench": "pnpm --filter @mitii-bench/runner bench",
+    "projects": "pnpm --filter @mitii-bench/runner projects",
+    "project:dry-run": "pnpm --filter @mitii-bench/runner project:dry-run",
     "preflight": "pnpm --filter @mitii-bench/runner preflight",
     "catalog": "pnpm --filter @mitii-bench/runner catalog",
     "run:catalog": "pnpm --filter @mitii-bench/runner catalog",

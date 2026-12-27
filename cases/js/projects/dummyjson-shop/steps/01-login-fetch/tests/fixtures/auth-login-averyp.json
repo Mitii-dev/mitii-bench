@@ -1,0 +1,11 @@
+{
+  "id": 16,
+  "username": "averyp",
+  "email": "avery.perez@x.dummyjson.com",
+  "firstName": "Avery",
+  "lastName": "Perez",
+  "gender": "female",
+  "image": "https://dummyjson.com/icon/averyp/128",
+  "accessToken": "test-access-token-16",
+  "refreshToken": "test-access-token-16-refresh"
+}

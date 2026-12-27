@@ -50,6 +50,31 @@ export function linkFixtureNodeModules(fixturePath, workspacePath) {
 }
 
 /**
+ * Replace the shared node_modules symlink with a real copy so installs inside the
+ * workspace (npm install axios, npm ci, …) never write into the starter.
+ */
+export function materializeNodeModules(fixturePath, workspacePath) {
+  const nm = join(fixturePath, "node_modules");
+  const dest = join(workspacePath, "node_modules");
+  if (lstatExists(dest)) {
+    if (!lstatSync(dest).isSymbolicLink()) return { method: "existing" };
+    unlinkSync(dest);
+  }
+  if (!existsSync(nm)) return { method: "missing-starter-node_modules" };
+  cpSync(nm, dest, { recursive: true, verbatimSymlinks: true });
+  return { method: "copied" };
+}
+
+function lstatExists(path) {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Initialize an isolated git repo inside a benchmark workspace and create a
  * clean baseline commit of the starter + seed tree.
  *

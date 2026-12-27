@@ -1,0 +1,24 @@
+id: project-dummyjson-shop-09-compare
+title: "DummyJSON Shop 9/15: compare up to 4 products"
+ecosystem: js
+starter: react-js
+family: frontend
+category: frontend
+difficulty: medium
+language: javascript
+tags:
+  - react
+  - axios
+  - tables
+  - localStorage
+  - dummyjson
+  - project
+timeoutSec: 900
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/09-compare.test.jsx"
+      timeoutMs: 120000

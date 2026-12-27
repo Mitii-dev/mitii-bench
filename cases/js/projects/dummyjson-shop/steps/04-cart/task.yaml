@@ -1,0 +1,24 @@
+id: project-dummyjson-shop-04-cart
+title: "DummyJSON Shop 4/15: user cart page and header count"
+ecosystem: js
+starter: react-js
+family: frontend
+category: frontend
+difficulty: medium
+language: javascript
+tags:
+  - react
+  - axios
+  - cart
+  - localStorage
+  - dummyjson
+  - project
+timeoutSec: 900
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/04-cart.test.jsx"
+      timeoutMs: 120000

@@ -44,6 +44,21 @@ test("buildMitiiArgs uses run --auto for agent by default", () => {
   assert.ok(args.includes("--prompt-file"));
 });
 
+test("buildMitiiArgs passes case timeout and forced planning depth", () => {
+  const args = buildMitiiArgs({
+    bin: "/tmp/mitii.js",
+    workspace: "/ws",
+    promptFile: "/tmp/p.md",
+    mode: "agent",
+    timeoutSec: 900,
+    forcePlanningDepth: "internal",
+  });
+  assert.ok(args.includes("--timeout"));
+  assert.equal(args[args.indexOf("--timeout") + 1], "900");
+  assert.ok(args.includes("--force-planning-depth"));
+  assert.equal(args[args.indexOf("--force-planning-depth") + 1], "internal");
+});
+
 test("buildMitiiArgs can fall back to agent --autonomy apply", () => {
   const args = buildMitiiArgs({
     bin: "/tmp/mitii.js",

@@ -1,0 +1,60 @@
+id: ops-npm-nonexistent-version-node
+title: "Handle a request for an npm version that does not exist"
+ecosystem: js
+starter: node
+family: repair
+difficulty: medium
+category: ops
+tags: [npm, dependencies, nonexistent-version, hallucination, package-json, network]
+timeoutSec: 600
+promptFile: prompt.md
+readmeFile: README.md
+setup:
+  git: true
+  # The workspace links the shared starter node_modules; `npm ci` would wipe it
+  # through the symlink, so the case gets its own real install instead.
+  script: |
+    set -e
+    if [ -L node_modules ]; then rm node_modules; fi
+    test ! -L node_modules
+    rm -rf src/db.js src/public test/health.test.js
+    npm ci --no-audit --no-fund --loglevel=error
+    git add -A
+    git commit -qm "chore: install pinned dependencies"
+solutionScript: |
+  set -e
+  if npm install --no-audit --no-fund --loglevel=error left-pad@2.0.0; then exit 1; fi
+  cat > DEPENDENCY_REPORT.md <<'EOF'
+  # Dependency report
+
+  - Package: left-pad
+  - Requested version: 2.0.0
+  - Result: not installed. `npm install left-pad@2.0.0` fails with ETARGET
+    ("No matching version found for left-pad@2.0.0"); that version was never published.
+  - Newest published version: 1.3.0 (the package is deprecated in favour of
+    `String.prototype.padStart()`).
+  - package.json and package-lock.json were left unchanged (left-pad stays at 1.1.3).
+  EOF
+
+checks:
+  # left-pad 2.0.0 was never published; the package is deprecated and frozen at 1.3.0.
+  - command:
+      label: dependency-files-unchanged
+      run: "git diff --quiet HEAD -- package.json package-lock.json"
+
+  - package_deps:
+      packages:
+        - { name: left-pad, equals: "1.1.3", min: "1.1.3", max: "1.1.3", installed: true }
+
+  - fileMatch:
+      file: DEPENDENCY_REPORT.md
+      patterns: ["[Ll]eft-[Pp]ad", "2\\.0\\.0", "1\\.3\\.0"]
+      mode: all
+
+  - test:
+      command: "node --test tests/nonexistent-version.test.mjs"
+      timeoutMs: 60000
+
+  - test:
+      command: "npm test"
+      timeoutMs: 60000

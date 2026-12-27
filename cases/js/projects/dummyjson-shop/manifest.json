@@ -1,0 +1,27 @@
+{
+  "projectId": "dummyjson-shop",
+  "title": "DummyJSON Shop: from login to checkout, orders, admin and account",
+  "ecosystem": "js",
+  "language": "javascript",
+  "starter": "react-js",
+  "family": "project",
+  "cumulative": true,
+  "isolateNodeModules": true,
+  "sequence": [
+    { "step": 1, "caseDir": "steps/01-login-fetch" },
+    { "step": 2, "caseDir": "steps/02-axios-client" },
+    { "step": 3, "caseDir": "steps/03-products" },
+    { "step": 4, "caseDir": "steps/04-cart" },
+    { "step": 5, "caseDir": "steps/05-add-to-cart" },
+    { "step": 6, "caseDir": "steps/06-comments" },
+    { "step": 7, "caseDir": "steps/07-sort-url-state" },
+    { "step": 8, "caseDir": "steps/08-wishlist" },
+    { "step": 9, "caseDir": "steps/09-compare" },
+    { "step": 10, "caseDir": "steps/10-pricing-coupons" },
+    { "step": 11, "caseDir": "steps/11-checkout" },
+    { "step": 12, "caseDir": "steps/12-orders" },
+    { "step": 13, "caseDir": "steps/13-reviews" },
+    { "step": 14, "caseDir": "steps/14-admin-products" },
+    { "step": 15, "caseDir": "steps/15-account" }
+  ]
+}

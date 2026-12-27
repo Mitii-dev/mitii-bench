@@ -1,0 +1,19 @@
+{
+  "name": "release-notes-cli",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "build": "node -e \"console.log('build ok')\"",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "dayjs": "1.10.4",
+    "ms": "2.0.0",
+    "uuid": "9.0.0"
+  },
+  "devDependencies": {
+    "nanoid": "3.1.20"
+  }
+}

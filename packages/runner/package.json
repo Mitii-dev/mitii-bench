@@ -14,6 +14,8 @@
     "cases:open": "node src/cli.js cases --open",
     "preflight": "node src/cli.js preflight",
     "bench": "node src/cli.js bench",
+    "projects": "node src/cli.js projects",
+    "project:dry-run": "node src/cli.js project:dry-run",
     "catalog": "node src/cli.js catalog",
     "import:solid": "node src/cli.js import:solid",
     "test": "node --test test/*.test.js"
