@@ -1,0 +1,131 @@
+id: frontend-browser-storage-todo-react
+title: "Todo App with localStorage, sessionStorage, Cookies and IndexedDB"
+ecosystem: js
+starter: react-js
+family: frontend
+packages:
+  - fake-indexeddb
+difficulty: medium
+category: frontend
+language: javascript
+tags:
+  - react
+  - custom-hooks
+  - localStorage
+  - sessionStorage
+  - cookies
+  - indexeddb
+  - persistence
+  - todo
+timeoutSec: 900
+promptFile: prompt.md
+readmeFile: README.md
+
+checks:
+  - build: true
+
+  - exists:
+      file: src/storage.js
+
+  - testid:
+      entry: src/App.jsx
+      ids:
+        - todo-app
+        - owner-heading
+        - owner-input
+        - save-owner
+        - clear-owner
+        - theme-toggle
+        - new-todo
+        - add-todo
+        - todo-list
+        - todo-count
+        - filter-all
+        - filter-active
+        - filter-completed
+        - archive-status
+        - archive-completed
+        - archive-count
+        - archive-list
+
+  # Add, complete, and filter todos.
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - type:
+            testId: new-todo
+            value: "Buy milk"
+        - click:
+            testId: add-todo
+        - find:
+            testId: todo-title
+            hasText: "Buy milk"
+        - find:
+            testId: new-todo
+            value: ""
+        - find:
+            testId: todo-count
+            hasText: "1"
+        - click:
+            testId: todo-toggle
+        - find:
+            testId: todo-count
+            hasText: "0"
+        - click:
+            testId: filter-active
+        - expectNot:
+            testId: todo-item
+        - click:
+            testId: filter-completed
+        - find:
+            testId: todo-title
+            hasText: "Buy milk"
+
+  # Blank titles are ignored.
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - type:
+            testId: new-todo
+            value: "   "
+        - click:
+            testId: add-todo
+        - expectNot:
+            testId: todo-item
+
+  # Owner name round-trip and clear.
+  - ui:
+      entry: src/App.jsx
+      steps:
+        - find:
+            testId: owner-heading
+            hasText: "My todos"
+        - type:
+            testId: owner-input
+            value: "Ana"
+        - click:
+            testId: save-owner
+        - find:
+            testId: owner-heading
+            hasText: "Ana's todos"
+        - click:
+            testId: clear-owner
+        - find:
+            testId: owner-heading
+            hasText: "My todos"
+
+  - test:
+      command: "npm test -- tests/local-storage.test.jsx"
+      timeoutMs: 90000
+
+  - test:
+      command: "npm test -- tests/session-storage.test.jsx"
+      timeoutMs: 90000
+
+  - test:
+      command: "npm test -- tests/cookies.test.jsx"
+      timeoutMs: 90000
+
+  - test:
+      command: "npm test -- tests/indexed-db.test.jsx"
+      timeoutMs: 90000
