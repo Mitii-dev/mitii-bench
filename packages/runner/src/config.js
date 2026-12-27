@@ -6,6 +6,7 @@ const DEFAULTS = {
   timeoutSec: 300,
   keepWorkspaces: false,
   env: {},
+  forcePlanningDepth: null,
 };
 
 export function loadConfig(root) {

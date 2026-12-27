@@ -180,10 +180,15 @@ export async function runTask(taskIdOrPath, options = {}) {
           mitiiBin: config.mitiiBin,
           env: config.env ?? {},
           initWorkspace: i === 0,
+          forcePlanningDepth: config.forcePlanningDepth,
         });
         lastAgent = agentResult;
         const session = readMitiiSessionMetrics(ws.path);
         if (session) sessions.push(session);
+        agentResult = {
+          ...agentResult,
+          session,
+        };
       }
 
       const after = snapshotTree(ws.path);
@@ -196,11 +201,20 @@ export async function runTask(taskIdOrPath, options = {}) {
         after,
       });
       const stepPassed = results.every((r) => r.passed);
+      const session = agentResult.session;
       stepReports.push({
         id: step.id,
         passed: stepPassed,
         exitCode: agentResult.exitCode,
-        durationMs: agentResult.durationMs,
+        durationMs:
+          session?.durationMs && session.durationMs > 0
+            ? session.durationMs
+            : agentResult.durationMs,
+        planningDepth: session?.planningDepth ?? null,
+        taskBand: session?.taskBand ?? null,
+        taskSizeSource: session?.taskSizeSource ?? null,
+        promotionHistory: session?.promotionHistory ?? null,
+        outcomeClass: session?.outcomeClass ?? null,
         checks: results,
       });
       for (const r of results) allChecks.push({ ...r, step: step.id });
@@ -228,6 +242,15 @@ export async function runTask(taskIdOrPath, options = {}) {
         totalTokens: sumNullable(sessions.map((s) => s.totalTokens)),
         modelCalls: sumNullable(sessions.map((s) => s.modelCalls)),
         toolCalls: sumNullable(sessions.map((s) => s.toolCalls)),
+        route: sessions.at(-1)?.route ?? null,
+        routes: sessions.flatMap((s) => s.routes ?? (s.route ? [s.route] : [])),
+        planningDepth: sessions.at(-1)?.planningDepth ?? null,
+        plateId: sessions.at(-1)?.plateId ?? null,
+        planGate: sessions.at(-1)?.planGate ?? null,
+        taskBand: sessions.at(-1)?.taskBand ?? null,
+        taskSizeSource: sessions.at(-1)?.taskSizeSource ?? null,
+        promotionHistory: sessions.flatMap((s) => s.promotionHistory ?? []),
+        outcomeClass: sessions.at(-1)?.outcomeClass ?? null,
       },
       workspace: ws.path,
       steps: stepReports,
@@ -248,6 +271,7 @@ export async function runTask(taskIdOrPath, options = {}) {
       timeoutSec: task.timeoutSec ?? config.timeoutSec ?? 300,
       mitiiBin: config.mitiiBin,
       env: config.env ?? {},
+      forcePlanningDepth: config.forcePlanningDepth,
     });
   }
 
@@ -271,7 +295,10 @@ export async function runTask(taskIdOrPath, options = {}) {
     passed: results.every((r) => r.passed),
     agent: {
       exitCode: agentResult.exitCode,
-      durationMs: session?.durationMs ?? agentResult.durationMs,
+      durationMs:
+        session?.durationMs && session.durationMs > 0
+          ? session.durationMs
+          : agentResult.durationMs,
       timedOut: agentResult.timedOut,
       skipped: agentResult.skipped,
       model: session?.model ?? null,
@@ -282,6 +309,15 @@ export async function runTask(taskIdOrPath, options = {}) {
       totalTokens: session?.totalTokens ?? null,
       modelCalls: session?.modelCalls ?? null,
       toolCalls: session?.toolCalls ?? null,
+      route: session?.route ?? null,
+      routes: session?.routes ?? null,
+      planningDepth: session?.planningDepth ?? null,
+      plateId: session?.plateId ?? null,
+      planGate: session?.planGate ?? null,
+      taskBand: session?.taskBand ?? null,
+      taskSizeSource: session?.taskSizeSource ?? null,
+      promotionHistory: session?.promotionHistory ?? null,
+      outcomeClass: session?.outcomeClass ?? null,
     },
     workspace: ws.path,
     checks: results,
@@ -653,6 +689,13 @@ function formatAgentMarkdown(agent) {
     `| Input tokens | ${agent.inputTokens ?? "n/a"} |`,
     `| Output tokens | ${agent.outputTokens ?? "n/a"} |`,
     `| Total tokens | ${agent.totalTokens ?? "n/a"} |`,
+    `| Path | ${agent.planningDepth ?? "n/a"} |`,
+    `| Routes | ${(agent.routes ?? []).join(" → ") || agent.route || "n/a"} |`,
+    `| Plate | ${agent.plateId ?? "n/a"} |`,
+    `| Task band | ${agent.taskBand ?? "n/a"} |`,
+    `| Size source | ${agent.taskSizeSource ?? "n/a"} |`,
+    `| Escalated | ${Array.isArray(agent.promotionHistory) && agent.promotionHistory.length > 1 ? "yes" : "no"} |`,
+    `| Outcome | ${agent.outcomeClass ?? "n/a"} |`,
     "",
   ];
 }
