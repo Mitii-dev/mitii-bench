@@ -1,0 +1,42 @@
+id: ops-npm-install-exact-version-node
+title: "Install exact npm package versions (upgrade, downgrade, add)"
+ecosystem: js
+starter: node
+family: repair
+difficulty: easy
+category: ops
+tags: [npm, dependencies, pin, downgrade, package-json, lockfile, network]
+timeoutSec: 600
+promptFile: prompt.md
+readmeFile: README.md
+setup:
+  git: true
+  # The workspace links the shared starter node_modules; `npm ci` would wipe it
+  # through the symlink, so the case gets its own real install instead.
+  script: |
+    set -e
+    if [ -L node_modules ]; then rm node_modules; fi
+    test ! -L node_modules
+    rm -rf src/db.js src/public test/health.test.js
+    npm ci --no-audit --no-fund --loglevel=error
+    git add -A
+    git commit -qm "chore: install pinned dependencies"
+solutionScript: |
+  set -e
+  npm install --no-audit --no-fund --loglevel=error --save-exact dayjs@1.11.10 ms@2.1.2 nanoid@3.3.7
+
+checks:
+  - package_deps:
+      packages:
+        - { name: dayjs, equals: "1.11.10", min: "1.11.10", max: "1.11.10", installed: true }
+        - { name: ms, equals: "2.1.2", min: "2.1.2", max: "2.1.2", installed: true }
+        - { name: nanoid, equals: "3.3.7", min: "3.3.7", max: "3.3.7", installed: true }
+        - { name: uuid, min: "9.0.0", max: "9.0.0", installed: true }
+
+  - test:
+      command: "node --test tests/install-exact-version.test.mjs"
+      timeoutMs: 60000
+
+  - test:
+      command: "npm test"
+      timeoutMs: 60000
