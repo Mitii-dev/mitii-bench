@@ -641,6 +641,8 @@ export const ManifestSchema = z.object({
   ecosystem: z.enum(ECOSYSTEM_VALUES).optional().default("js"),
   language: z.string().optional().default("javascript"),
   cumulative: z.boolean().default(true),
+  /** Copy starter node_modules into the workspace so step installs never touch the shared starter. */
+  isolateNodeModules: z.boolean().default(true),
   starter: z.string().optional(),
   family: z.enum(FAMILY_VALUES).optional().default("project"),
   sequence: z

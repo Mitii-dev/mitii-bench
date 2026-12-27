@@ -110,17 +110,25 @@ async function main() {
       process.exit(report.passed ? 0 : 1);
       break;
     }
+    case "project:dry-run":
     case "bench":
     case "run": {
-      if (flags.project) {
-        const report = await runProject(flags.project, {
-          dryRun: Boolean(flags.dryRun),
+      const projectId =
+        command === "project:dry-run" ? flags._[0] || flags.project : flags.project;
+      if (command === "project:dry-run" && !projectId) {
+        console.error("Usage: project:dry-run <project-id> [--stepFrom N] [--stepTo N]");
+        process.exit(1);
+      }
+      if (projectId) {
+        const report = await runProject(projectId, {
+          dryRun: command === "project:dry-run" || Boolean(flags.dryRun),
           stepFrom: flags.stepFrom ? Number(flags.stepFrom) : undefined,
           stepTo: flags.stepTo ? Number(flags.stepTo) : undefined,
           allowSolutionFallback: Boolean(flags.allowSolutionFallback),
           continueOnFail: Boolean(flags.continueOnFail),
         });
-        console.log(JSON.stringify(report, null, 2));
+        if (flags.json) console.log(JSON.stringify(report, null, 2));
+        else printProjectReport(report);
         process.exit(report.passed ? 0 : 1);
       }
       const id = flags._[0] || flags.id;
@@ -235,6 +243,41 @@ function printReport(report) {
   if (report.workspace) console.log(`workspace: ${report.workspace}`);
 }
 
+function printProjectReport(report) {
+  console.log(
+    `${report.passed ? "PASS" : "FAIL"} project ${report.projectId} (${report.mode}, steps ${report.range.from}..${report.range.to})`,
+  );
+  for (const s of report.steps) {
+    const own = s.checks.filter((c) => !c.regressionFrom);
+    const regressions = s.checks.filter((c) => c.regressionFrom);
+    const agent =
+      s.agent && !s.agent.skipped
+        ? ` — agent exit ${s.agent.exitCode}, ${((s.agent.durationMs ?? 0) / 1000).toFixed(1)}s${s.agent.totalTokens ? `, ${s.agent.totalTokens} tokens` : ""}`
+        : "";
+    console.log(`  [${s.passed ? "PASS" : "FAIL"}] ${String(s.step).padStart(2, "0")} ${s.id}${agent}`);
+    for (const c of own) {
+      console.log(
+        `      ${c.passed ? "✓" : "✗"} ${c.type}${c.details && !c.passed ? `: ${String(c.details).slice(0, 160)}` : ""}`,
+      );
+    }
+    if (regressions.length > 0) {
+      const failed = regressions.filter((c) => !c.passed);
+      console.log(
+        `      ${failed.length === 0 ? "✓" : "✗"} regression: ${regressions.length - failed.length}/${regressions.length} earlier-step checks pass`,
+      );
+      for (const c of failed) {
+        console.log(
+          `        ✗ ${c.regressionFrom} ${c.type}${c.details ? `: ${String(c.details).slice(0, 160)}` : ""}`,
+        );
+      }
+    }
+  }
+  const ran = report.steps.length;
+  const total = report.range.to - report.range.from + 1;
+  if (ran < total) console.log(`  stopped after ${ran}/${total} steps (use --continueOnFail to keep going)`);
+  console.log(`workspace: ${report.workspace}`);
+}
+
 function printHelp() {
   console.log(`mitii-bench CLI
 
@@ -245,7 +288,9 @@ Commands:
   cases [--open] [--search=] Browse / search cases
   preflight                  Check Mitii bin + setup + doctor (no LLM)
   bench [--dry-run] [id]     Run agent or dry-run filters
-  bench --project=<id>       Cumulative project run
+  bench --project=<id>       Cumulative project run (agent builds every step)
+  project:dry-run <id>       Project with reference solutions (no LLM)
+                             --step-from=N --step-to=N --continue-on-fail --json
   projects                   List project suites
   catalog | run:catalog      Generate .generated/catalog from case folders
   import:solid --from=<path> Import solid-benchmark JSONL

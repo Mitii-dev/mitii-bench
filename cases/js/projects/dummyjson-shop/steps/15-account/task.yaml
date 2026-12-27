@@ -1,0 +1,25 @@
+id: project-dummyjson-shop-15-account
+title: "DummyJSON Shop 15/15: account profile, safe user data and address book"
+ecosystem: js
+starter: react-js
+family: frontend
+category: frontend
+difficulty: hard
+language: javascript
+tags:
+  - react
+  - axios
+  - forms
+  - privacy
+  - localStorage
+  - dummyjson
+  - project
+timeoutSec: 1200
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/15-account.test.jsx"
+      timeoutMs: 120000

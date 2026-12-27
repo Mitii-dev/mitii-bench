@@ -1,0 +1,27 @@
+id: project-dummyjson-shop-01-login-fetch
+title: "DummyJSON Shop 1/15: login with fetch"
+ecosystem: js
+starter: react-js
+family: frontend
+category: frontend
+difficulty: medium
+language: javascript
+tags:
+  - react
+  - fetch
+  - auth
+  - localStorage
+  - dummyjson
+  - project
+timeoutSec: 900
+promptFile: prompt.md
+setup:
+  git: true
+
+# Hidden tests mock dummyjson.com with MSW (tests/support/dummyjson.js); no live network.
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/01-login.test.jsx"
+      timeoutMs: 120000

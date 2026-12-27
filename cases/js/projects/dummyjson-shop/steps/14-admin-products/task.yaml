@@ -1,0 +1,25 @@
+id: project-dummyjson-shop-14-admin-products
+title: "DummyJSON Shop 14/15: admin product CRUD with a local catalog overlay"
+ecosystem: js
+starter: react-js
+family: frontend
+category: frontend
+difficulty: hard
+language: javascript
+tags:
+  - react
+  - axios
+  - crud
+  - authorization
+  - localStorage
+  - dummyjson
+  - project
+timeoutSec: 1200
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/14-admin-products.test.jsx"
+      timeoutMs: 120000

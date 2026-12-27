@@ -53,6 +53,7 @@ Details: [docs/RUNNING_MITII.md](./docs/RUNNING_MITII.md) · [docs/AUTHORING.md]
 
 - Frontend: [docs/REACT_TASKS.md](./docs/REACT_TASKS.md)
 - Backend: [docs/NODE_TASKS.md](./docs/NODE_TASKS.md)
+- Multi-step projects: [docs/PROJECTS.md](./docs/PROJECTS.md) (`pnpm project:dry-run dummyjson-shop`)
 
 ## Contribute
 

@@ -4,10 +4,11 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { readMitiiSessionMetrics, runMitiiAgent } from "@mitii-bench/adapter-mitii";
 import { runCheckSuite } from "@mitii-bench/checks";
 import { loadConfig } from "./config.js";
@@ -26,6 +27,7 @@ import {
   ensureWorkspacePackages,
   initGitWorkspace,
   linkFixtureNodeModules,
+  materializeNodeModules,
 } from "./workspace.js";
 
 function makeDryRunBeforeCheck(workspacePath, seededSnap) {
@@ -332,95 +334,112 @@ export async function runProject(projectId, options = {}) {
   const project = projects.find((p) => p.projectId === projectId);
   if (!project) throw new Error(`Project not found: ${projectId}`);
 
+  const config = loadConfig(root);
+  const dryRun = Boolean(options.dryRun);
   const runId = options.runId ?? `project-${Date.now()}`;
-  const startStep = options.stepFrom ?? 1;
-  const endStep = options.stepTo ?? project.steps[project.steps.length - 1].step;
+  const lastStep = project.steps[project.steps.length - 1].step;
+  const startStep = Number(options.stepFrom ?? 1);
+  const endStep = Number(options.stepTo ?? lastStep);
+  if (!project.steps.some((s) => s.step >= startStep && s.step <= endStep)) {
+    throw new Error(`No steps in range ${startStep}..${endStep} for ${project.projectId}`);
+  }
 
   const first = project.steps[0].task;
-  const fixturePath = first.starterPath ?? first.fixturePath;
+  const starterPath = first.starterPath ?? first.fixturePath;
   const ws = createWorkspace({
-    fixturePath,
+    fixturePath: starterPath,
     workspacesRoot: workspacesDir(root),
     runId,
     caseId: project.projectId,
     keep: true,
   });
-  prepareSetup(ws.path, first);
-  await applySeed(ws.path, first);
+  if (project.isolateNodeModules !== false) {
+    materializeNodeModules(starterPath, ws.path);
+  }
+
+  // Checkpoint: steps before stepFrom are replayed from their seed + reference solution.
+  for (const step of project.steps) {
+    if (step.step >= startStep) break;
+    await prepareProjectStep(ws.path, step.task);
+    await applySolution(ws.path, step.task);
+  }
 
   const stepReports = [];
+  let agentRuns = 0;
+  let gitReady = !first.setup?.git;
   for (const step of project.steps) {
     if (step.step < startStep || step.step > endStep) continue;
-    prepareSetup(ws.path, step.task);
-    await applySeed(ws.path, step.task);
-
-    if (options.dryRun) {
-      await applySolution(ws.path, step.task);
-    } else {
-      const agentResult = await runMitiiAgent({
-        workspace: ws.path,
-        prompt: step.task.prompt,
-        mode: step.task.agent?.mode ?? "agent",
-        timeoutSec: step.task.timeoutSec ?? 300,
-        mitiiBin: loadConfig(root).mitiiBin,
-      });
-      if (agentResult.skipped) {
-        if (options.allowSolutionFallback) await applySolution(ws.path, step.task);
-      }
+    const task = step.task;
+    await prepareProjectStep(ws.path, task);
+    if (!gitReady) {
+      await initGitWorkspace(ws.path);
+      gitReady = true;
     }
 
-    applyTests(ws.path, step.task);
     const before = snapshotTree(ws.path);
-    const after = before;
-    const results = await runCheckSuite(
-      step.task.checks,
-      {
-        output: "",
-        agentExitCode: 0,
+    let agentResult = { exitCode: 0, stdout: "", stderr: "", skipped: true, timedOut: false, durationMs: 0 };
+    let session = null;
+    if (dryRun) {
+      await applySolution(ws.path, task);
+    } else {
+      agentResult = await runMitiiAgent({
         workspace: ws.path,
-        before,
-        after,
-      },
-      {
-        beforeCheck: async (check) => {
-          if (check.type === "agent_exit") {
-            return { type: "agent_exit", passed: true, details: "project-step" };
-          }
-          if (check.type === "workspace_changed") {
-            return { type: "workspace_changed", passed: true, details: "cumulative" };
-          }
-          return null;
-        },
-      },
-    );
+        prompt: task.prompt,
+        mode: task.agent?.mode ?? "agent",
+        timeoutSec: task.timeoutSec ?? config.timeoutSec ?? 300,
+        mitiiBin: config.mitiiBin,
+        env: config.env ?? {},
+        initWorkspace: agentRuns === 0,
+        forcePlanningDepth: config.forcePlanningDepth,
+      });
+      agentRuns += 1;
+      if (!agentResult.skipped) session = readMitiiSessionMetrics(ws.path);
+      if (agentResult.skipped && options.allowSolutionFallback) {
+        await applySolution(ws.path, task);
+      }
+    }
+    const after = snapshotTree(ws.path);
+    await ensureWorkspacePackages(ws.path, task, starterPath);
 
-    if (project.cumulative && step.regression !== false) {
-      for (const prev of project.steps) {
-        if (prev.step >= step.step) break;
-        const regressionChecks = prev.task.checks.filter(
-          (check) =>
-            !["agent_exit", "workspace_changed", "workspace_unchanged", "start", "stop", "pretest", "posttest"].includes(
-              check.type,
-            ),
-        );
-        const regResults = await runCheckSuite(regressionChecks, {
-          output: "",
-          agentExitCode: 0,
-          workspace: ws.path,
-          before,
-          after,
-        });
-        for (const r of regResults) {
-          results.push({ ...r, regressionFrom: prev.task.id });
+    const visibleSteps = project.steps.filter((s) => s.step <= step.step);
+    const copied = applyProjectTests(ws.path, visibleSteps);
+    const context = {
+      output: dryRun ? "dry-run" : `${agentResult.stdout}\n${agentResult.stderr}`,
+      agentExitCode: agentResult.exitCode,
+      workspace: ws.path,
+      before,
+      after,
+    };
+    const results = [];
+    try {
+      results.push(
+        ...(await runCheckSuite(
+          task.checks,
+          context,
+          dryRun ? { beforeCheck: makeDryRunBeforeCheck(ws.path, before) } : {},
+        )),
+      );
+      if (project.cumulative && step.regression !== false) {
+        for (const prev of visibleSteps) {
+          if (prev.step >= step.step) break;
+          const regressionChecks = prev.task.checks.filter(
+            (check) => !PROJECT_STEP_ONLY_CHECKS.has(check.type),
+          );
+          const regResults = await runCheckSuite(regressionChecks, context);
+          for (const r of regResults) results.push({ ...r, regressionFrom: prev.task.id });
         }
       }
+    } finally {
+      removeProjectTests(copied);
     }
 
     const report = {
       projectId: project.projectId,
       step: step.step,
-      id: step.task.id,
+      id: task.id,
+      mode: dryRun ? "dry-run" : "agent",
       passed: results.every((r) => r.passed),
+      agent: dryRun ? { skipped: true } : summarizeAgent(agentResult, session),
       checks: results,
       workspace: ws.path,
     };
@@ -429,10 +448,117 @@ export async function runProject(projectId, options = {}) {
     if (!report.passed && !options.continueOnFail) break;
   }
 
-  return {
+  const summary = {
+    id: project.projectId,
     projectId: project.projectId,
-    passed: stepReports.every((r) => r.passed),
+    mode: dryRun ? "dry-run" : "agent",
+    passed:
+      stepReports.length > 0 &&
+      stepReports.every((r) => r.passed) &&
+      stepReports[stepReports.length - 1].step === endStep,
+    range: { from: startStep, to: endStep },
+    workspace: ws.path,
     steps: stepReports,
+  };
+  writeCaseReport(root, runId, { ...summary, agent: null });
+  return summary;
+}
+
+const PROJECT_STEP_ONLY_CHECKS = new Set([
+  "agent_exit",
+  "workspace_changed",
+  "workspace_unchanged",
+  "start",
+  "stop",
+  "pretest",
+  "posttest",
+]);
+
+async function prepareProjectStep(workspace, task) {
+  prepareSetup(workspace, task);
+  await applySeed(workspace, task);
+  if (task.setup?.script) {
+    await runShellScript(
+      workspace,
+      task.setup.script,
+      { BENCH_CASE_DIR: task.caseDir, ...task.setup.env },
+      `${task.id}:setup.script`,
+    );
+  }
+}
+
+/**
+ * Copy hidden tests of every visible step into workspace/tests. Returns what to undo:
+ * files we created are deleted, files we overwrote are restored.
+ */
+function applyProjectTests(workspace, steps) {
+  const undo = new Map();
+  for (const { task } of steps) {
+    const testsDir = task.testsDir ?? join(task.caseDir, "tests");
+    if (!existsSync(testsDir) || !statSync(testsDir).isDirectory()) continue;
+    for (const rel of listFiles(testsDir)) {
+      const to = join(workspace, "tests", rel);
+      if (!undo.has(to)) {
+        undo.set(to, existsSync(to) ? readFileSync(to) : null);
+      }
+      mkdirSync(dirname(to), { recursive: true });
+      cpSync(join(testsDir, rel), to);
+    }
+  }
+  return undo;
+}
+
+function removeProjectTests(undo) {
+  for (const [path, original] of undo) {
+    if (original) writeFileSync(path, original);
+    else rmSync(path, { force: true });
+  }
+  const dirs = [...new Set([...undo.keys()].map((p) => dirname(p)))].sort(
+    (a, b) => b.length - a.length,
+  );
+  for (const dir of dirs) {
+    let current = dir;
+    while (existsSync(current) && readdirSync(current).length === 0) {
+      rmSync(current, { recursive: true, force: true });
+      current = dirname(current);
+    }
+  }
+}
+
+function listFiles(dir, rel = "") {
+  const out = [];
+  for (const entry of readdirSync(dir)) {
+    if (entry === ".gitkeep") continue;
+    const relPath = rel ? `${rel}/${entry}` : entry;
+    if (statSync(join(dir, entry)).isDirectory()) out.push(...listFiles(join(dir, entry), relPath));
+    else out.push(relPath);
+  }
+  return out;
+}
+
+function summarizeAgent(agentResult, session) {
+  return {
+    exitCode: agentResult.exitCode,
+    durationMs:
+      session?.durationMs && session.durationMs > 0 ? session.durationMs : agentResult.durationMs,
+    timedOut: agentResult.timedOut,
+    skipped: agentResult.skipped,
+    model: session?.model ?? null,
+    startTime: session?.startTime ?? null,
+    endTime: session?.endTime ?? null,
+    inputTokens: session?.inputTokens ?? null,
+    outputTokens: session?.outputTokens ?? null,
+    totalTokens: session?.totalTokens ?? null,
+    modelCalls: session?.modelCalls ?? null,
+    toolCalls: session?.toolCalls ?? null,
+    route: session?.route ?? null,
+    routes: session?.routes ?? null,
+    planningDepth: session?.planningDepth ?? null,
+    plateId: session?.plateId ?? null,
+    taskBand: session?.taskBand ?? null,
+    taskSizeSource: session?.taskSizeSource ?? null,
+    promotionHistory: session?.promotionHistory ?? null,
+    outcomeClass: session?.outcomeClass ?? null,
   };
 }
 
@@ -464,7 +590,12 @@ async function prepareWorkspace(workspace, task) {
     await initGitWorkspace(workspace);
   }
   if (task.setup?.script) {
-    await runShellScript(workspace, task.setup.script, task.setup.env, "setup.script");
+    await runShellScript(
+      workspace,
+      task.setup.script,
+      { BENCH_CASE_DIR: task.caseDir, ...task.setup.env },
+      "setup.script",
+    );
   }
 }
 
@@ -525,17 +656,18 @@ async function applySeed(workspace, task) {
 }
 
 async function applySolution(workspace, task, step = null) {
+  const scriptEnv = { BENCH_CASE_DIR: task.caseDir, ...task.setup?.env };
   if (step?.solutionScript) {
-    await runShellScript(workspace, step.solutionScript, task.setup?.env, `step:${step.id}:solutionScript`);
+    await runShellScript(workspace, step.solutionScript, scriptEnv, `step:${step.id}:solutionScript`);
     return { method: "step-solution-script" };
   }
   if (!step && task.solutionScript) {
-    await runShellScript(workspace, task.solutionScript, task.setup?.env, "solutionScript");
+    await runShellScript(workspace, task.solutionScript, scriptEnv, "solutionScript");
     return { method: "solution-script" };
   }
   if (!step && task.solutionScriptPath && existsSync(task.solutionScriptPath)) {
     const script = readFileSync(task.solutionScriptPath, "utf8");
-    await runShellScript(workspace, script, task.setup?.env, "solution.sh");
+    await runShellScript(workspace, script, scriptEnv, "solution.sh");
     return { method: "solution-sh" };
   }
 

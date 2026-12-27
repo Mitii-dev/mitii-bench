@@ -1,0 +1,24 @@
+id: project-dummyjson-shop-12-orders
+title: "DummyJSON Shop 12/15: order history, status timeline, cancel and buy again"
+ecosystem: js
+starter: react-js
+family: frontend
+category: frontend
+difficulty: medium
+language: javascript
+tags:
+  - react
+  - routing
+  - state-machine
+  - localStorage
+  - dummyjson
+  - project
+timeoutSec: 900
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/12-orders.test.jsx"
+      timeoutMs: 120000

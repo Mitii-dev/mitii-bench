@@ -1,0 +1,36 @@
+id: project-dummyjson-shop-02-axios-client
+title: "DummyJSON Shop 2/15: shared axios client with token and 401 interceptors"
+ecosystem: js
+starter: react-js
+family: frontend
+category: frontend
+difficulty: medium
+language: javascript
+tags:
+  - react
+  - axios
+  - interceptors
+  - auth
+  - dummyjson
+  - project
+timeoutSec: 900
+promptFile: prompt.md
+solutionScript: |
+  set -e
+  cp -R "$BENCH_CASE_DIR/solution/." .
+  npm install axios@^1 --no-audit --no-fund --loglevel=error
+
+checks:
+  - build: true
+
+  - package_deps:
+      packages:
+        - { name: axios, min: "1.0.0", installed: true }
+
+  - contains:
+      file: src/api/client.js
+      text: axios
+
+  - test:
+      command: "npm test -- tests/02-axios-client.test.jsx"
+      timeoutMs: 120000

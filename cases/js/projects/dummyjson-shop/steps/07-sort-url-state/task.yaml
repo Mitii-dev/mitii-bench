@@ -1,0 +1,24 @@
+id: project-dummyjson-shop-07-sort-url-state
+title: "DummyJSON Shop 7/15: sorting and filters in the URL"
+ecosystem: js
+starter: react-js
+family: frontend
+category: frontend
+difficulty: medium
+language: javascript
+tags:
+  - react
+  - axios
+  - routing
+  - history
+  - dummyjson
+  - project
+timeoutSec: 900
+promptFile: prompt.md
+
+checks:
+  - build: true
+
+  - test:
+      command: "npm test -- tests/07-sort-url-state.test.jsx"
+      timeoutMs: 120000
